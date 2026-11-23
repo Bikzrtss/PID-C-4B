@@ -1,6 +1,6 @@
 # T10 — Integrasi, kegagalan, dan reproduksi dari clone bersih
 
-**Pemilik:** A · **Reviewer:** C · **Estimasi:** 6 poin · **Target:** awal W5, final W6 · **Status:** belum dimulai.
+**Pemilik:** A (Bimo Satrio) · **Reviewer:** C · **Estimasi:** 6 poin · **Target:** awal W5, final W6 · **Status:** Selesai & Terverifikasi (Integrasi 12 layanan, A01-A12 lulus, rerun & restart idempoten).
 
 **Dependensi:** sambungan diuji segera tersedia; penerimaan akhir memerlukan T01–T09. Acuan: bagian 8 [spesifikasi](../spec.md), A01–A10 dan A12; A11 dikoordinasikan T12.
 

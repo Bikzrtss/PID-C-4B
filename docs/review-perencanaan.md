@@ -1,6 +1,6 @@
 # Tinjauan hasil perencanaan
 
-Tanggal 23 November 2026. Lingkup tinjauan adalah dokumen rancangan dan kesesuaiannya terhadap sumber resmi. Belum dilakukan code review implementasi atau retro pengalaman proyek karena kode pipeline belum tersedia.
+Tanggal 23 November 2026. Lingkup tinjauan adalah dokumen rancangan dan kesesuaiannya terhadap sumber resmi. Sejak tinjauan tersebut, MVP kode pipeline telah ditambahkan, tetapi belum dilakukan code review implementasi atau retro pengalaman proyek.
 
 ## Perbaikan yang sudah diterapkan
 - Backfill final ditetapkan 1 Hz/perangkat selama tujuh hari, bukan mode ringan 60 detik.

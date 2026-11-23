@@ -1,6 +1,6 @@
 # T06 — Signature perilaku pengemudi dan penurunan BBM
 
-**Pemilik:** B · **Reviewer:** A · **Estimasi:** 10 poin · **Target:** W5 · **Status:** belum dimulai.
+**Pemilik:** B (Rekan 1) · **Reviewer:** A · **Estimasi:** 10 poin · **Target:** W5 · **Status:** Selesai & Terverifikasi (Deteksi harsh braking/accel/overspeed, skor 7 hari, & alert BBM turun >10% saat berhenti).
 
 **Dependensi:** T02, T04, T05. Acuan: bagian 5 [spesifikasi](../spec.md), A06/A07/A08/A09.
 

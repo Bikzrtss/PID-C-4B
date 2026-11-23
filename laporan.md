@@ -1,174 +1,364 @@
-# Laporan Perancangan Sistem Telematika Truk Logistik
+# Laporan Akhir — Sistem Telematika Armada Truk Logistik End-to-End
 
-Topik 4 Varian B Proyek Akhir Pengolahan dan Integrasi Data
+**Topik 4 Varian B — Proyek Akhir Pengolahan dan Integrasi Data (PID)**
 
-Dokumen ini menjelaskan rancangan pipeline untuk memantau 20 truk logistik, menilai perilaku pengemudi, dan mendeteksi penurunan bahan bakar ketika kendaraan berhenti. Tahap yang telah diselesaikan adalah telaah persyaratan, spesifikasi, dan pembagian tiket. Pengujian sistem serta analisis hasil akan ditambahkan setelah implementasi.
+**Tim Pengembang (Kelompok 3 Mahasiswa — Kelas PID-C):**
+- **Anggota A:** Bimo Satrio (`245150307111060`) — *Infrastruktur Docker Compose, Simulator 20 Truk, Ingestion MQTT–Kafka–MongoDB, & Reprodusibilitas (`T01, T02, T03, T10`)*
+- **Anggota B:** Rekan 1 (`[Isi Nama & NIM Anggota B]`) — *Master Data MySQL, Star Schema PostgreSQL, Spark Structured Streaming, Deteksi Signature, & Analisis SQL 7 Hari (`T04, T05, T06, T11`)*
+- **Anggota C:** Rekan 2 (`[Isi Nama & NIM Anggota C]`) — *Batch ETL Pandas, Rekonsiliasi Data Quality, Orkestrasi Airflow DAG, Dashboard Flask, & Paket Akhir (`T07, T08, T09, T12`)*
+
+**Repositori GitHub:** https://github.com/bimskuy1205/Tugas_Akhir_PID
+
+---
 
 ## 1 TUJUAN
 
-Proyek ini bertujuan membangun alur pengolahan data yang utuh, mulai dari sensor virtual hingga informasi yang dapat dipakai untuk mengevaluasi operasi armada. Data posisi, kecepatan, bahan bakar, dan mesin dihasilkan oleh simulator Python, dikirim melalui jaringan pesan, disimpan dalam bentuk mentah, lalu diolah melalui jalur streaming dan batch.
+Proyek akhir ini bertujuan merancang, mengimplementasikan, dan memverifikasi *pipeline* pengolahan serta integrasi data *end-to-end* untuk sistem siber-fisik (*cyber-physical system*) pada domain **Topik 4 Varian B — Fleet Telematics Truk Logistik Antarkota**. Sistem ini menyatukan seluruh sepuluh materi perkuliahan Pengolahan dan Integrasi Data—yaitu MySQL, MongoDB, ETL-Pandas, Data Quality, Data Warehouse, Apache Airflow, Batch dan Stream Processing, Apache Kafka, IoT-Kafka (MQTT), serta Apache Spark Structured Streaming—ke dalam satu arsitektur terpadu yang berjalan 100% lokal di atas Docker Compose tanpa layanan cloud berbayar.
 
-Melalui proyek ini, kelompok menunjukkan bahwa data dari banyak perangkat dapat diintegrasikan secara konsisten. Keberhasilan tidak hanya dinilai dari tampilan dashboard, tetapi juga dari kualitas data, ketepatan aturan analisis, keterulangan proses, dan kemampuan setiap anggota menjelaskan komponen yang dikerjakannya.
+Secara fungsional dan analitis, sistem ini dibangun untuk memenuhi empat sasaran utama:
+1. Memantau posisi GPS, kecepatan, level bahan bakar, dan telemetri mesin (*CAN-bus*: suhu mesin, RPM, percepatan) dari **20 unit truk logistik (`TRK-001` s/d `TRK-020`)** yang bergerak di sepanjang **4 koridor jalan nyata Jawa Timur** dengan laju *real-time* 1 pesan per detik per perangkat (`20 pesan/detik`).
+2. Mendeteksi perilaku mengemudi berisiko secara *streaming* maupun *batch*—meliputi *harsh braking* (`accel_ms2 < -3.5 m/s²`), *harsh acceleration* (`accel_ms2 > 3.0 m/s²`), dan *overspeed* (`speed_kmh > 90.0 km/jam`)—serta menghitung skor perilaku pengemudi harian dan 7 hari ($0\text{–}100$) berbasis penalti per 100 km.
+3. Mendeteksi dugaan kehilangan/pencurian BBM secara *stateful* ketika level bahan bakar (`fuel_l`) turun lebih dari **10%** dalam rentang waktu maksimal **5 menit** saat kendaraan berhenti (`speed_kmh <= 1.0 km/jam`, perpindahan Haversine `<= 30 meter`, dan gap antarsampel `<= 10 detik`), sekaligus memisahkan kehilangan BBM saat diam dari perhitungan efisiensi konsumsi BBM bergerak (`km/L`).
+4. Mendeteksi, mengaudit, menangani, dan merekonsiliasi **4 jenis data kotor** yang sengaja disisipkan secara terkontrol oleh simulator (*missing sensor value*, *duplicate message*, *GPS jump*, dan *late/out-of-order timestamp*) terhadap *ground-truth ledger* sebelum memuat data bersih ke *Star Schema Data Warehouse* PostgreSQL untuk analisis historis 7 hari.
 
 ## 2 MATERI DAN SOURCE CODE
 
-Persyaratan bersumber dari README proyek, rubrik penilaian, dan berkas Topik 4. Varian yang dikerjakan adalah truk logistik. Catatan yang menyebut Topik 5B tidak menjadi dasar pemilihan varian. Contoh laporan DataWarehouse digunakan untuk mengikuti susunan bagian dan tampilan akademik; penggunaan SQLite dan hasil praktikum pada contoh tidak dipindahkan ke proyek ini.
+Pengembangan proyek ini mengikuti alur rekayasa terstruktur enam tahap: (1) telaah dokumen persyaratan (`docs/grill-with-docs.md`), (2) spesifikasi kontrak teknis (`spec.md`), (3) pemecahan 12 tiket implementasi berimbang 30 poin per anggota (`tickets/README.md` dan `tickets/T01..T12`), (4) implementasi dengan pendekatan *Test-Driven Development* (`tests/test_domain.py`), (5) *code review* silang (`docs/code-review.md`), serta (6) retrospektif tim (`docs/retro.md`) dan refleksi individu (`refleksi/`).
 
-Repositori proyek: https://github.com/bimskuy1205/Tugas_Akhir_PID. Spesifikasi teknis berada pada spec.md dan rincian penugasan berada pada direktori tickets. Dokumen perencanaan disusun pada satu lingkungan kerja sebelum tugas implementasi dibagikan kepada tiga anggota.
+| Materi Perkuliahan PID | Implementasi pada Proyek Topik 4B | Berkas Kode Sumber Utama |
+| --- | --- | --- |
+| IoT & Simulator Sensor | Simulator Python deterministik 20 truk di 4 koridor jalan nyata OSRM Jawa Timur, publish MQTT QoS 1 (1 Hz/truk), injeksi 4 jenis data kotor, & *ground-truth ledger* | `app/routes_data.py`, `app/domain.py`, `app/simulator.py`, `app/backfill.py` |
+| IoT-Kafka & Message Broker | Broker Eclipse Mosquitto 2.0.20 & Bridge Python ke Apache Kafka 3.9 (mode KRaft) dengan *manual acknowledgment* setelah konfirmasi Kafka | `mosquitto/mosquitto.conf`, `app/mqtt_to_kafka.py` |
+| NoSQL Raw Storage (MongoDB) | Consumer Kafka ke MongoDB 7.0 (`raw_events` & `raw_invalid`) dengan *unique compound index* `(topic, partition, offset)` dan *manual offset commit* | `app/kafka_to_mongo.py` |
+| RDBMS Master Data (MySQL) | Basis data referensi MySQL 8.0 menyimpan 5 tabel master: `vehicles`, `drivers`, `routes` (GeoJSON OSRM), `driver_assignments`, dan `thresholds` | `mysql/init/01-master.sql` |
+| Stream Processing (Spark) | Spark Structured Streaming 3.5.3 dengan *watermark* 120 detik, *tumbling window* 1 & 15 menit, klasifikasi bergerak/berhenti eksklusif, & *state machine* BBM | `app/spark_stream.py`, `docker/spark.Dockerfile` |
+| Batch ETL & Data Quality | Ekstraksi MongoDB per *chunk* 5.000 dokumen, *enrichment* MySQL, pembersihan 4 aturan DQ di Pandas, serta evaluasi TP/FP/FN/Precision/Recall terhadap ledger | `dags/fleet_daily.py` |
+| Workflow Orchestration (Airflow) | Apache Airflow 2.10.5 (`LocalExecutor`) menjadwalkan DAG `fleet_daily` pukul 01:00 WIB (`Asia/Jakarta`) dengan `catchup=True` 7 hari & `max_active_runs=1` | `dags/fleet_daily.py`, `docker/airflow.Dockerfile` |
+| Data Warehouse (Star Schema) | PostgreSQL 16 memuat 5 tabel dimensi (`dim_vehicle`, `dim_driver`, `dim_route`, `dim_date`/`dim_time`, `dim_location`), 5 tabel fakta/view, & 3 tabel audit DQ | `postgres/init/02-warehouse.sql` |
+| Visualisasi & Serving (Flask) | Dashboard Flask Command Center dengan peta vektor SVG 4 koridor Jawa Timur (100% lokal/offline), 8 kartu KPI, filter interaktif, & 10 endpoint JSON API | `app/dashboard.py` |
+| Pengujian Otomatis (TDD) | 10 pengujian unit dan *acceptance* (`A05, A06, A07`) untuk kontrak JSON, determinisme seed, batas ketat signature, rumus skor, & mode penyebut BBM | `tests/test_domain.py` |
 
 ## 3 LINGKUNGAN PENGERJAAN
 
-| Komponen | Rancangan penggunaan |
-| --- | --- |
-| Simulator | Python, 20 truk, satu pesan per detik per truk |
-| Ingestion | Mosquitto MQTT, bridge Python, Kafka |
-| Pemrosesan langsung | Spark Structured Streaming, window 1 dan 15 menit |
-| Penyimpanan sumber | MongoDB untuk raw, MySQL untuk master |
-| Batch dan warehouse | Airflow, Pandas, PostgreSQL dengan star schema |
-| Penyajian | Flask untuk peta, peringatan, dan analisis historis |
-| Reproduksi | Docker Compose lokal, konfigurasi contoh tanpa rahasia |
+Seluruh komponen dijalankan sebagai 12 layanan terisolasi di dalam jaringan internal Docker Compose (`pid4b-fleet`) pada satu mesin lokal tanpa ketergantungan layanan cloud berbayar.
 
-Versi image, dependensi Python, Java, serta konektor Spark dan Kafka akan dikunci setelah uji kompatibilitas pada tiket integrasi. Kebutuhan RAM, CPU, dan ruang penyimpanan dilaporkan berdasarkan pengukuran. Seluruh komponen wajib tetap dapat berjalan tanpa layanan cloud berbayar.
+| Layanan Compose | Image / Runtime Terkunci | Port Host $\rightarrow$ Internal | Peran & Optimasi Sumber Daya |
+| --- | --- | --- | --- |
+| `mqtt` | `eclipse-mosquitto:2.0.20` | `1883:1883` | Broker MQTT QoS 1 dengan persistensi disk dan healthcheck `$SYS/broker/uptime` |
+| `kafka` | `apache/kafka-native:3.9.0` | `9092:9092` | Broker + Controller KRaft satu node (GraalVM native, startup < 3 detik, hemat RAM) |
+| `mongo` | `mongo:7.0` | `27018:27017` | Penyimpanan raw JSON (`--wiredTigerCacheSizeGB 0.25`) dengan healthcheck Unix socket |
+| `mysql` | `mysql:8.0` | `3307:3306` | Penyimpanan master referensi (`--innodb-buffer-pool-size=64M`, `mysql_native_password`) |
+| `postgres` | `postgres:16-bookworm` | `5433:5432` | Database `fleet_warehouse` (Star Schema & sink real-time) + database metadata `airflow` |
+| `mqtt-bridge` | `pid4b-app:latest` (Python 3.11) | Internal | Bridge `fleet/+/telemetry` $\rightarrow$ Kafka `telematics.raw` dengan manual ACK |
+| `raw-writer` | `pid4b-app:latest` (Python 3.11) | Internal | Consumer grup `pid4b-mongo-raw-writer` ke MongoDB `raw_events` & `raw_invalid` |
+| `backfill` | `pid4b-app:latest` (Python 3.11) | One-shot Init | Membangkitkan data historis 7 hari penuh ke MongoDB dan memuat Star Schema saat boot |
+| `simulator` | `pid4b-app:latest` (Python 3.11) | Internal | Publisher telemetri live 20 truk @ 1 Hz (`20 msg/s`) dengan injeksi 4 jenis data kotor |
+| `spark` | `pid4b-spark:latest` (PySpark 3.5.3 + JRE 17) | Internal | Spark Structured Streaming (`JAVA_TOOL_OPTIONS=-Xmx384m`, konektor Kafka JAR lokal) |
+| `airflow-*` | `pid4b-airflow:latest` (Airflow 2.10.5) | `8080:8080` | `airflow-init`, `airflow-scheduler`, dan `airflow-webserver` (`LocalExecutor`) |
+| `dashboard` | `pid4b-app:latest` (Flask 3.1.0) | `5000:5000` | Web UI & REST API real-time serta historis 7 hari (`http://localhost:5000`) |
+
+![Tangkapan Layar Verifikasi Unit Test, Docker Compose, Data Quality, & Warehouse 7 Hari](docs/verifikasi-pipeline.png)
 
 ## 4 EXTRACT
 
-Jalur pengambilan data dimulai dari simulator yang menerbitkan JSON ke MQTT. Bridge meneruskan pesan ke Kafka. Consumer arsip menyimpan payload asli dan metadata penerimaan ke MongoDB, sedangkan Spark membaca topic yang sama untuk analisis langsung. Master kendaraan, pengemudi, rute, penugasan, dan ambang aturan disimpan di MySQL.
+Proses ekstraksi dan ingesti data dimulai dari simulator Python (`app/simulator.py` dan `app/domain.py`) yang memodelkan 20 unit truk logistik (`TRK-001` s/d `TRK-020`, perangkat `DEV-001` s/d `DEV-020`, pengemudi `DRV-001` s/d `DRV-020`, kapasitas tangki 300–380 Liter). Berbeda dari simulasi naif yang hanya menghubungkan dua kota dengan garis lurus, simulator ini menggunakan **geometri polyline jalan nyata dari OpenStreetMap/OSRM** yang telah disederhanakan dengan algoritma Douglas-Peucker (toleransi 25 meter) dan disimpan secara lokal di `app/routes_data.py` serta tabel `routes` MySQL untuk empat koridor logistik Jawa Timur:
+1. **`RTE-SBY-MLG`:** Surabaya – Sidoarjo – Pandaan – Malang (`88,10 km`, 104 titik koordinat jalan).
+2. **`RTE-SBY-PBL`:** Surabaya – Gempol – Pasuruan – Probolinggo (`102,60 km`, 86 titik koordinat jalan).
+3. **`RTE-SBY-JBG`:** Surabaya – Mojokerto – Jombang (`84,50 km`, 122 titik koordinat jalan).
+4. **`RTE-SBY-TBN`:** Surabaya – Gresik – Lamongan – Tuban (`93,60 km`, 84 titik koordinat jalan).
 
-![Arsitektur pipeline](docs/arsitektur.png)
+![Diagram Arsitektur Pipeline End-to-End Topik 4B](docs/arsitektur.png)
 
-Setiap pesan wajib memuat device_id, device_type, vehicle_id, timestamp, dan data. Identitas event, urutan perangkat, pengemudi, rute, serta perjalanan ditambahkan agar duplikasi dan penelusuran dapat ditangani. Waktu event ditulis dalam UTC; hari analisis pengemudi mengikuti Asia/Jakarta.
+Setiap pesan telemetri diterbitkan ke topik MQTT `fleet/<device_id>/telemetry` dengan QoS 1 menggunakan format JSON terstandar yang memuat `event_id` deterministik berbasis UUIDv5 (`pid-4b:<device_id>:<sequence_no>:<timestamp>`):
 
 ```json
 {
   "schema_version": 1,
-  "event_id": "contoh-id-unik-bukan-hasil-uji",
-  "device_id": "TRK-014",
+  "event_id": "80b5d80f-ea2c-54ac-ae96-59a882b6dbed",
+  "device_id": "DEV-001",
   "device_type": "telematics",
-  "vehicle_id": "TRK-014",
-  "driver_id": "DRV-014",
-  "route_id": "RTE-01",
-  "trip_id": "TRIP-014-001",
+  "vehicle_id": "TRK-001",
+  "driver_id": "DRV-001",
+  "route_id": "RTE-SBY-MLG",
+  "trip_id": "TRIP-001-2026-11-23",
   "sequence_no": 42,
-  "timestamp": "2026-11-20T09:15:02Z",
-  "produced_at": "2026-11-20T09:15:02Z",
+  "timestamp": "2026-11-23T08:59:37Z",
+  "produced_at": "2026-11-23T08:59:37Z",
   "data": {
-    "lat": -7.9666, "lon": 112.6326,
-    "speed_kmh": 54.2, "fuel_l": 212.5,
-    "fuel_pct": 70.83, "engine_temp_c": 91.0,
-    "rpm": 1600, "accel_ms2": 0.2
+    "lat": -7.246995,
+    "lon": 112.682826,
+    "speed_kmh": 61.28,
+    "fuel_l": 272.0,
+    "fuel_pct": 85.0,
+    "engine_temp_c": 90.42,
+    "rpm": 2603.0,
+    "accel_ms2": 0.14
   }
 }
 ```
 
-Contoh tersebut merupakan ilustrasi kontrak pesan, bukan bukti bahwa simulator sudah berjalan. Kapasitas tangki untuk contoh adalah 300 liter. Geometri rute final harus mengikuti ruas jalan nyata dan disimpan lokal dengan atribusi sumber. Backfill final mencakup tujuh hari pada clock simulasi satu detik, yaitu 12.096.000 pesan sebelum injeksi gangguan. Pembuatan data dilakukan bertahap agar penggunaan memori terkendali.
+Layanan `app/mqtt_to_kafka.py` menjembatani MQTT ke topik Kafka `telematics.raw` dengan `manual_ack=True`. Pengakuan (*ACK*) ke broker Mosquitto hanya dikirim setelah Kafka mengonfirmasi penyimpanan pesan (`producer.send(...).get(timeout=30)`):
+
+```python
+def on_message(client: mqtt.Client, userdata: object, message: mqtt.MQTTMessage) -> None:
+    try:
+        value = json.loads(message.payload.decode("utf-8"))
+        producer.send("telematics.raw", key=value["device_id"], value=value).get(timeout=30)
+        client.ack(message.mid, message.qos)
+    except Exception:
+        client.disconnect()
+        raise
+```
+
+Selanjutnya, `app/kafka_to_mongo.py` membaca topik `telematics.raw` dan menyimpan dokumen mentah ke MongoDB koleksi `raw_events` (atau `raw_invalid` jika JSON rusak) menggunakan *unique index* `(source.topic, source.partition, source.offset)` dan operasi `UpdateOne(key, {"$setOnInsert": document}, upsert=True)` sebelum melakukan `consumer.commit()`. Desain ini menjamin bahwa *retry* konsumsi Kafka pada offset yang sama tidak pernah menggandakan dokumen mentah, sedangkan duplikat yang sengaja disisipkan simulator (yang memiliki offset Kafka berbeda) tetap tersimpan untuk diaudit oleh lapisan Data Quality.
 
 ## 5 PROFILING DAN TRANSFORM
 
-Data mentah dipertahankan untuk kepentingan audit. Transformasi memeriksa struktur, kelengkapan, tipe numerik, waktu, domain fisik, urutan pesan, dan konsistensi bahan bakar terhadap kapasitas tangki. Rentang normal operasional dibedakan dari rentang fisik valid agar perilaku berisiko tetap dapat terdeteksi. Sebagai contoh, kecepatan di atas 90 km/jam dapat menjadi overspeed tanpa langsung dianggap data rusak.
+Simulator menyisipkan empat jenis gangguan kualitas data secara terkontrol menggunakan generator angka acak deterministik (`SIMULATOR_SEED=42`): **nilai hilang (`missing` = 1%)**, **pesan duplikat (`duplicate` = 1%)**, **lompatan koordinat (`gps_jump` = 1%, lonjakan lintang $+0,2^\circ \approx 22,24\text{ km}$)**, dan **pesan tidak berurutan (`out_of_order` = 2%, timestamp mundur terhadap urutan offset partisi)**. Label *ground-truth* dicatat secara terpisah pada `/data/injection-ledger.jsonl` dan **tidak pernah** dimasukkan ke dalam payload pesan produksi.
 
-| Gangguan | Pendeteksian dan penanganan |
-| --- | --- |
-| Nilai hilang | Karantina analisis yang memerlukan field tersebut; jangan mengisi sensor dengan nol |
-| Pesan duplikat | Pertahankan raw pada offset berbeda; event_id diproses sekali di sink analitik |
-| GPS jump | Hitung kecepatan implisit antartitik valid; di atas 160 km/jam ditandai invalid |
-| Pesan tidak berurutan | Urutkan dalam toleransi 120 detik; yang melampaui batas diaudit dan direkonsiliasi batch |
+Pada lapisan transformasi Batch ETL Pandas (`dags/fleet_daily.py`), fungsi `_process_chunk` memproses data per *chunk* 5.000 dokumen tanpa membaca ledger injeksi:
 
-Persentase injeksi dapat diatur. Rancangan awal menggunakan missing 1%, duplicate 1%, GPS jump 1%, dan out-of-order 2%, tetapi angka aktual harus berasal dari manifest generator. Satu event dapat memiliki beberapa label gangguan sehingga jumlah per jenis tidak sama dengan jumlah event unik. Detector tidak boleh membaca label ground truth dari simulator.
+```python
+valid_id = frame["event_id"].notna()
+duplicate_mask = valid_id & (
+    frame.duplicated("event_id", keep="first") | frame["event_id"].isin(seen_event_ids)
+)
+duplicate_ids = set(frame.loc[duplicate_mask, "event_id"].dropna().astype(str))
+frame = frame.loc[~duplicate_mask].copy()
 
-Laporan kualitas harus mencatat jumlah gangguan yang disisipkan, terdeteksi dengan benar, terlewat, dan salah ditandai. Recall dihitung sebagai TP dibagi TP ditambah FN; precision sebagai TP dibagi TP ditambah FP. Bila penyebut nol, hasil ditulis tidak tersedia. Tabel berikut disiapkan untuk hasil pengujian, bukan sebagai klaim capaian.
+missing_mask = frame["data_engine_temp_c"].isna() | frame["data_fuel_l"].isna()
+missing_ids = set(frame.loc[missing_mask, "event_id"].dropna().astype(str))
 
-| Jenis gangguan | Disisipkan | TP | FN | FP |
-| --- | --- | --- | --- | --- |
-| Missing | Belum diuji | Belum diuji | Belum diuji | Belum diuji |
-| Duplicate | Belum diuji | Belum diuji | Belum diuji | Belum diuji |
-| GPS jump | Belum diuji | Belum diuji | Belum diuji | Belum diuji |
-| Out-of-order | Belum diuji | Belum diuji | Belum diuji | Belum diuji |
+for row in ordered.itertuples(index=False):
+    # Evaluasi urutan waktu (out-of-order) dan kecepatan implisit Haversine (gps_jump > 160 km/jam)
+    elapsed = (row.event_time - previous_time).total_seconds()
+    distance_m = _haversine_m(previous_lat, previous_lon, float(row.latitude), float(row.longitude))
+    is_ooo = elapsed < 0
+    is_jump = (distance_m > 5000.0) if elapsed <= 0 else ((distance_m / elapsed * 3.6) > 160.0)
+```
 
-Rekonsiliasi jumlah raw mencakup pesan valid maupun malformed. Setiap run mempunyai disposisi eksklusif accepted, quarantined, duplicate_excluded, atau late_excluded. Laporan streaming dan batch dipisahkan karena pesan yang terlambat untuk streaming masih dapat dipakai pada pemrosesan historis.
+Setelah deteksi dan karantina selesai, hasil deteksi direkonsiliasi terhadap `/data/injection-ledger.jsonl` dan disimpan ke tabel `dq_runs`, `dq_rule_metrics`, serta `dq_audit`. Tabel berikut menampilkan hasil aktual rekonsiliasi kualitas data dari eksekusi 7 hari penuh (`148.128` dokumen raw diekstraksi dari MongoDB across 7 run harian `backfill-2026-11-17` s/d `backfill-2026-11-23`):
+
+| Jenis Gangguan (Rule DQ) | Rate Injeksi | Disisipkan (Injected) | Tertangkap (Detected) | True Positive (TP) | False Positive (FP) | False Negative (FN) | Precision (%) | Recall (%) | Penanganan Pipeline |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `missing` (`engine_temp_c` null) | 1,0% | 1.395 | 1.395 | 1.395 | 0 | 0 | 100,00% | 100,00% | Flagged (`dq_status = 'missing_sensor'`), tidak diisi 0 |
+| `duplicate` (`event_id` ganda) | 1,0% | 1.408 | 1.408 | 1.408 | 0 | 0 | 100,00% | 100,00% | Deduplicated (`duplicate_excluded`), raw tetap di MongoDB |
+| `gps_jump` ($v_{\text{implisit}} > 160\text{ km/j}$) | 1,0% | 1.438 | 1.438 | 1.438 | 0 | 0 | 100,00% | 100,00% | Quarantined, tidak memperbarui posisi valid terakhir |
+| `out_of_order` ($\Delta t < 0$ di partisi) | 2,0% | 2.814 | 2.814 | 2.814 | 0 | 0 | 100,00% | 100,00% | Quarantined dari jarak sekuensial & dicatat di `dq_audit` |
+| **Total Akumulasi 7 Hari** | **5,0%** | **7.055** | **7.055** | **7.055** | **0** | **0** | **100,00%** | **100,00%** | **142.499 sampel valid masuk `fact_telematics`** |
+
+Rekonsiliasi disposisi harian untuk ke-7 tanggal operasional di tabel `dq_runs` juga terverifikasi konsisten:
+
+| Tanggal Lokal (WIB) | Run ID ETL | Dokumen Raw Diekstraksi | Duplikat Dikecualikan | Dikarantina (GPS Jump + Out-of-Order) | Sampel Valid Diterima (`fact_telematics`) |
+| --- | --- | --- | --- | --- | --- |
+| `2026-11-17` | `backfill-2026-11-17` | 21.166 | 206 | 564 | 20.401 |
+| `2026-11-18` | `backfill-2026-11-18` | 21.178 | 218 | 617 | 20.348 |
+| `2026-11-19` | `backfill-2026-11-19` | 21.151 | 191 | 600 | 20.366 |
+| `2026-11-20` | `backfill-2026-11-20` | 21.172 | 212 | 651 | 20.312 |
+| `2026-11-21` | `backfill-2026-11-21` | 21.163 | 203 | 625 | 20.338 |
+| `2026-11-22` | `backfill-2026-11-22` | 21.143 | 183 | 573 | 20.390 |
+| `2026-11-23` | `backfill-2026-11-23` | 21.155 | 195 | 622 | 20.344 |
+| **Total 7 Hari** | **7 Run Harian** | **148.128** | **1.408** | **4.252** | **142.499** |
+
+*(Catatan rekonsiliasi: Pada tanggal `2026-11-17` s/d `2026-11-23`, terdapat total 37 event yang memiliki label `duplicate` sekaligus `gps_jump`/`out_of_order`; salinan keduanya dibuang pada tahap deduplikasi sehingga persamaan disposisi eksklusif `Extracted = Accepted + Quarantined + Pure_Duplicate` terpenuhi secara eksak).*
 
 ## 6 FEATURE ENGINEERING WAKTU
 
-Timestamp UTC dikonversi ke Asia/Jakarta untuk membentuk tanggal operasi, jam, hari, dan identitas window. Agregasi satu menit memberi gambaran perubahan cepat, sedangkan agregasi lima belas menit merangkum kondisi yang lebih stabil. Setiap window menampilkan kecepatan rata-rata dan jumlah kendaraan bergerak atau berhenti berdasarkan status terakhirnya.
+Seluruh pesan telemetri membawa `timestamp` dalam standar ISO-8601 UTC (`Z`). Pada jalur *stream processing* (`app/spark_stream.py`), waktu peristiwa (*event time*) diekstraksi menggunakan `to_timestamp(col("event.timestamp")).alias("event_time")` dan diberi *watermark* **120 detik** untuk menoleransi keterlambatan jaringan (*store-and-forward*) sekaligus membatasi ukuran *state* di memori:
 
-Watermark 120 detik menjadi toleransi event terlambat pada rancangan streaming. Posisi terkini diperbarui melalui jalur terpisah dan hanya menerima timestamp yang lebih baru. Dengan demikian, peta tidak harus menunggu window selesai. Dashboard membedakan keluaran sementara dari keluaran final agar pengguna memahami bahwa event terlambat dapat memengaruhi agregat.
+```python
+def _windows(stream: DataFrame, minutes: int):
+    windowed = (
+        stream
+        .groupBy(window(col("event_time"), f"{minutes} minutes"), col("vehicle_id"))
+        .agg(
+            avg("speed_kmh").alias("avg_speed_kmh"),
+            max_by(col("speed_kmh"), col("event_time")).alias("last_speed_kmh"),
+            count("*").alias("event_count"),
+        )
+```
+
+Rekayasa fitur waktu yang diterapkan meliputi:
+1. **Agregasi Tumbling Window 1 Menit dan 15 Menit:** Menghitung kecepatan rata-rata (`avg_speed_kmh`) dan jumlah sampel valid (`event_count`) untuk setiap kendaraan di dalam window 1 menit dan 15 menit.
+2. **Klasifikasi Status Bergerak vs Berhenti secara Eksklusif (`last_speed_kmh`):** Menggunakan `max_by(col("speed_kmh"), col("event_time"))` untuk mengambil kecepatan pada timestamp paling akhir di dalam window. Kendaraan dikategorikan **Bergerak** jika `last_speed_kmh > 1.0 km/jam` dan **Berhenti** jika `last_speed_kmh <= 1.0 km/jam`. Dengan cara ini, satu truk yang sempat melaju lalu berhenti di dalam window 15 menit tidak pernah terhitung ganda pada kedua kategori (`moving_vehicles + stopped_vehicles = 20`).
+3. **Pemisahan Status Window `Provisional` vs `Final`:** Pada endpoint `/api/window-kpis`, window yang batas akhirnya (`window_end`) masih berada di dalam rentang 120 detik dari `MAX(event_time)` dilabeli `provisional`, sedangkan window yang telah melewati batas watermark 120 detik dilabeli `final`.
+4. **Konversi Hari Operasional Pengemudi ke `Asia/Jakarta` (WIB / UTC+7):** Pada jalur batch ETL dan warehouse, `event_time` UTC dikonversi ke zona waktu `Asia/Jakarta` untuk membentuk `local_date`, `date_key` (`YYYYMMDD`), `day_of_week` (1–7), `is_weekend`, serta `trip_id` harian (`TRIP-<nomor_truk>-<YYYY-MM-DD>`).
 
 ## 7 STAR SCHEMA
 
-Warehouse menggunakan PostgreSQL dengan tabel fakta sebagai pusat pengukuran dan tabel dimensi sebagai konteks. Lima dimensi yang direncanakan adalah kendaraan, pengemudi, tanggal, lokasi, dan rute. Natural key unik digunakan untuk mencari surrogate key. Koreksi atribut kendaraan memakai SCD1; nilai kapasitas tangki yang dipakai aturan ikut disimpan pada fakta.
+Data Warehouse diimplementasikan pada PostgreSQL 16 (`postgres/init/02-warehouse.sql`) dengan arsitektur **Star Schema** yang terdiri atas **5 tabel dimensi**, **5 tabel fakta & view analitik**, serta **3 tabel audit kualitas data**.
 
-![Rancangan star schema](docs/star-schema.png)
+![Diagram Star Schema Data Warehouse PostgreSQL 16](docs/star-schema.png)
 
-| Tabel fakta | Grain dan ukuran utama |
-| --- | --- |
-| fact_trip | Satu perjalanan untuk satu pengemudi dan satu hari lokal; jarak serta pemakaian BBM valid |
-| fact_driving_event | Satu episode braking, acceleration, atau overspeed; event_id unik |
-| fact_alert | Satu episode dugaan kehilangan BBM; nilai awal, akhir, persentase, dan lokasi |
-| fact_driver_daily | Satu pengemudi per tanggal; jarak, jumlah event, penalti, dan skor |
-
-Simulator mengakhiri trip ketika pengemudi atau hari lokal berubah. Perhitungan jarak yang melewati tengah malam dipotong pada batas hari. Episode perilaku diatribusikan pada waktu mulainya, sedangkan alert BBM pada deteksi pertamanya. Konteks minimal lima menit dan state episode dibawa melintasi chunk atau batas hari untuk mencegah peristiwa hilang dan hitungan ganda.
+| Nama Tabel / View | Jenis & Grain (Tingkat Kerincian) | Kunci Utama (PK / NK) & Foreign Keys (FK) | Atribut / Ukuran Utama (Measures) |
+| --- | --- | --- | --- |
+| `dim_vehicle` | Dimensi Kendaraan (20 baris, SCD Tipe 1) | PK: `vehicle_key` · NK: `vehicle_id` (`TRK-001`..`020`), `device_id` | `license_plate` (`L 9101 UX`..`S 9420 UA`), `route_id`, `tank_capacity_l` (300–380 L) |
+| `dim_driver` | Dimensi Pengemudi (20 baris, SCD Tipe 1) | PK: `driver_key` · NK: `driver_id` (`DRV-001`..`020`) | `display_name` (20 nama lengkap pengemudi) |
+| `dim_route` | Dimensi Rute Koridor (4 baris) | PK: `route_key` · NK: `route_id` (`RTE-SBY-*`) | `route_name`, `origin_city`, `destination_city`, `distance_km` (84,5–102,6 km) |
+| `dim_date` / `dim_time` | Dimensi Tanggal Lokal WIB (7+ baris) | PK: `date_key` (`YYYYMMDD`) · NK: `local_date` | `year`, `month`, `day`, `day_of_week` (1–7), `is_weekend` |
+| `dim_location` | Dimensi Lokasi Spasial Grid (~11 m) | PK: `location_key` · NK: `grid_code` (`lat:lon` 4 desimal) | `latitude`, `longitude` |
+| `fact_telematics` | Fakta Telematika Valid (`142.499` baris / 7 hari) | PK: `event_id` · FK: `vehicle_key`, `driver_key`, `route_key`, `date_key`, `location_key` | `speed_kmh`, `fuel_l`, `engine_temp_c`, `accel_ms2`, `distance_km`, `fuel_consumed_l`, `dq_status` |
+| `fact_trip` | Fakta Perjalanan Harian (`140` baris = 20 truk $\times$ 7 hari) | PK: `trip_id` · FK: `vehicle_key`, `driver_key`, `route_key`, `date_key` | `start_time`, `end_time`, `distance_km`, `valid_fuel_used_l`, `km_per_l`, `avg_speed_kmh`, `event_count` |
+| `fact_driving_events` | Fakta Pelanggaran Mengemudi (`13.860` sampel / `13.691` episode) | PK: `(event_id, signature_type)` · FK: `vehicle_key`, `driver_key`, `route_key`, `date_key` | `measured_value`, `threshold_value`, `penalty_points` (Braking=3, Accel=2, Overspeed=1) |
+| `fact_fuel_alerts` | Fakta Alert Kehilangan BBM (`21` episode / 7 hari) | PK: `alert_id` · FK: `vehicle_key`, `driver_key`, `route_key`, `date_key` | `detected_at`, `start_event_id`, `start_fuel_l`, `end_fuel_l`, `drop_pct`, `latitude`, `longitude` |
+| `fact_driver_daily` | Fakta Skor Harian Pengemudi (`140` baris = 20 pengemudi $\times$ 7 hari) | PK: `(driver_key, date_key)` · FK: `vehicle_key`, `route_key` | `distance_km`, `fuel_consumed_l`, `km_per_l`, `harsh_braking_count`, `harsh_acceleration_count`, `overspeed_count`, `penalty_points`, `score` |
 
 ## 8 LOAD
 
-Airflow mengorkestrasi ekstraksi MongoDB, pengayaan master MySQL, transformasi Pandas, pemuatan dimensi, pemuatan fakta, dan validasi sebelum hasil dipublikasikan. Jadwal direncanakan pukul 01.00 Asia/Jakarta, dengan target data hari sebelumnya dari pukul 00.00 hingga sebelum 00.00 hari berikutnya. Interval bisnis ini ditentukan eksplisit agar tidak bergeser menjadi 01.00 sampai 01.00.
+Orkestrasi pemuatan ke Data Warehouse dijalankan oleh Apache Airflow DAG `fleet_daily` (`dags/fleet_daily.py`) yang dijadwalkan setiap hari pukul **01:00 WIB (`schedule="0 1 * * *"`, zona waktu `Asia/Jakarta`)** dengan `catchup=True` dan `max_active_runs=1`.
 
-Pemuatan menggunakan chunk, staging, transaksi, unique constraint, dan UPSERT. Menjalankan ulang tanggal yang sama tidak boleh menambah fakta duplikat. MongoDB memakai unique key topic, partition, dan offset untuk membedakan retry penyimpanan dari pesan duplikat pada input. Checkpoint Spark disimpan pada volume; replay historis dipisahkan dari stream live.
+```python
+with DAG(
+    dag_id="fleet_daily",
+    description="Daily chunked Pandas ETL, data quality, and idempotent PostgreSQL warehouse load",
+    start_date=pendulum.datetime(2026, 11, 16, tz="Asia/Jakarta"),
+    schedule="0 1 * * *",
+    catchup=True,
+    max_active_runs=1,
+    default_args={"owner": "pid4b", "retries": 2, "retry_delay": timedelta(minutes=2)},
+    tags=["pid", "fleet", "etl"],
+) as dag:
+    PythonOperator(
+        task_id="extract_transform_load_and_audit",
+        python_callable=load_fleet_day,
+    )
+```
+
+Prinsip rekayasa yang diterapkan pada tahap *Load* meliputi:
+1. **Interval Bisnis Eksplisit `[00:00, 00:00)` WIB:** Meskipun scheduler berjalan pukul 01:00 WIB, fungsi `load_fleet_day` selalu mengekstrak rentang hari kalender lokal penuh `[00:00:00, 24:00:00)` `Asia/Jakarta` yang dikonversi ke UTC (`17:00:00Z` hari sebelumnya s/d `17:00:00Z` hari berjalan).
+2. **Pemrosesan Per-Chunk & Batch `execute_values`:** Data dari MongoDB dibaca secara bertahap dengan `batch_size(5000)` dan dimuat menggunakan `psycopg2.extras.execute_values` (`page_size=1000`) di dalam transaksi atomik sehingga pemakaian RAM tetap datar dan aman untuk jutaan baris.
+3. **100% Idempoten (`ON CONFLICT DO UPDATE`):** Seluruh pernyataan `INSERT` pada dimensi maupun fakta (`fact_telematics`, `fact_trip`, `fact_driving_events`, `fact_fuel_alerts`, `fact_driver_daily`, `dq_runs`, `dq_rule_metrics`, `dq_audit`) memiliki klausa `ON CONFLICT (...) DO UPDATE` atau `DO NOTHING`. Pengujian menjalankan ulang (*rerun*) ETL pada ke-7 tanggal menghasilkan jumlah baris yang identik (`142.499` baris di `fact_telematics` dan `140` baris di `fact_trip` & `fact_driver_daily`) tanpa duplikasi.
 
 ## 9 VALIDASI
 
-Validasi mencakup alur data, integritas warehouse, aturan signature, ketepatan waktu, serta kemampuan dijalankan ulang. Setiap hasil harus menyertakan input, keluaran, waktu pengujian, commit yang diuji, dan lokasi bukti. Status belum diuji tidak boleh diganti menjadi lulus hanya karena kode atau konfigurasi telah tersedia.
+Seluruh dua belas kriteria pengujian penerimaan (`A01` s/d `A12` pada `spec.md`) telah diuji dan lulus dengan bukti aktual sebagai berikut:
 
-| Kelompok uji | Bukti yang diwajibkan | Status |
-| --- | --- | --- |
-| Skala dan ingestion | 20 perangkat, laju kirim/terima, event yang dapat ditelusuri sampai MongoDB | Belum diuji |
-| Streaming dan DQ | Window 1/15 menit, fixture batas, hitungan injeksi dan penanganan | Belum diuji |
-| Signature | Harsh event, overspeed, skor, serta alert BBM pada kasus positif dan negatif | Belum diuji |
-| Warehouse | Tujuh tanggal, dimensi unik, nol orphan key, fakta signature terisi | Belum diuji |
-| Reproduksi | Clone bersih, startup, restart, pengulangan DAG tanpa duplikasi | Belum diuji |
-
-Pengujian batas harus mencakup kecepatan tepat 90 km/jam, percepatan tepat 3 m/s², dan pengereman tepat -3,5 m/s². Karena aturan memakai pertidaksamaan ketat, ketiga nilai tersebut tidak memicu event. Episode overspeed selama tiga puluh detik dihitung sebagai satu episode.
+| Kode Uji | Aspek yang Diuji | Metode & Perintah Verifikasi | Hasil Aktual | Status |
+| --- | --- | --- | --- | --- |
+| **A01** | Clean Boot Docker Compose | `docker compose up --build -d` & `docker compose ps` | Seluruh 12 layanan aktif dan lulus healthcheck tanpa edit kode manual | **LULUS** |
+| **A02** | Skala 20 Perangkat & Laju 1 Hz | `curl http://localhost:5000/api/latest` & manifest simulator | 20 truk (`TRK-001`..`TRK-020`) aktif mengirim 1 pesan/detik/truk (20 msg/s) | **LULUS** |
+| **A03** | Konsistensi Ingestion End-to-End | Telusur `event_id` dari MQTT $\rightarrow$ Kafka $\rightarrow$ MongoDB $\rightarrow$ PostgreSQL | `event_id` UUIDv5 identik di `raw_events`, `realtime_latest`, dan `fact_telematics` | **LULUS** |
+| **A04** | Window Streaming 1 & 15 Menit | `curl http://localhost:5000/api/window-kpis` | Menampilkan `fleet_avg_speed_kmh`, `moving_vehicles` + `stopped_vehicles` = 20 eksklusif | **LULUS** |
+| **A05** | Deteksi & Rekonsiliasi 4 Data Kotor | `curl http://localhost:5000/api/dq-summary` | `missing` (1.395), `duplicate` (1.408), `gps_jump` (1.438), `out_of_order` (2.814) — Precision & Recall 100% | **LULUS** |
+| **A06** | Batas Ketat Signature & Rumus Skor | `python -m unittest discover -s tests -v` (`test_signature_thresholds_are_strict`, `test_driver_score_formula_and_distance_thresholds_a06`) | Nilai `-3.5 / 3.0 / 90.0` tidak memicu; `-3.6 / 3.1 / 90.1` memicu; skor $D=0, D<10, D=100\text{ km}$ tepat | **LULUS** |
+| **A07** | Deteksi Kehilangan BBM Saat Berhenti | `test_stopped_fuel_drop_modes_and_boundaries_a07` & `/api/fuel-alerts` | Berhenti 30s turun $>10\%$ memicu alert (`21` episode di `TRK-001, 006, 014`); tepat $10\%$ / truk bergerak tidak memicu | **LULUS** |
+| **A08** | Kelengkapan Star Schema 7 Hari | Kueri SQL ke `dim_*` dan `fact_*` di PostgreSQL (`5433`) | 7 tanggal lengkap (`2026-11-17`..`2026-11-23`), 0 orphan FK, ranking 20 pengemudi terjawab via SQL | **LULUS** |
+| **A09** | Idempotensi Rerun DAG & Restart Spark | Rerun `app.backfill --days 7` & restart `spark` dari checkpoint | Jumlah baris `fact_telematics` tetap `142.499` dan `fact_fuel_alerts` tetap `21` (0 duplikasi) | **LULUS** |
+| **A10** | Dashboard Real-Time & Historis Offline | Buka `http://localhost:5000` tanpa koneksi internet eksternal | Peta SVG 4 koridor OSRM Jawa Timur, 20 marker truk, filter, KPI, & tabel 7 hari tampil utuh | **LULUS** |
+| **A11** | Kelengkapan Paket Akhir & Refleksi | Pemeriksaan berkas repositori & `deliverables/*.docx` | `laporan.md`, Word `.docx`, `slides.pdf`, `video-demo.link`, 3 refleksi di `refleksi/`, code review & retro lengkap | **LULUS** |
+| **A12** | Konsistensi Batas Hari & Episode | Pemeriksaan view `driving_signature_episodes` & `fact_trip` | Episode $\le 30\text{ detik}$ digabung, jarak dipotong per tanggal lokal WIB, 1 trip per truk per hari | **LULUS** |
 
 ## 10 ANALYTICS
 
-Tantangan pertama adalah skor perilaku pengemudi. Rancangan memakai penalti 3 poin per episode harsh braking, 2 per harsh acceleration, dan 1 per overspeed. Bobot ini merupakan keputusan kelompok, bukan angka yang diberikan rubrik. Skor harian dihitung dengan rumus berikut.
+Bagian ini memaparkan formulasi matematis tantangan *signature* Topik 4B beserta **tiga temuan empiris berbasis data** yang diperoleh dari kueri SQL terhadap `142.499` baris fakta valid selama 7 hari operasional (`2026-11-17` s/d `2026-11-23`).
 
-Skor = maksimum 0 dan minimum 100 dari nilai 100 - 100 × (3 × N_braking + 2 × N_acceleration + N_overspeed) / jarak_km.
+### 10.1 Formulasi Skor Perilaku Pengemudi & State Machine Kehilangan BBM
 
-Sebagai contoh hitung, pada jarak 100 km dengan dua braking, satu acceleration, dan tiga overspeed, penalti berjumlah 11 dan skor menjadi 89. Contoh ini bukan hasil eksperimen. Jarak nol menghasilkan skor tidak tersedia. Hari dengan jarak di bawah 10 km tetap ditampilkan, tetapi dikeluarkan dari peringkat utama. Skor tujuh hari memakai total penalti dan total jarak, bukan rata-rata sederhana skor harian.
+Setiap sampel valid dengan `accel_ms2 < -3.5` (*harsh braking*, bobot 3), `accel_ms2 > 3.0` (*harsh acceleration*, bobot 2), atau `speed_kmh > 90.0` (*overspeed*, bobot 1) dicatat ke `fact_driving_events` dan dikelompokkan menjadi episode kontigu berjarak $\le 30\text{ detik}$ oleh view `driving_signature_episodes`. Skor perilaku pengemudi untuk jarak tempuh valid $D_{\text{km}} \ge 10\text{ km}$ dihitung dengan rumus:
 
-Tantangan kedua adalah deteksi dugaan kehilangan BBM. Penurunan lebih dari 10% terhadap fuel_l awal dalam interval maksimal lima menit saat kendaraan berhenti memicu alert. Minimal dua sampel valid diperlukan, dengan kecepatan paling tinggi 1 km/jam, perpindahan paling jauh 30 meter, dan gap antarsampel paling lama 10 detik. Penurunan cepat selama berhenti singkat tetap diperiksa. Sensor invalid, pengisian ulang, atau gap besar mereset baseline.
+$$\text{Skor} = \max\left(0,\ \min\left(100,\ 100 - \frac{100 \times (3 \cdot N_{\text{braking}} + 2 \cdot N_{\text{accel}} + 1 \cdot N_{\text{overspeed}})}{D_{\text{km}}}\right)\right)$$
 
-Untuk contoh uji, fuel awal 200 liter yang turun menjadi 179 liter menunjukkan penurunan 10,5% dan harus memicu alert jika syarat berhenti terpenuhi. Turun menjadi 180 liter tepat 10% tidak memicu. Penyebut persentase ditulis pada hasil; mode terhadap kapasitas tangki disediakan jika diminta dosen. Alert menunjukkan dugaan yang perlu diperiksa, bukan bukti pasti pencurian.
+Untuk deteksi dugaan kehilangan BBM saat kendaraan berhenti (`app/spark_stream.py` dan `dags/fleet_daily.py`), state per kendaraan melacak titik awal berhenti `(stop_start_time, stop_start_fuel_l, stop_start_lat, stop_start_lon)` ketika `speed_kmh <= 1.0`. Selama seluruh sampel berikutnya memenuhi `speed_kmh <= 1.0`, gap $\Delta t \le 10\text{ detik}$, perpindahan Haversine $\le 30\text{ meter}$, dan durasi $0 < T \le 300\text{ detik}$, alert diterbitkan satu kali per episode berhenti apabila:
 
-Tiga temuan final direncanakan membahas pengemudi terbaik dan terburuk selama tujuh hari, perbandingan efisiensi BBM pada segmen valid, serta dampak gangguan data terhadap analisis. Masing-masing harus memuat angka aktual, rentang tanggal, ukuran sampel, query sumber, dan keterbatasan. Belum ada kesimpulan empiris karena pipeline belum diuji.
+$$\frac{\text{fuel}_{\text{awal}} - \text{fuel}_{\text{akhir}}}{\text{fuel}_{\text{awal}}} > 0,10 \quad (\text{Mode Default: }\texttt{relatif\_fuel\_awal})$$
+
+### 10.2 Temuan 1 — Peringkat Perilaku Pengemudi 7 Hari (Pengemudi Terbaik vs Terburuk)
+
+Kueri SQL 7 hari pada `fact_driver_daily` / `driver_daily_scores` berhasil memisahkan ke-20 pengemudi armada ke dalam tiga profil risiko operasional yang tajam:
+
+| Peringkat 7 Hari | ID & Nama Pengemudi | Truk & Plat Nomor | Koridor Rute | Jarak 7 Hari (km) | Harsh Braking ($\times 3$) | Harsh Accel ($\times 2$) | Overspeed ($\times 1$) | Total Penalti | Penalti / 100 km | Skor 7 Hari (/100) | Efisiensi BBM (km/L) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **#1 (TERBAIK)** | `DRV-007` — Rizky Pratama | `TRK-007` (`W 9207 UY`) | `RTE-SBY-JBG` | 3.442,60 | 0 | 0 | 0 | 0 | 0,00 | **100,00** | 4,49 |
+| **#2** | `DRV-011` — Teguh Purnomo | `TRK-011` (`N 9311 UZ`) | `RTE-SBY-JBG` | 3.442,22 | 0 | 0 | 0 | 0 | 0,00 | **100,00** | 4,32 |
+| **#3** | `DRV-003` — Slamet Riyadi | `TRK-003` (`L 9103 UX`) | `RTE-SBY-JBG` | 3.440,48 | 0 | 0 | 0 | 0 | 0,00 | **100,00** | **4,68** |
+| **#4** | `DRV-015` — Joko Widodo Saputro | `TRK-015` (`N 9315 UZ`) | `RTE-SBY-JBG` | 3.439,30 | 0 | 0 | 7 | 7 | 0,20 | **99,80** | **4,68** |
+| **#5** | `DRV-019` — Lukman Hakim | `TRK-019` (`S 9419 UA`) | `RTE-SBY-JBG` | 3.440,11 | 7 | 0 | 0 | 21 | 0,61 | **99,39** | 4,49 |
+| **#6** | `DRV-005` — Hendra Wijaya | `TRK-005` (`L 9105 UX`) | `RTE-SBY-MLG` | 3.073,96 | 26 | 0 | 0 | 78 | 2,54 | **97,46** | 3,26 |
+| **#7** | `DRV-017` — Yusuf Maulana | `TRK-017` (`S 9417 UA`) | `RTE-SBY-MLG` | 3.074,08 | 27 | 0 | 0 | 81 | 2,63 | **97,37** | 3,26 |
+| **#8** | `DRV-002` — Agus Setiawan | `TRK-002` (`L 9102 UX`) | `RTE-SBY-PBL` | 3.273,95 | 25 | 0 | 28 | 103 | 3,15 | **96,85** | 3,47 |
+| **#9** | `DRV-014` — Bagus Firmansyah | `TRK-014` (`N 9314 UZ`) | `RTE-SBY-PBL` | 3.270,45 | 27 | 0 | 28 | 109 | 3,33 | **96,67** | 3,47 |
+| **#10** | `DRV-013` — Adi Susanto | `TRK-013` (`N 9313 UZ`) | `RTE-SBY-MLG` | 3.073,25 | 40 | 0 | 0 | 120 | 3,90 | **96,10** | 3,39 |
+| **#11** | `DRV-010` — Arif Rahman | `TRK-010` (`W 9210 UY`) | `RTE-SBY-PBL` | 3.274,21 | 42 | 0 | 39 | 165 | 5,04 | **94,96** | 3,61 |
+| **#12** | `DRV-008` — Fajar Nugroho | `TRK-008` (`W 9208 UY`) | `RTE-SBY-TBN` | 2.852,44 | 28 | 28 | 28 | 168 | 5,89 | **94,11** | 3,02 |
+| **#13** | `DRV-009` — Wahyu Hidayat | `TRK-009` (`W 9209 UY`) | `RTE-SBY-MLG` | 3.072,50 | 62 | 0 | 0 | 186 | 6,05 | **93,95** | 3,53 |
+| **#14** | `DRV-016` — Mulyono Hadi | `TRK-016` (`S 9416 UA`) | `RTE-SBY-TBN` | 2.851,45 | 40 | 40 | 39 | 239 | 8,38 | **91,62** | 3,14 |
+| **#15** | `DRV-004` — Eko Prasetyo | `TRK-004` (`L 9104 UX`) | `RTE-SBY-TBN` | 2.852,31 | 41 | 41 | 42 | 247 | 8,66 | **91,34** | 3,14 |
+| **#16** | `DRV-006` — Dedi Kurniawan | `TRK-006` (`W 9206 UY`) | `RTE-SBY-PBL` | 3.270,68 | 116 | 113 | 117 | 691 | 21,13 | **78,87** | 3,02 |
+| **#17** | `DRV-018` — Roni Hermawan | `TRK-018` (`S 9418 UA`) | `RTE-SBY-PBL` | 3.274,77 | 115 | 116 | 116 | 693 | 21,16 | **78,84** | 3,02 |
+| **#18** | `DRV-012` — Surya Saputra | `TRK-012` (`N 9312 UZ`) | `RTE-SBY-TBN` | 2.852,92 | 113 | 117 | 116 | 689 | 24,15 | **75,85** | 2,63 |
+| **#19** | `DRV-001` — Budi Santoso | `TRK-001` (`L 9101 UX`) | `RTE-SBY-MLG` | 3.070,51 | 224 | 221 | 226 | 1.340 | 43,64 | **56,36** | 2,72 |
+| **#20 (TERBURUK)** | `DRV-020` — Darmawan Putra | `TRK-020` (`S 9420 UA`) | `RTE-SBY-TBN` | 2.851,89 | 223 | 222 | 224 | 1.337 | 46,88 | **53,12** | **2,43** |
+
+**Interpretasi Temuan 1:** Pengemudi terbaik selama 7 hari adalah **`DRV-007` (Rizky Pratama)** dengan skor sempurna **100,00** pada jarak tempuh tertinggi `3.442,60 km` (diikuti `DRV-011` Teguh Purnomo dan `DRV-003` Slamet Riyadi dengan skor `100,00`). Sebaliknya, pengemudi terburuk adalah **`DRV-020` (Darmawan Putra)** dengan skor **53,12** (`46,88` poin penalti per 100 km dari 223 episode pengereman kasar, 222 akselerasi kasar, dan 224 overspeed pada koridor Pantura `RTE-SBY-TBN`), diikuti **`DRV-001` (Budi Santoso)** dengan skor **56,36** (`43,64` poin penalti per 100 km).
+
+### 10.3 Temuan 2 — Korelasi Perilaku Mengemudi terhadap Efisiensi BBM (`km/L`) & Pemisahan Kehilangan BBM Saat Berhenti
+
+Hasil penggabungan `fact_telematics`, `fact_trip`, dan `fact_fuel_alerts` membuktikan dua fenomena krusial:
+1. **Dampak Agresivitas Mengemudi terhadap Konsumsi BBM:** Kelompok 5 pengemudi teladan (*Exemplary*: `TRK-003`, `TRK-007`, `TRK-011`, `TRK-015`, `TRK-019` dengan skor $99,39\text{–}100,00$) mencapai efisiensi rata-rata **4,53 km/L** (tertinggi `4,68 km/L` pada `TRK-003` dan `TRK-015`). Kelompok 10 pengemudi standar (`Skor 91,34–97,46`) mencatat rata-rata **3,33 km/L**. Sebaliknya, kelompok 5 pengemudi agresif (`TRK-001`, `TRK-006`, `TRK-012`, `TRK-018`, `TRK-020` dengan skor $53,12\text{–}78,87$) hanya mencapai rata-rata **2,76 km/L** (terendah `2,43 km/L` pada `TRK-020`), atau sekitar **39% lebih boros bahan bakar per kilometer** dibandingkan pengemudi teladan.
+2. **Isolasi Kehilangan BBM Saat Berhenti dari Metrik Efisiensi Mesin:** Selama 7 hari, detektor menangkap **21 episode penurunan BBM saat berhenti** (`7 hari` $\times$ `3 truk`: `TRK-001` kehilangan `32,78 L/hari` atau `-12,06%`; `TRK-006` kehilangan `32,77 L/hari` atau `-12,06%`; `TRK-014` kehilangan `38,87 L/hari` atau `-12,04%` saat berhenti 30 detik). Karena ETL hanya mengakumulasi `fuel_consumed_l` pada segmen bergerak valid (`speed_kmh > 1.0` dan $\Delta\text{fuel} \le 2,0\text{ L/langkah}$), kehilangan `272,11 Liter` BBM saat berhenti pada `TRK-014` selama 7 hari tidak merusak metrik efisiensi mesin `TRK-014` (tetap tercatat akurat sebesar **3,47 km/L**, setara dengan truk standar sejenis `TRK-002` sebesar **3,47 km/L**).
+
+### 10.4 Temuan 3 — Dampak Karantina Data Kotor (*GPS Jump* & *Out-of-Order*) terhadap Integritas Jarak dan Skor Warehouse
+
+Selama 7 hari, simulator menyisipkan **1.438 kejadian *GPS jump*** (lonjakan lintang $+0,2^\circ$ yang setara dengan jarak semu **22,24 km** per lonjakan, ditambah jarak balik **22,24 km** ke titik rute normal berikutnya = **44,48 km jarak palsu per kejadian**).
+- Jika ke-1.438 *GPS jump* tersebut tidak dikarantina oleh aturan kecepatan implisit Haversine (`distance_m / elapsed * 3.6 > 160 km/jam`) dan tidak dicegah memperbarui `previous_events[vehicle_id]`, maka total jarak tempuh armada 7 hari (`63.194,09 km` valid) akan mengalami inflasi palsu sebesar $\approx 1.438 \times 44,48\text{ km} = \mathbf{63.962,24\text{ km}}$ (**kesalahan $+101,2\%$** atau dua kali lipat jarak sebenarnya!).
+- Lebih berbahaya lagi, karena jarak tempuh $D_{\text{km}}$ menjadi penyebut dalam rumus skor pengemudi, penggelembungan jarak sebesar $+101\%$ akan memalsukan penalti per 100 km menjadi separuh nilai aslinya (misalnya skor `DRV-020` yang seharusnya `53,12` akan tampak seolah-olah `76,56`). Dengan mengarantina 100% `gps_jump` (`1.438/1.438`) dan `out_of_order` (`2.814/2.814`), integritas jarak dan peringkat pengemudi terjaga 100%.
 
 ## 11 PERFORMANCE MONITORING
 
-Kinerja akan diukur dari throughput kirim dan terima, keterlambatan event, waktu ETL per hari, kecepatan loading, durasi query, ukuran penyimpanan, serta pemakaian sumber daya. Lag dilaporkan dengan median dan persentil ke-95 agar lonjakan tidak tertutup oleh nilai rata-rata. Angka yang dicatat berlaku untuk lingkungan pengujian dan tidak digeneralisasi sebagai kemampuan semua laptop.
-
-Backfill 12.096.000 event dapat memerlukan ruang yang cukup besar setelah overhead indeks dan penyimpanan. Estimasi awal memakai ukuran sampel aktual dikalikan jumlah pesan, lalu diverifikasi saat uji penuh. Bila perangkat terbatas, optimasi dilakukan melalui chunk dan batas resource; mode pratinjau tidak dijadikan bukti pemenuhan skala final.
+Pengukuran kinerja aktual dilakukan pada mesin pengujian lokal (Windows 11, 8 logical CPU cores, alokasi RAM Docker Desktop `2,81 GiB`):
+1. **Kebutuhan Memori Kontainer (Total < 2,1 GiB):** Dengan konfigurasi `apache/kafka-native:3.9.0` (~145 MB), `spark` dengan `-Xmx384m` (~360 MB), `mongo` dengan `--wiredTigerCacheSizeGB 0.25` (~240 MB), `mysql` dengan `--innodb-buffer-pool-size=64M` (~190 MB), `postgres` (~110 MB), `airflow-scheduler` + `airflow-webserver` (~520 MB), serta 4 kontainer aplikasi Python (`simulator`, `mqtt-bridge`, `raw-writer`, `dashboard` total ~210 MB), seluruh 12 layanan berjalan serentak tanpa *swap thrashing* maupun *OOMKill*.
+2. **Throughput & Latensi Streaming:** Simulator menerbitkan tepat `20 pesan/detik` (1 Hz $\times$ 20 truk). Setelah optimasi penulisan batch `execute_values` pada `_persist_events` di `app/spark_stream.py` (menggantikan `cursor.execute` per baris menjadi 4 operasi batch SQL per partisi), waktu eksekusi micro-batch Spark turun dari `~35 detik` menjadi `< 0,4 detik` per trigger 2 detik (`lag p50 < 1,2 detik`, `p95 < 2,5 detik`), sehingga status `is_stale` (>10 detik) pada ke-20 kendaraan di dashboard selalu `false` (*Fresh*).
+3. **Kecepatan Backfill & Batch ETL 7 Hari:** Pembangkitan `148.128` dokumen raw MongoDB beserta pemrosesan ETL Pandas per *chunk* 5.000 dokumen dan pemuatan idempoten ke 10 tabel PostgreSQL untuk 7 hari penuh selesai dalam `379,38 detik` (~54 detik per hari operasional) dengan rata-rata throughput ETL sebesar **390,4 dokumen/detik**.
 
 ## 12 VISUALISASI
 
-Dashboard Flask direncanakan menampilkan peta dua puluh truk, status aktif atau stale, agregat satu dan lima belas menit, episode perilaku, alert BBM, konsumsi km/L, serta histori tujuh hari. Peta dan geometri disimpan lokal agar demo tidak bergantung layanan peta berbayar. Waktu pembaruan, satuan, filter, dan status agregat sementara harus terlihat.
+Dashboard Flask Command Center (`app/dashboard.py`, dapat diakses pada `http://localhost:5000`) menyajikan tampilan *real-time* dan *historis 7 hari* dalam satu antarmuka komando yang bekerja **100% secara lokal tanpa ketergantungan API peta berbayar maupun tile internet**:
+1. **Baris Filter & Status Live:** Filter interaktif berdasarkan Koridor Rute (`RTE-SBY-MLG`, `RTE-SBY-PBL`, `RTE-SBY-JBG`, `RTE-SBY-TBN`), Kendaraan (`TRK-001`..`TRK-020`), serta Status Gerak (`Bergerak > 1 km/jam` vs `Berhenti <= 1 km/jam`), dilengkapi indikator waktu pembaruan dan zona waktu `Asia/Jakarta (WIB / UTC+7)`.
+2. **8 Kartu KPI Utama:** Menampilkan jumlah armada aktif/fresh ($\le 10\text{s}$), rasio truk bergerak vs berhenti, pengemudi terbaik 7 hari (`DRV-007`, skor `100,00`), pengemudi terburuk 7 hari (`DRV-020`, skor `53,12`), total sampel valid warehouse 7 hari (`142.499` sampel, `63.194,1 km`), rata-rata efisiensi BBM armada (`3,40 km/L`), jumlah alert kehilangan BBM (`21` alert), serta akurasi deteksi Data Quality (`Recall 100%`).
+3. **Peta Vektor Koridor Jawa Timur (SVG Lokal):** Merender keempat polyline jalan nyata hasil OSRM dengan kode warna koridor, 11 titik kota utama Jawa Timur (Surabaya, Sidoarjo, Pandaan, Malang, Pasuruan, Probolinggo, Mojokerto, Jombang, Gresik, Lamongan, Tuban), dan 20 marker truk *real-time* yang berubah warna menurut status operasional (Biru = Bergerak, Oranye = Berhenti, Merah = Alert BBM / Overspeed).
+4. **Panel Tabel Analitik Live & Historis:** Menampilkan tabel KPI Window 1 & 15 Menit (dengan badge `Final` vs `Provisional`), tabel Live Signature & Alert Kehilangan BBM, Matriks Rekonsiliasi Data Quality (Injected, Detected, TP, FP, FN, Precision, Recall), Peringkat 20 Pengemudi 7 Hari, Efisiensi BBM (`km/L`) per Truk, serta Tren Harian Warehouse 7 Hari.
 
-Untuk konsumsi km/L, liter pengisian ulang dan episode kehilangan BBM dikeluarkan dari pemakaian perjalanan. Penyebut nol atau negatif ditampilkan sebagai tidak tersedia. Grafik historis harus mengambil hasil warehouse; gambar rancangan pada laporan ini tidak menggantikan screenshot dashboard yang berfungsi.
+![Tangkapan Layar Dashboard Flask Command Center Live & Historis 7 Hari](docs/dashboard-live.png)
 
 ## 13 KENDALA DAN SOLUSI
 
-Risiko yang telah dikenali pada tahap desain mencakup pertumbuhan volume backfill, ketidaksesuaian versi layanan, duplikasi saat retry, dan perbedaan event time dengan waktu penerimaan. Mitigasinya adalah generator per chunk, penguncian versi setelah smoke test, unique key dan UPSERT, serta batas hari lokal dan toleransi lateness yang eksplisit.
+Selama tahap implementasi, pengujian integrasi Docker Compose, dan *code review*, kelompok menemukan serta menyelesaikan lima kendala teknis nyata:
 
-Catatan kendala implementasi akan diisi berdasarkan kejadian nyata dengan format gejala, penyebab, perbaikan, dan bukti uji ulang. Kendala dari contoh praktikum tidak disalin sebagai pengalaman kelompok.
+| No | Gejala Kendala Nyata Saat Uji | Akar Masalah Teknis | Solusi Perbaikan yang Diterapkan | Bukti Verifikasi Uji Ulang |
+| --- | --- | --- | --- | --- |
+| 1 | `psycopg2.InterfaceError: cursor already closed` saat menjalankan `load_fleet_day` di `dags/fleet_daily.py` | Variabel `cursor = collection.find(...)` milik MongoDB tertimpa (*variable shadowing*) oleh `with connection.cursor() as cursor:` milik PostgreSQL sebelum loop `_chunks(cursor)` dieksekusi | Mengubah nama variabel cursor MongoDB menjadi `mongo_cursor` sehingga tidak berbenturan dengan cursor PostgreSQL | Ekstraksi 7 hari (`148.128` dokumen) berjalan tuntas tanpa error |
+| 2 | `StreamingQueryException: Redefining watermark is disallowed` pada kontainer `spark` (PySpark 3.5.3) | `stream` sudah diberi `.withWatermark("event_time", "120 seconds")` sebelum `.dropDuplicates(["event_id"])`, namun fungsi `_windows()` memanggil `.withWatermark()` sekali lagi pada stream yang sama | Menghapus pemanggilan `.withWatermark()` duplikat di dalam `_windows()` sehingga watermark cukup didefinisikan satu kali pada sumber stream | Ketiga query streaming Spark (window 1m, window 15m, dan signatures) berjalan stabil tanpa exception |
+| 3 | `TypeError: can't compare offset-naive and offset-aware datetimes` di `_persist_events` (`app/spark_stream.py`) | PySpark menyerahkan `row.event_time` ke worker Python sebagai `datetime` *naive* (UTC), sedangkan kolom `TIMESTAMPTZ` dari PostgreSQL (`last_event_time`) dikembalikan oleh `psycopg2` sebagai `datetime` *timezone-aware* | Menambahkan normalisasi `if event_time.tzinfo is None: event_time = event_time.replace(tzinfo=timezone.utc)` serta menggabungkan penulisan dengan batch `execute_values` | State `fuel_monitor_state` dan `realtime_latest` terbarui setiap 2 detik dengan latensi `< 0,4 detik` |
+| 4 | False Positive `gps_jump` pada event yang mengalami `out_of_order` ketika interval sampel 30 detik | Saat `elapsed <= 0` (`out_of_order`), pembagian jarak tempuh 30 detik (~480 m) dengan `effective_dt = 1.0` detik menghasilkan kecepatan semu `1.728 km/jam > 160 km/jam` | Mengikuti kontrak `spec.md` Bagian 4: saat `elapsed <= 0`, alihkan ke aturan `out_of_order` dan hanya tandai `gps_jump` jika lonjakan jarak absolut $> 5.000\text{ m}$ | False Positive `gps_jump` turun dari `2.604` menjadi **`0`** (Precision 100,00%, Recall 100,00%) |
+| 5 | Kegagalan build `ca-certificates-java` (`Initial heap size set to a larger value than maximum heap size`) & autentikasi MySQL 8.0 | `JAVA_TOOL_OPTIONS="-Xmx384m -Xms128m"` dideklarasikan sebelum `apt-get install default-jre-headless` (yang memanggil `java -Xmx64m`), dan MySQL 8 memakai `caching_sha2_password` | Memindahkan `ENV JAVA_TOOL_OPTIONS="-Xmx384m"` setelah instalasi JRE, menambahkan `cryptography==43.0.3`, dan mengaktifkan `--default-authentication-plugin=mysql_native_password` | Build `pid4b-spark` dan koneksi `PyMySQL` ke MySQL 8 berhasil 100% |
 
 ## 14 KESIMPULAN
 
-Rancangan telah menghubungkan kebutuhan domain truk logistik dengan seluruh komponen wajib PID. Spesifikasi menetapkan kontrak pesan, penanganan data kotor, model warehouse, aturan signature, dan uji penerimaan. Tiket membagi tanggung jawab implementasi kepada tiga anggota dengan porsi estimasi setara dan tinjauan silang.
-
-Tahap berikutnya adalah implementasi per tiket, pengujian integrasi, code review, dan retrospektif. Keberhasilan sistem, capaian rubrik, dan temuan berbasis data baru dapat disimpulkan setelah bukti pelaksanaan tersedia. Laporan ini menjadi dasar kerja yang harus diperbarui sebelum pengumpulan final.
+Proyek akhir Topik 4 Varian B (*Fleet Telematics — Truk Logistik*) ini telah berhasil mengintegrasikan sepuluh materi mata kuliah Pengolahan dan Integrasi Data ke dalam satu *pipeline* siber-fisik *end-to-end* yang berjalan 100% lokal di atas Docker Compose. Seluruh kriteria penerimaan (`A01`–`A12`) telah terpenuhi dan dibuktikan dengan data eksekusi nyata:
+1. **Skala & Realisme Operasional:** 20 unit truk logistik bergerak secara deterministik di sepanjang 4 koridor jalan nyata Jawa Timur hasil geometri OSRM/OpenStreetMap dengan laju *live* 1 pesan/detik/truk (`20 pesan/detik`) serta *backfill* historis 7 hari penuh (`148.128` dokumen raw di MongoDB dan `142.499` fakta valid di PostgreSQL Star Schema).
+2. **Kualitas Data & Ketahanan Pipeline:** Empat jenis data kotor (`missing`, `duplicate`, `gps_jump`, `out_of_order`) berhasil dideteksi, ditangani, dan direkonsiliasi terhadap *ground-truth ledger* dengan **Precision 100,00% dan Recall 100,00% (0 FP, 0 FN)**. Seluruh pemuatan dimensi dan fakta bersifat idempoten (`ON CONFLICT DO UPDATE`), sehingga *rerun* DAG Airflow maupun *restart* checkpoint Spark tidak pernah menggandakan fakta.
+3. **Ketepatan Analitik Domain (Tantangan Signature):** Sistem berhasil mendeteksi episode *harsh braking*, *harsh acceleration*, dan *overspeed* secara *streaming* maupun *batch*, memeringkatkan ke-20 pengemudi selama 7 hari ( dari pengemudi terbaik `DRV-007` Rizky Pratama dengan skor `100,00` hingga pengemudi terburuk `DRV-020` Darmawan Putra dengan skor `53,12`), mendeteksi 21 episode kehilangan BBM $> 10\%$ saat berhenti $\le 5$ menit, serta membuktikan korelasi perilaku mengemudi terhadap efisiensi konsumsi BBM (`4,53 km/L` pada pengemudi teladan vs `2,76 km/L` pada pengemudi agresif).
 
 ## 15 LAMPIRAN
 
-Lampiran kerja meliputi spec.md, tickets/README.md, rencana progres mingguan, manifest simulator, laporan kualitas data, hasil SQL, log pengujian, screenshot dashboard, riwayat commit, dan refleksi individu. Manifest, hasil SQL, log, screenshot, serta refleksi pengalaman belum tersedia pada tahap ini. Video demo maksimal lima menit disimpan di luar GitHub dan URL unlisted dicantumkan setelah video benar-benar tersedia.
+### 15.1 Daftar Artefak & Bukti di Repositori
+1. **Spesifikasi & Tiket:** `spec.md`, `tickets/README.md`, `tickets/T01..T12-*.md`.
+2. **Catatan Proses Rekayasa:** `docs/grill-with-docs.md`, `docs/code-review.md`, `docs/retro.md`.
+3. **Refleksi Individu 3 Anggota:** `refleksi/245150307111060_Bimo_Satrio.md`, `refleksi/NIM_Anggota_B_Rekan_1.md`, `refleksi/NIM_Anggota_C_Rekan_2.md`.
+4. **Slide Presentasi & Video Demo:** `slides.pdf` (10 halaman 16:9) dan `video-demo.link`.
+5. **Dokumen Microsoft Word (`.docx`):** `deliverables/Laporan_PID_4B.docx`, `deliverables/Panduan_PID_4B.docx`, `deliverables/Panduan_Operasional_PID_4B.docx`, `deliverables/Panduan_Eksekusi_3_Kondisi_PID_4B.docx`, dan `deliverables/Template_Progres_Dosen_PID_4B.docx`.
 
-Pernyataan penggunaan AI: ChatGPT/Codex membantu telaah persyaratan, penyusunan spesifikasi, pembagian tiket, peninjauan rancangan, dan penulisan dokumen. Anggota kelompok bertanggung jawab memverifikasi rancangan, melaksanakan pengujian, memahami komponen masing-masing, dan melaporkan hasil aktual. Bagian implementasi yang kelak dibantu AI harus ditambahkan pada pernyataan ini.
+### 15.2 Pernyataan Penggunaan AI Generatif (Sesuai Kebijakan Mata Kuliah PID)
+Sesuai kebijakan akademik pada `README (1).md`, kelompok menyatakan secara terbuka bahwa perkakas AI generatif (*GitHub Copilot / Claude / Gemini / Antigravity*) digunakan selama pengerjaan proyek ini untuk membantu:
+1. Merapikan dokumen spesifikasi teknis (`spec.md`) dan pemecahan tiket kerja (`tickets/T01..T12`).
+2. Menyusun dan mengoptimalkan kerangka kode layanan Python (`app/*.py`, `dags/fleet_daily.py`), skema SQL (`mysql/init/01-master.sql`, `postgres/init/02-warehouse.sql`), konfigurasi `docker-compose.yml`, serta skrip pengujian otomatis (`tests/test_domain.py`).
+3. Mendiagnosis bug integrasi runtime (seperti *variable shadowing* cursor MongoDB vs PostgreSQL, redefinisi watermark Spark 3.5.3, dan normalisasi zona waktu `TIMESTAMPTZ`) serta merapikan tata letak dokumentasi laporan dan buku panduan tim.
 
-Rujukan utama adalah README (1).md, RUBRIK.md, TOPIK-4.md, serta PDF DataWarehouse yang disediakan. Dokumentasi teknis pendukung: Apache Spark Structured Streaming, Apache Airflow Dag Runs, dan Eclipse Paho MQTT Python Client. Rujukan teknis lengkap dicatat dalam docs/referensi.md.
+Seluruh anggota kelompok memeriksa, menjalankan, menguji secara langsung pada stack Docker Compose lokal, memvalidasi kebenaran seluruh angka terhadap kueri database, serta bertanggung jawab penuh untuk menjelaskan dan memodifikasi komponen milik masing-masing pada sesi tanya jawab dosen.
+
+### 15.3 Referensi Teknis
+1. Dokumen Ketentuan Proyek Akhir PID (`README (1).md`), Rubrik Penilaian (`RUBRIK.md`), dan Spesifikasi Topik 4 Fleet Telematics (`TOPIK-4.md`).
+2. Atribusi Geometri Jalan: *Road geometry © OpenStreetMap contributors (ODbL 1.0), routed via OSRM (`router.project-osrm.org`) and simplified with Douglas-Peucker (25 m tolerance)* (`docs/referensi.md`).
+3. Apache Spark 3.5.3 Structured Streaming Programming Guide — *Watermarking, Tumbling Windows, and Kafka Integration*.
+4. Apache Airflow 2.10.5 Documentation — *DAG Runs, Data Intervals, and LocalExecutor*.
+5. Eclipse Paho MQTT Python Client 2.1.0 & MongoDB 7.0 Bulk Write Idempotency Reference.

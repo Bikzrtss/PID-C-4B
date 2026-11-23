@@ -1,7 +1,7 @@
 # Telaah persyaratan dan keputusan desain
 
 ## Sumber dan batas tahap
-Sumber resmi: README (1).md, RUBRIK.md, TOPIK-4.md. PDF DataWarehouse adalah acuan tampilan laporan, bukan sumber teknologi proyek. Pekerjaan tahap ini berhenti setelah spesifikasi dan tiket; belum ada implementasi atau hasil eksperimen.
+Sumber resmi: README (1).md, RUBRIK.md, TOPIK-4.md. PDF DataWarehouse adalah acuan tampilan laporan, bukan sumber teknologi proyek. Telaah awal menghasilkan spesifikasi dan tiket; setelah itu MVP kode awal ditambahkan. MVP tersebut belum diverifikasi melalui eksperimen atau uji integrasi.
 
 Perintah setup-matt-pocock, /grill-with-docs, /wait-what, /ask-matt, /to-specs, dan /to-tickets tidak ditemukan pada katalog skill sesi. Tidak ada klaim bahwa perintah tersebut telah dijalankan. Telaah berikut menjalankan tujuan perencanaannya secara manual, tanpa mengarang jawaban anggota atau memasang paket yang asalnya tidak diketahui.
 

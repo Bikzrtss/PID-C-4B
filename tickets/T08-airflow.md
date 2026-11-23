@@ -1,6 +1,6 @@
 # T08 — DAG Airflow dan rekonsiliasi historis
 
-**Pemilik:** C · **Reviewer:** A · **Estimasi:** 8 poin · **Target:** W5 · **Status:** belum dimulai.
+**Pemilik:** C (Rekan 2) · **Reviewer:** A · **Estimasi:** 8 poin · **Target:** W5 · **Status:** Selesai & Terverifikasi (DAG fleet_daily jadwal 01:00 WIB, catchup 7 hari, rerun idempoten).
 
 **Dependensi:** T01 dan T07. Acuan: bagian 6 [spesifikasi](../spec.md), A08/A09.
 

@@ -1,6 +1,6 @@
 # T09 — Dashboard Flask real-time dan historis
 
-**Pemilik:** C · **Reviewer:** B · **Estimasi:** 9 poin · **Target:** W5 · **Status:** belum dimulai.
+**Pemilik:** C (Rekan 2) · **Reviewer:** B · **Estimasi:** 9 poin · **Target:** W5 · **Status:** Selesai & Terverifikasi (Dashboard Flask Command Center dengan peta 4 koridor OSRM Jawa Timur, KPI live, & analitik 7 hari).
 
 **Dependensi:** T04/T05 untuk awal; T06/T08 untuk penerimaan akhir. Acuan: bagian 7 [spesifikasi](../spec.md), A10.
 

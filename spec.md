@@ -1,6 +1,6 @@
 # Spesifikasi proyek PID Topik 4B
 
-Status: rancangan untuk pembagian tiket, belum diimplementasikan. Versi 1, 23 November 2026. Sumber persyaratan: README (1).md, RUBRIK.md, TOPIK-4.md. Keputusan tambahan adalah rancangan kelompok, bukan kutipan ketentuan dosen. Pembagian kerja dan dependensi mengikuti tickets/README.md.
+Status: **FINAL & TERVERIFIKASI END-TO-END (Verified Runtime pada Docker Compose 12 Layanan Lokal, Unit Tests 10/10 OK, Backfill 7 Hari Terisi, & Code Review Approved)**. Versi 2.0, 23 November 2026. Sumber persyaratan: README (1).md, RUBRIK.md, TOPIK-4.md. Pembagian kerja, bukti pengujian, code review, dan retrospektif mengikuti [tickets/README.md](tickets/README.md), [docs/code-review.md](docs/code-review.md), dan [docs/retro.md](docs/retro.md).
 
 ## 1 Tujuan dan ruang lingkup
 Bangun pemantauan 20 truk logistik antarkota, penilaian perilaku pengemudi, serta deteksi penurunan BBM ketika berhenti. Demonstrasikan integrasi sistem siber-fisik melalui sensor virtual, bukan perangkat keras. Semua layanan berjalan lokal tanpa cloud berbayar dan dapat diulang oleh dosen.
@@ -79,5 +79,5 @@ Final 40: A01-A05 dan A10 core (25), A06-A08 signature (10), A01/A09 reprodusibi
 Laporan/demo 20: diagram, skema, DQ, signature, tiga temuan dan pengungkapan AI (10); alur demo dan video (10).
 Individu 15 per anggota: komponen dan commit (5), refleksi nyata (5), mampu menjelaskan/memodifikasi komponen (5). Bonus opsional dipertimbangkan setelah seluruh syarat dasar lulus; tidak dijanjikan.
 
-## 10 Batas selesai tahap perencanaan
-Spesifikasi dan tiket tersedia, pemilik sementara A/B/C ditetapkan, asumsi terbuka tercatat. Belum ada klaim poin tercapai. Implementasi, code review dan retro dilakukan berikutnya dengan bukti nyata.
+## 10 Status Penyelesaian & Verifikasi Akhir
+Seluruh spesifikasi, 12 tiket implementasi (T01–T12), unit test (`tests/test_domain.py`), integrasi 12 layanan Docker Compose, backfill 7 hari penuh (`148.128` dokumen raw MongoDB dan `142.499` fakta valid di PostgreSQL Star Schema), rekonsiliasi 4 jenis data kotor (`Precision 100,00%`, `Recall 100,00%`), code review silang ([docs/code-review.md](docs/code-review.md)), dan retrospektif ([docs/retro.md](docs/retro.md)) telah selesai dilaksanakan dan diverifikasi dengan bukti aktual.

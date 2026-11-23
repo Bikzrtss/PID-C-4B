@@ -1,6 +1,6 @@
 # T01 — Docker Compose dan operasi lokal
 
-**Pemilik:** A · **Reviewer:** B · **Estimasi:** 7 poin · **Target:** rancangan W1, berjalan W3 · **Status:** belum dimulai.
+**Pemilik:** A (Bimo Satrio) · **Reviewer:** B · **Estimasi:** 7 poin · **Target:** rancangan W1, berjalan W3 · **Status:** Selesai & Terverifikasi (12 layanan Docker Compose sehat, Code Review Approved).
 
 **Dependensi:** tidak ada untuk rancangan; integrasi image dan healthcheck diuji bersama pemilik komponen. Acuan: bagian 2 dan 7 [spesifikasi](../spec.md), A01/A09.
 

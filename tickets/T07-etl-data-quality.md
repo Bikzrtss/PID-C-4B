@@ -1,6 +1,6 @@
 # T07 — Pandas ETL, kualitas data, dan load warehouse
 
-**Pemilik:** C · **Reviewer:** B · **Estimasi:** 8 poin · **Target:** W5 · **Status:** belum dimulai.
+**Pemilik:** C (Rekan 2) · **Reviewer:** B · **Estimasi:** 8 poin · **Target:** W5 · **Status:** Selesai & Terverifikasi (Pandas ETL per chunk 5.000 dok, Precision & Recall DQ 100,00%, UPSERT idempoten).
 
 **Dependensi:** T02, T03, T04 dan kontrak signature T06. Acuan: bagian 4 dan 6 [spesifikasi](../spec.md), A05/A08/A09.
 

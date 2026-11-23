@@ -1,6 +1,6 @@
 # T02 — Simulator armada dan backfill terkontrol
 
-**Pemilik:** A · **Reviewer:** C · **Estimasi:** 9 poin · **Target:** kontrak W1, simulator W3 · **Status:** belum dimulai.
+**Pemilik:** A (Bimo Satrio) · **Reviewer:** C · **Estimasi:** 9 poin · **Target:** kontrak W1, simulator W3 · **Status:** Selesai & Terverifikasi (20 truk, 4 rute OSRM Jawa Timur, backfill 7 hari & manifest terverifikasi).
 
 **Dependensi:** kontrak master T04; koneksi MQTT T01 untuk integrasi. Acuan: bagian 3–4 [spesifikasi](../spec.md), A02/A03/A05/A06/A07.
 

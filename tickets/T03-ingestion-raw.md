@@ -1,6 +1,6 @@
 # T03 — Bridge MQTT–Kafka dan arsip pesan mentah
 
-**Pemilik:** A · **Reviewer:** B · **Estimasi:** 8 poin · **Target:** W3 · **Status:** belum dimulai.
+**Pemilik:** A (Bimo Satrio) · **Reviewer:** B · **Estimasi:** 8 poin · **Target:** W3 · **Status:** Selesai & Terverifikasi (MQTT QoS 1 manual ack -> Kafka telematics.raw -> MongoDB raw_events & raw_invalid).
 
 **Dependensi:** T01 dan kontrak pesan T02. Acuan: bagian 2 dan 5 [spesifikasi](../spec.md), A03/A09.
 

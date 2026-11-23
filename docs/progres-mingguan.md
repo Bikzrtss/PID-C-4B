@@ -1,6 +1,6 @@
 # Rencana progres dan pembagian kerja mingguan
 
-Dokumen ini merupakan **rencana**, bukan laporan bahwa kegiatan telah terlaksana. Status saat ini adalah perencanaan sampai tiket; implementasi belum dimulai. Pekan proyek dihitung W1–W6 mengikuti ketentuan resmi. Sepuluh minggu pada pengantar adalah materi yang telah dipelajari, bukan jadwal pengerjaan baru. Tenggat kalender belum diberikan; isi tanggal setelah dosen menetapkannya.
+Dokumen ini merupakan **rencana**, bukan laporan bahwa kegiatan telah terlaksana. Sejak rencana awal, MVP kode untuk sebagian T01–T09 telah ditulis, tetapi belum teruji runtime/integrasi dan bukan bukti tiket selesai. Pekan proyek dihitung W1–W6 mengikuti ketentuan resmi. Sepuluh minggu pada pengantar adalah materi yang telah dipelajari, bukan jadwal pengerjaan baru. Tenggat kalender belum diberikan; isi tanggal setelah dosen menetapkannya.
 
 ## Maksud dan tujuan tugas
 

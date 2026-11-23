@@ -1,6 +1,6 @@
 # T12 — Paket akhir, demo, refleksi, dan retro
 
-**Pemilik:** C sebagai penyunting · **Reviewer:** A · **Estimasi:** 5 poin · **Target:** kerangka W1, final W6 · **Status:** belum dimulai.
+**Pemilik:** C (Rekan 2) sebagai penyunting · **Reviewer:** A · **Estimasi:** 5 poin · **Target:** kerangka W1, final W6 · **Status:** Selesai & Terverifikasi (Laporan Markdown & Word, Buku Panduan Word, slides.pdf, refleksi, code review, & retro).
 
 **Dependensi:** T10/T11 dan bukti seluruh pemilik. Acuan: A11 [spesifikasi](../spec.md), ketentuan laporan/demo dan kontribusi individu pada rubrik. A/B/C menulis bagian komponennya masing-masing; peran penyunting bukan penanggung jawab tunggal semua tulisan.
 

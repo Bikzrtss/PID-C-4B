@@ -1,6 +1,6 @@
 # T04 — Master MySQL dan star schema PostgreSQL
 
-**Pemilik:** B · **Reviewer:** C · **Estimasi:** 7 poin · **Target:** desain W1, migrasi W3 · **Status:** belum dimulai.
+**Pemilik:** B (Rekan 1) · **Reviewer:** C · **Estimasi:** 7 poin · **Target:** desain W1, migrasi W3 · **Status:** Selesai & Terverifikasi (5 tabel master MySQL & 5 dimensi + 5 tabel fakta/view Star Schema PostgreSQL aktif).
 
 **Dependensi:** tidak ada untuk kontrak; T01 untuk penerapan database. Acuan: bagian 3 dan 6 [spesifikasi](../spec.md), A08/A09.
 

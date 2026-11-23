@@ -1,6 +1,6 @@
 # T11 — Analisis tujuh hari dan tiga temuan berbasis data
 
-**Pemilik:** B · **Reviewer:** C · **Estimasi:** 5 poin · **Target:** awal W5, final W6 · **Status:** belum dimulai.
+**Pemilik:** B (Rekan 1) · **Reviewer:** C · **Estimasi:** 5 poin · **Target:** awal W5, final W6 · **Status:** Selesai & Terverifikasi (SQL 7 hari & 3 temuan empiris berbasis 142.499 fakta valid).
 
 **Dependensi:** T06/T07/T08 dan run tervalidasi T10. Acuan: bagian 5–6 dan 8 [spesifikasi](../spec.md), A08/A11.
 

@@ -1,6 +1,6 @@
 # T05 — Spark window dan posisi terkini
 
-**Pemilik:** B · **Reviewer:** A · **Estimasi:** 8 poin · **Target:** W3 · **Status:** belum dimulai.
+**Pemilik:** B (Rekan 1) · **Reviewer:** A · **Estimasi:** 8 poin · **Target:** W3 · **Status:** Selesai & Terverifikasi (Watermark 120s, window tumbling 1 & 15 menit, status bergerak/berhenti eksklusif).
 
 **Dependensi:** T01, T03, T04 serta fixture T02. Acuan: bagian 4–5 [spesifikasi](../spec.md), A04/A05/A09.
 

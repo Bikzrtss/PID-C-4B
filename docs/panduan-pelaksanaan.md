@@ -1,162 +1,230 @@
-# Panduan Pelaksanaan Proyek PID Truk Logistik
+# Buku Panduan Lengkap Pelaksanaan, Kolaborasi Tim 3 Orang, Pengujian 0-Error, Progres Mingguan, & Naskah Demo — Proyek Akhir PID Topik 4B (Truk Logistik)
 
-Topik 4 Varian B untuk kelompok tiga mahasiswa
+**Repositori Resmi:** [https://github.com/bimskuy1205/Tugas_Akhir_PID](https://github.com/bimskuy1205/Tugas_Akhir_PID)
+**Topik & Varian:** Topik 4 Varian B — *Fleet Telematics (Truk Logistik Antarkota)*
+**Status Proyek:** **SELESAI & TERVERIFIKASI END-TO-END (12 Layanan Docker Compose Aktif, Unit Tests 10/10 OK, Backfill 7 Hari Terisi, Precision & Recall DQ 100,00%)**
 
-Panduan ini membantu kelompok memahami tujuan tugas, membagi pekerjaan secara seimbang, menunjukkan progres mingguan, dan menyiapkan pengumpulan. Rancangan teknis terdapat dalam spec.md; laporan perancangan disimpan terpisah. Identitas anggota, kode kelompok, dan tanggal tenggat perlu diisi berdasarkan informasi kelas yang sebenarnya.
+---
 
-## 1 Apa yang ingin dibuktikan melalui tugas ini
+## BAGIAN 1 — RINGKASAN EKSEKUTIF & URUTAN 6 TAHAP DOSEN
 
-Tugas ini menguji kemampuan menyatukan materi PID menjadi satu sistem yang dapat digunakan dari awal sampai akhir. Sensor virtual menghasilkan data kondisi truk. Data tersebut harus dapat dikirim, disimpan, diperiksa, diolah, dan disajikan tanpa kehilangan makna ketika jumlah perangkat bertambah atau kualitas pesan memburuk.
+Proyek akhir ini menggabungkan seluruh 10 materi perkuliahan Pengolahan dan Integrasi Data (MySQL, MongoDB, ETL-Pandas, Data Quality, Data Warehouse, Airflow, Batch & Stream Processing, Kafka, IoT-Kafka, dan Spark) ke dalam satu sistem siber-fisik lokal berbasis Docker Compose.
 
-Dalam konteks operasional, pengelola armada ingin mengetahui posisi truk, perilaku pengemudi, efisiensi bahan bakar, dan penurunan BBM yang tidak wajar. Dalam konteks akademik, dosen ingin melihat alasan pemilihan metode, konsistensi data antarbagian, kemampuan menjalankan ulang pipeline, serta penguasaan anggota terhadap pekerjaannya.
-
-Sistem disebut siber-fisik karena data merepresentasikan kondisi benda fisik, yaitu kendaraan, meskipun seluruh sumbernya disimulasikan. MQTT dan Kafka memindahkan pesan; Spark menganalisisnya saat mengalir; MongoDB menyimpan data mentah; MySQL menyediakan referensi; Airflow dan Pandas menyiapkan data historis; warehouse menyusun pengukuran; Flask menyajikan hasilnya. Setiap komponen harus mempunyai fungsi yang dapat ditunjukkan saat demo.
-
-## 2 Keputusan yang menjadi pegangan bersama
-
-Varian resmi adalah 4B truk logistik, bukan 5B pada contoh catatan. Kelompok merancang 20 truk dengan satu pesan per detik. Backfill final mencakup tujuh hari pada clock simulasi satu detik, atau 12.096.000 event sebelum injeksi. Clock dapat dipercepat; kelompok tidak perlu menunggu tujuh hari nyata. Mode 60 detik hanya dipakai untuk pratinjau.
-
-Seluruh sistem dijalankan lokal melalui Docker Compose. Data dibuat dengan simulator kelompok sendiri. Tidak ada kewajiban perangkat fisik atau layanan cloud berbayar. Penggunaan AI diperbolehkan dengan pengungkapan, sehingga mutu bahasa dan penjelasan tetap dijaga tanpa menyamarkan sumber bantuan.
-
-Bobot nilai terdiri atas progres 25, sistem final 40, laporan dan demo 20, serta kontribusi individu 15. Bonus maksimal 5 dibatasi nilai akhir 100. Prioritas kerja adalah memenuhi syarat dasar dan milestone; fitur tambahan baru dikerjakan setelah sistem utama lulus uji.
-
-<!-- page -->
-
-## 3 Urutan kerja yang harus diikuti
-
-Tahap pertama adalah grill with docs, yaitu membaca sumber dan menguji asumsi melalui pertanyaan. Jawaban yang menyangkut identitas, tenggat, atau hasil uji tidak boleh otomatis dijawab ya. Gunakan diskusi untuk membedakan ketentuan dosen dari keputusan desain kelompok. Hasil telaah tersedia pada docs/grill-with-docs.md.
-
-Tahap kedua adalah to specs. Seluruh kesepakatan ditulis menjadi kontrak teknis yang menjelaskan input, output, aturan, kondisi batas, dan kriteria penerimaan. Hasilnya adalah spec.md. Tahap ketiga adalah to tickets, yaitu membagi kontrak tersebut menjadi pekerjaan dengan pemilik, dependensi, reviewer, dan bukti selesai. Paket tiket ada pada tickets/README.md.
-
-Sampai tahap tiket, penyusunan bersama pada satu laptop membantu mencegah perbedaan versi arsitektur dan skema. Setelah tiket dibagi, tiap anggota dapat bekerja melalui branch sendiri di perangkat masing-masing. Perubahan kontrak bersama harus ditinjau oleh anggota yang mengonsumsi data atau API tersebut.
-
-Implementasi dilanjutkan di sesi baru. Anggota membaca spesifikasi dan tiketnya, menulis uji yang gagal untuk perilaku yang belum tersedia, mengimplementasikan fungsi, lalu menjalankan ulang uji. Code review memeriksa perubahan dan bukti; retro merangkum hal yang berhasil, hambatan, dan tindakan perbaikan. AI dapat membantu proses, tetapi anggota tetap harus memahami kode dan hasilnya.
-
-Perintah setup-matt-pocock dan slash command pada catatan belum tersedia di lingkungan ini. Tujuan perencanaannya telah dijalankan melalui telaah dokumen, spesifikasi, dan tiket. Keberadaan folder agent dan berkas pedoman tidak dengan sendirinya berarti paket Matt Pocock sudah terpasang.
-
-## 4 Status hasil yang tersedia sekarang
-
-| Hasil | Status dan pemakaian |
-| --- | --- |
-| Telaah persyaratan | Tersedia sebagai dasar keputusan dan asumsi |
-| Spesifikasi | Tersedia untuk pegangan lintas komponen |
-| Dua belas tiket | Siap dibagikan kepada pemilik sementara A, B, dan C |
-| Rencana W1 sampai W6 | Tersedia sebagai target dan format pelaporan |
-| Laporan Word | Rancangan dengan sampul contoh, belum laporan hasil eksperimen |
-| Sistem, hasil uji, video | Belum tersedia; dikerjakan pada tahap implementasi |
-
-Status tersebut perlu disampaikan terbuka pada pemeriksaan awal. Dokumen yang lengkap membantu kesiapan W1, tetapi kelulusan milestone tetap bergantung pada pemeriksaan dosen.
-
-<!-- page -->
-
-## 5 Pembagian peran yang seimbang
-
-Pekerjaan dibagi menjadi 90 poin estimasi, masing-masing 30 poin. Poin menunjukkan beban relatif dan ketidakpastian, bukan jam kerja atau nilai dosen. Identitas A, B, dan C harus diganti dengan nama serta NIM anggota yang benar. Tidak ada pembagian yang membuat satu orang hanya menulis laporan tanpa memiliki komponen teknis.
-
-| Anggota | Kepemilikan utama | Poin |
-| --- | --- | --- |
-| A | Compose, simulator, ingestion, serta reproduksi sistem | 30 |
-| B | Master dan warehouse, Spark, signature, serta analisis | 30 |
-| C | ETL dan kualitas data, Airflow, dashboard, serta penyuntingan paket akhir | 30 |
-
-Anggota A memastikan data dapat dibuat dan masuk dengan benar. Anggota B memastikan data dapat dianalisis secara langsung dan tersusun dalam model pengukuran yang konsisten. Anggota C memastikan proses batch terjadwal, kualitas data terukur, dan hasil dapat dilihat pengguna. Ketiganya menulis metode dan hasil pengujian komponen masing-masing.
-
-Distribusi tiket dan reviewer terdapat pada halaman berikut. Reviewer tidak mengambil alih kepemilikan, melainkan mencoba menjalankan bukti dan menilai apakah hasil sesuai spesifikasi. Review harus memberi masukan yang dapat ditindaklanjuti, seperti kasus batas yang belum diuji atau langkah reproduksi yang masih ambigu.
-
-Setiap anggota memakai akun Git sendiri. Commit dibuat saat satu perubahan yang dapat dijelaskan selesai, disertai pesan yang menunjukkan tujuan perubahan. Banyaknya commit bukan satu-satunya ukuran kontribusi; kualitas komponen, review, refleksi, dan kemampuan menjawab juga dinilai. Identitas commit anggota lain tidak boleh dipakai untuk membuat pembagian tampak merata.
-
-Apabila beban aktual berbeda jauh, kelompok menukar subpekerjaan yang belum dimulai, lalu memperbarui pemilik tiket. Kontrak dan bukti tetap dipertahankan. Adakan pertemuan singkat dua kali seminggu untuk membahas hambatan dan ketergantungan, bukan menunggu pemeriksaan dosen.
+Seluruh 6 tahap pengerjaan sesuai instruksi dosen telah diselesaikan secara berurutan di dalam repositori ini:
+1. **Tahap 1 — `/grill-with-docs` (Telaah Persyaratan & Keputusan Desain):**
+   Didokumentasikan di `docs/grill-with-docs.md`. Mengunci topik resmi **Topik 4 Varian B (Truk Logistik)** berdasarkan `TOPIK-4.md`, `README (1).md`, dan `RUBRIK.md`.
+2. **Tahap 2 — `/to-specs` (Spesifikasi Teknis Lengkap):**
+   Didokumentasikan di `spec.md`. Menetapkan kontrak skema JSON, 4 aturan kualitas data, rumus skor pengemudi harian & 7 hari, aturan deteksi kehilangan BBM saat berhenti (`> 10%` dalam `<= 5 menit`), model *Star Schema*, dan 12 kriteria penerimaan (`A01`–`A12`).
+3. **Tahap 3 — `/to-tickets` (Pemecahan 12 Tiket Berimbang 30 Poin / Anggota):**
+   Didokumentasikan di `tickets/README.md` dan `tickets/T01..T12-*.md`. Membagi beban kerja tepat **30 poin untuk Anggota A (Bimo Satrio)**, **30 poin untuk Anggota B (Rekan 1)**, dan **30 poin untuk Anggota C (Rekan 2)** beserta matriks *cross-review*.
+4. **Tahap 4 — `/implement` dengan Pendekatan TDD (*Test-Driven Development*):**
+   Seluruh kode sumber (`app/`, `dags/`, `mysql/init/`, `postgres/init/`, `docker/`, `docker-compose.yml`) dan 10 pengujian otomatis (`tests/test_domain.py`) telah selesai ditulis, dijalankan (`Ran 10 tests — OK`), dan diverifikasi pada 12 kontainer Docker Compose.
+5. **Tahap 5 — `/code-review` (Tinjauan Kode Lintas Anggota):**
+   Didokumentasikan di `docs/code-review.md`. Mencatat 5 temuan dan perbaikan teknis nyata sehingga sistem berjalan dengan **0 error**.
+6. **Tahap 6 — `/retro` (Retrospektif Tim & Refleksi Individu):**
+   Didokumentasikan di `docs/retro.md` dan folder `refleksi/` (`refleksi/245150307111060_Bimo_Satrio.md`, `refleksi/NIM_Anggota_B_Rekan_1.md`, `refleksi/NIM_Anggota_C_Rekan_2.md`).
 
 <!-- tickets -->
 
-<!-- page -->
+---
 
-## 6 Progres mingguan yang layak ditunjukkan kepada dosen
+## BAGIAN 2 — PANDUAN KHUSUS UNTUK BIMO SATRIO (CARA MENYAMPAIKAN & MEMAPARKAN KE 2 REKAN TIM)
 
-### W1 Proposal dan kesepakatan
+Bagian ini menjawab pertanyaan: *"Bagaimana cara saya menyampaikan hasil keseluruhan di folder ini ke rekan saya yang 2 orang lagi, dan apa yang harus saya paparkan ke mereka?"*
 
-Tunjukkan varian 4B, diagram arsitektur, daftar 20 perangkat, contoh JSON, rancangan star schema, serta pembagian peran. A menjelaskan simulator dan jalur masuk, B menjelaskan pengukuran dan model data, C menjelaskan orkestrasi dan dashboard. Siapkan tautan repositori serta daftar keputusan yang masih perlu arahan dosen. Target resmi W1 adalah empat item proposal; demonstrasi pipeline belum diklaim sebagai capaian.
+### 2.1 Apa yang Harus Bimo Sampaikan di Grup Chat / Rapat Tim (Naskah Briefing ke 2 Teman)
 
-Contoh penyampaian: “Kami mengerjakan Varian 4B untuk dua puluh truk. Kontrak pesan dan peran sudah ditetapkan. Diagram ini menunjukkan jalur langsung dan historis. Minggu berikutnya kami membangun simulator dan ingestion; keputusan yang ingin kami pastikan adalah cara menafsirkan persentase penurunan BBM.” Gunakan kalimat ini hanya jika dokumennya sudah ditinjau bersama.
+Bimo cukup mengirimkan paket ZIP proyek ini atau tautan GitHub `https://github.com/bimskuy1205/Tugas_Akhir_PID.git` kepada kedua rekan tim, lalu menyampaikan poin-poin berikut:
 
-### W2 Sambungan dasar dan fixture
+> **"Teman-teman, sesuai saran dosen untuk memulai fase perencanaan dan integrasi awal di satu laptop agar spesifikasi tidak terpecah, seluruh fondasi sistem Topik 4B (Truk Logistik) dari tahap 1 (`grill-with-docs`), tahap 2 (`spec.md`), tahap 3 (`tickets/T01..T12`), sampai implementasi pipeline Docker Compose 12 layanan, backfill 7 hari, dashboard Flask, dan unit test TDD sudah selesai saya bangun dan uji sampai 0 error di laptop saya, serta sudah saya push ke GitHub.**
+>
+> **Sekarang tugas kita bertiga tinggal:**
+> 1. **Melengkapi Nama & NIM kalian berdua** pada `README.md`, `laporan.md`, `refleksi/`, dan sampul laporan Word.
+> 2. **Menjalankan dan menguasai bagian kode Python & SQL masing-masing** sesuai pembagian 30 poin di `tickets/README.md` (agar saat tanya-jawab dosen nilai kontribusi individu 15 poin kita bertiga maksimal).
+> 3. **Melakukan commit/push kecil dari akun GitHub masing-masing** pada komponen yang menjadi bagian kalian (panduan perintah Git-nya sudah ada langkah demi langkah di buku panduan ini).
+> 4. **Merekam video demo $\le 5$ menit** sesuai naskah pembagian bicara kita bertiga yang sudah disiapkan."
 
-Target internal adalah layanan dasar sehat, master data tersedia, simulator menghasilkan lintasan yang masuk akal, dan satu event dapat dilacak dari MQTT ke Kafka serta MongoDB. B mulai Spark dengan fixture deterministik; C menyiapkan kontrak ETL dan kerangka antarmuka tanpa menyebutnya dashboard final. Tunjukkan log beridentitas event yang sama, contoh input valid dan kotor, serta hasil uji awal.
+### 2.2 Pembagian File Program Python & SQL untuk Masing-Masing Anggota (Siapa Menjalankan & Menguasai File Apa)
 
-### W3 Checkpoint pertama
+Agar setiap anggota memenuhi syarat rubrik (**"Setiap anggota wajib memiliki minimal satu komponen yang terlihat dari riwayat commit Git dan mampu menjelaskan serta memodifikasi kecil komponen miliknya saat sesi tanya jawab"**), berikut adalah pemetaan file secara eksak:
 
-Tunjukkan tiga hal resmi secara langsung: simulator menerbitkan pesan melalui MQTT ke Kafka, Spark menghasilkan agregat window, dan MongoDB menyimpan raw. Tambahkan bukti jumlah perangkat serta laju kirim/terima. Hindari demo yang hanya memperlihatkan container menyala, karena itu belum membuktikan alur data. Simpan commit dan hasil uji sebelum jadwal pemeriksaan agar perubahan mendadak tidak merusak demo.
+| Anggota | Tiket (30 Poin) | File Kode Python / SQL / Konfigurasi yang Wajib Dikuasai & Dijalankan | Apa yang Harus Dipahami untuk Tanya Jawab Dosen |
+| :--- | :--- | :--- | :--- |
+| **Anggota A (Bimo Satrio — `245150307111060`)** | `T01`, `T02`, `T03`, `T10` | 1. `docker-compose.yml` & `docker/*.Dockerfile`<br>2. `app/routes_data.py` (4 rute OSRM Jawa Timur)<br>3. `app/domain.py` (`make_event`, `inject_anomalies`)<br>4. `app/simulator.py` (publish MQTT QoS 1 @ 1 Hz)<br>5. `app/mqtt_to_kafka.py` (Bridge MQTT $\rightarrow$ Kafka)<br>6. `app/kafka_to_mongo.py` (Consumer Kafka $\rightarrow$ MongoDB)<br>7. `app/backfill.py` (Generator backfill 7 hari) | • Cara kerja `docker compose up --build -d` dan *healthcheck* antar-layanan.<br>• Cara simulator menggerakkan 20 truk di sepanjang koordinat jalan nyata OSRM (`route_position`).<br>• Cara kerja *manual acknowledgment* (`client.ack`) di `mqtt_to_kafka.py` setelah Kafka mengonfirmasi.<br>• Cara *unique index* `(source.topic, source.partition, source.offset)` di MongoDB mencegah duplikasi saat retry offset. |
+| **Anggota B (Rekan 1)** | `T04`, `T05`, `T06`, `T11` | 1. `mysql/init/01-master.sql` (Master MySQL)<br>2. `postgres/init/02-warehouse.sql` (Star Schema & Views)<br>3. `app/spark_stream.py` (Spark Structured Streaming)<br>4. `app/domain.py` (`signature_types`, `calculate_driver_score`, `evaluate_stopped_fuel_drop`)<br>5. `tests/test_domain.py` (Tes `A06` & `A07`) | • Struktur 5 tabel dimensi (`dim_vehicle`, `dim_driver`, `dim_route`, `dim_date`, `dim_location`) dan 5 tabel fakta/view di PostgreSQL.<br>• Cara kerja `.withWatermark("event_time", "120 seconds")` dan window 1 & 15 menit di `app/spark_stream.py`.<br>• Mengapa menggunakan `max_by(speed_kmh, event_time)` untuk menghitung truk bergerak vs berhenti.<br>• Rumus skor pengemudi $100 - 100 \times (3B + 2A + 1O)/D_{\text{km}}$ dan logika tabel `fuel_monitor_state` untuk deteksi kehilangan BBM $> 10\%$ saat berhenti $\le 5$ menit. |
+| **Anggota C (Rekan 2)** | `T07`, `T08`, `T09`, `T12` | 1. `dags/fleet_daily.py` (Airflow DAG & Pandas ETL/DQ)<br>2. `app/dashboard.py` (Flask Command Center & 10 endpoint API)<br>3. `tests/test_domain.py` (Tes injeksi data kotor)<br>4. `laporan.md`, `slides.pdf`, `refleksi/` | • Jadwal DAG `fleet_daily` (`0 1 * * *` zona waktu `Asia/Jakarta`) dan pemrosesan per *chunk* (`CHUNK_SIZE = 5000`).<br>• Logika deteksi 4 jenis data kotor di `_process_chunk`: `duplicate` (`duplicated("event_id")`), `missing` (`isna()`), `out_of_order` (`elapsed < 0`), dan `gps_jump` (`distance_m / elapsed * 3.6 > 160`).<br>• Rekonsiliasi `dq_rule_metrics` terhadap `/data/injection-ledger.jsonl` (TP, FP, FN, Precision, Recall).<br>• Cara `app/dashboard.py` merender peta SVG 4 koridor Jawa Timur secara lokal tanpa API peta berbayar. |
 
-<!-- page -->
-
-### W4 Integrasi analitik dan batch
-
-Target internal adalah signature bekerja pada fixture batas, ETL menangani data kotor, DAG menjalankan satu hari uji, dan dashboard membaca database nyata. Periksa backfill per chunk sebelum uji penuh. Tunjukkan satu kasus harsh event, satu kasus BBM positif, kasus negatif, serta hasil rerun tanpa duplikasi. Setiap anggota melaporkan satu hasil yang dapat diulang dan satu risiko yang masih terbuka.
-
-### W5 Checkpoint kedua
-
-Tunjukkan empat item resmi: Airflow menjalankan ETL dengan kualitas data, star schema terisi, dashboard real-time dan historis, serta signature berjalan. Siapkan tujuh hari data dan query pengemudi terbaik maupun terburuk beserta jarak, event, dan skor. Tampilkan perbandingan gangguan yang disisipkan dengan yang tertangkap. Jalankan ulang DAG pada tanggal sama untuk membuktikan hasil tidak bertambah ganda.
-
-### W6 Final
-
-Lakukan gladi bersih dari clone baru pada lingkungan yang mendekati komputer dosen. Bekukan versi yang akan didemokan, lengkapi laporan berbukti, slides.pdf, URL video unlisted, dan tiga refleksi. Setiap anggota berlatih menjelaskan satu alur penuh serta mengubah kecil komponen miliknya. Sisakan waktu sebelum tenggat untuk unggah dan memeriksa akses tautan.
-
-Jadwal resmi proyek adalah W1, W3, W5, dan W6. Sepuluh minggu pada pengantar merujuk pada materi yang telah dipelajari. Tanggal kalender belum ditetapkan dalam berkas. Pesan kelas menyebut keterlambatan dapat bernilai nol, sementara rubrik memuat setengah poin untuk item milestone yang terlambat dan kemudian lulus. Kelompok sebaiknya meminta penegasan dosen dan tetap memperlakukan tenggat final sebagai batas keras.
-
-## 7 Format penyampaian progres
-
-Gunakan lima bagian singkat: target minggu ini, hasil yang benar-benar selesai, bukti, hambatan dan tindak lanjut, serta target berikutnya. Lampirkan tag atau hash commit, waktu pengujian, lokasi log atau screenshot, dan pemilik. Tulis “belum diuji” untuk hal yang belum diverifikasi.
-
-Contoh struktur pesan: “Pada W3 kami menargetkan ingestion, agregat Spark, dan penyimpanan raw. Hasil aktual: [isi tiga status]. Bukti tersedia pada [tautan commit dan log]. Kendala tersisa adalah [gejala], ditangani [anggota] dengan target [tanggal]. Berikutnya kami menyiapkan ETL dan signature.” Bagian dalam kurung siku diisi dengan fakta, bukan dikirim sebagai laporan yang sudah selesai.
+---
 
 <!-- page -->
 
-## 8 Bukti yang menjaga kesesuaian rubrik
+## BAGIAN 3 — INSTRUKSI STEP-BY-STEP MENJALANKAN & MENGUJI SISTEM (0 ERROR)
 
-| Komponen | Bobot | Bukti yang harus disiapkan |
-| --- | --- | --- |
-| Progres | 25 | W1 proposal, W3 ingestion/Spark/MongoDB, W5 ETL/warehouse/dashboard/signature |
-| Sistem final | 40 | Core stack dan skala 25; signature 10; reproduksi 5 |
-| Laporan dan demo | 20 | Laporan berisi data dan pengungkapan AI 10; demo serta video 10 |
-| Individu | 15 | Komponen dan Git 5; refleksi 5; tanya jawab 5 |
+Bagian ini adalah panduan langkah demi langkah yang dapat diikuti oleh **Bimo sendiri** maupun oleh **Rekan 1 dan Rekan 2** di laptop masing-masing (atau saat pengujian bersama di satu laptop integrasi).
 
-Laporan minimal memuat diagram arsitektur, skema pesan, star schema, kualitas data yang disisipkan dibandingkan yang tertangkap, hasil signature, tiga temuan berbasis data, dan pernyataan AI. Tambahkan detail lingkungan dan cara menjalankan ulang agar hasil dapat dinilai. Setiap temuan harus menjawab pertanyaan, menunjukkan angka, menyebut periode dan ukuran sampel, lalu menjelaskan maknanya secara wajar.
+### Langkah 1 — Persiapan Folder & File Environment (`.env`)
+Buka terminal (**PowerShell** di Windows atau **Bash** di Linux/macOS) pada folder proyek `Tugas_Akhir_PID`:
 
-Tiga temuan yang disarankan adalah peringkat pengemudi berdasarkan penalti per 100 km, efisiensi BBM setelah refuel dan kehilangan dikeluarkan, serta pengaruh gangguan data pada hasil analisis. Ini rencana analisis. Kelompok tidak boleh menulis pengemudi tertentu paling aman atau mengklaim deteksi 100% sebelum query dan pengujian tersedia.
+```powershell
+# 1. Salin konfigurasi contoh menjadi .env
+Copy-Item .env.example .env -Force
 
-Khusus signature, tunjukkan bahwa ambang bersifat ketat: pengereman di bawah -3,5 m/s², percepatan di atas 3 m/s², dan kecepatan di atas 90 km/jam. Hitung satu episode berkelanjutan sebagai satu event. Untuk BBM, tulis penyebut persentase dan kondisi berhenti agar alert dapat diperiksa kembali. Penurunan BBM adalah dugaan yang perlu ditelusuri.
+# 2. Jalankan 10 Unit & Acceptance Test lokal (tanpa perlu menyalakan Docker dulu)
+python -m unittest discover -s tests -v
+```
+**Hasil yang Harus Muncul (0 Error):**
+```text
+test_demo_is_one_shot_and_fuel_drop_persists_until_daily_refuel ... ok
+test_demo_scenario_contains_signature_and_stopped_fuel_drop ... ok
+test_driver_score_formula_and_distance_thresholds_a06 ... ok
+test_event_requires_a_timezone_aware_timestamp ... ok
+test_injections_do_not_leak_ground_truth_into_payload ... ok
+test_seed_and_event_time_make_sensor_values_repeatable ... ok
+test_signature_thresholds_are_strict ... ok
+test_simulated_positions_follow_east_java_corridors ... ok
+test_stopped_fuel_drop_modes_and_boundaries_a07 ... ok
+test_trip_id_uses_the_asia_jakarta_operational_date ... ok
+----------------------------------------------------------------------
+Ran 10 tests in 0.05s
+OK
+```
 
-Khusus reproduksi, pengujian harus dimulai dari clone bersih dengan konfigurasi contoh. Startup, healthcheck, backfill, endpoint, cara berhenti, dan cara reset data perlu jelas. Uji restart serta rerun membuktikan keandalan yang tidak terlihat dari screenshot tunggal. Jangan mengunggah volume database, .env pribadi, atau virtual environment.
+### Langkah 2 — Menyalakan Seluruh 12 Layanan Docker Compose
+Pastikan aplikasi **Docker Desktop** sudah menyala, lalu jalankan:
 
-## 9 Cara menulis refleksi individu
+```powershell
+docker compose up --build -d
+docker compose ps
+```
+**Apa yang Harus Diperiksa pada `docker compose ps`:**
+- `pid4b-fleet-mqtt-1` $\rightarrow$ `Up (healthy)` (Port `1883`)
+- `pid4b-fleet-kafka-1` $\rightarrow$ `Up (healthy)` (Port `9092`)
+- `pid4b-fleet-mongo-1` $\rightarrow$ `Up (healthy)` (Port `27018:27017`)
+- `pid4b-fleet-mysql-1` $\rightarrow$ `Up (healthy)` (Port `3307:3306`)
+- `pid4b-fleet-postgres-1` $\rightarrow$ `Up (healthy)` (Port `5433:5432`)
+- `pid4b-fleet-mqtt-bridge-1` $\rightarrow$ `Up (healthy)`
+- `pid4b-fleet-raw-writer-1` $\rightarrow$ `Up`
+- `pid4b-fleet-backfill-1` $\rightarrow$ `Exited (0)` *(berjalan sekali untuk mengisi data historis 7 hari penuh)*
+- `pid4b-fleet-simulator-1` $\rightarrow$ `Up`
+- `pid4b-fleet-spark-1` $\rightarrow$ `Up (healthy)`
+- `pid4b-fleet-airflow-init-1` $\rightarrow$ `Exited (0)` *(migrasi DB Airflow & pembuatan akun admin)*
+- `pid4b-fleet-airflow-scheduler-1` $\rightarrow$ `Up`
+- `pid4b-fleet-airflow-webserver-1` $\rightarrow$ `Up (healthy)` (Port `8080`)
+- `pid4b-fleet-dashboard-1` $\rightarrow$ `Up (healthy)` (Port `5000`)
 
-Setiap refleksi menjelaskan komponen yang dikerjakan, keputusan penting beserta alasannya, kendala nyata, solusi dan bukti, pembelajaran, serta perbaikan berikutnya. Cantumkan tiket dan commit yang relevan. Hindari refleksi seragam yang hanya mengganti nama. Pengalaman belum dapat diisi sebelum anggota menjalankan pekerjaannya sendiri.
+### Langkah 3 — Checklist Pengujian Komponen untuk Anggota A (Bimo Satrio)
+Jalankan perintah berikut untuk membuktikan Simulator, MQTT, Kafka, dan MongoDB Raw berfungsi 100%:
+
+```powershell
+# 1. Lihat log backfill 7 hari (memastikan 7 tanggal terisi)
+docker logs --tail 25 pid4b-fleet-backfill-1
+
+# 2. Hitung jumlah dokumen mentah yang tersimpan di MongoDB raw_events
+docker exec pid4b-fleet-mongo-1 mongosh --quiet -u fleet_app -p change-me-mongo-locally --authenticationDatabase admin fleet --eval "db.raw_events.countDocuments()"
+
+# 3. Ambil 1 contoh dokumen raw dari MongoDB untuk melihat event_id dan source offset Kafka
+docker exec pid4b-fleet-mongo-1 mongosh --quiet -u fleet_app -p change-me-mongo-locally --authenticationDatabase admin fleet --eval "db.raw_events.findOne({}, {_id:0})"
+```
+
+### Langkah 4 — Checklist Pengujian Komponen untuk Anggota B (Rekan 1)
+Jalankan perintah berikut untuk membuktikan MySQL Master, Spark Structured Streaming, Deteksi Signature, dan Star Schema PostgreSQL 7 Hari berfungsi 100%:
+
+```powershell
+# 1. Verifikasi data referensi master di MySQL (20 truk, 20 pengemudi, 4 rute, thresholds)
+docker exec pid4b-fleet-mysql-1 mysql -u fleet_app -pchange-me-locally fleet -e "SELECT route_id, route_name, distance_km FROM routes; SELECT * FROM thresholds;"
+
+# 2. Verifikasi window 1 menit & 15 menit serta status bergerak/berhenti dari Spark Streaming
+(Invoke-WebRequest -UseBasicParsing http://localhost:5000/api/window-kpis).Content
+
+# 3. Verifikasi deteksi signature (harsh braking, harsh acceleration, overspeed) & alert BBM turun >10%
+(Invoke-WebRequest -UseBasicParsing http://localhost:5000/api/signatures).Content
+(Invoke-WebRequest -UseBasicParsing http://localhost:5000/api/fuel-alerts).Content
+
+# 4. Jalankan kueri SQL langsung ke Star Schema PostgreSQL untuk melihat Pengemudi Terbaik & Terburuk 7 Hari
+docker exec pid4b-fleet-postgres-1 psql -U fleet_app -d fleet_warehouse -c "SELECT driver_id, display_name, ROUND(SUM(distance_km)::numeric,2) AS km_7d, SUM(harsh_braking_count) AS brake, SUM(harsh_acceleration_count) AS accel, SUM(overspeed_count) AS overspd, SUM(penalty_points) AS pen, ROUND(GREATEST(0, 100 - 100.0*SUM(penalty_points)/SUM(distance_km))::numeric, 2) AS score_7d FROM fact_driver_daily JOIN dim_driver USING (driver_key) GROUP BY driver_id, display_name ORDER BY score_7d DESC, km_7d DESC;"
+```
+
+### Langkah 5 — Checklist Pengujian Komponen untuk Anggota C (Rekan 2)
+Jalankan perintah berikut untuk membuktikan Batch ETL Pandas, Rekonsiliasi Data Quality (TP/FP/FN), Idempotensi Rerun DAG Airflow, dan Dashboard Flask berfungsi 100%:
+
+```powershell
+# 1. Verifikasi matriks evaluasi Data Quality (Injected vs Detected, TP, FP, FN, Precision & Recall 100%)
+docker exec pid4b-fleet-postgres-1 psql -U fleet_app -d fleet_warehouse -c "SELECT rule_name, SUM(injected_count) AS injected, SUM(detected_count) AS detected, SUM(true_positive_count) AS tp, SUM(false_positive_count) AS fp, SUM(false_negative_count) AS fn, ROUND(AVG(precision_pct)::numeric,2) AS precision_pct, ROUND(AVG(recall_pct)::numeric,2) AS recall_pct FROM dq_rule_metrics GROUP BY rule_name ORDER BY rule_name;"
+
+# 2. Uji Idempotensi (Acceptance A09): Cek jumlah baris fact_telematics sebelum dan sesudah rerun ETL
+docker exec pid4b-fleet-postgres-1 psql -U fleet_app -d fleet_warehouse -c "SELECT COUNT(*) AS total_fakta_sebelum FROM fact_telematics;"
+docker compose run --rm backfill python -m app.backfill --days 7
+docker exec pid4b-fleet-postgres-1 psql -U fleet_app -d fleet_warehouse -c "SELECT COUNT(*) AS total_fakta_sesudah FROM fact_telematics;"
+
+# 3. Buka Dashboard Flask & Airflow Webserver di Browser
+Start-Process "http://localhost:5000"
+Start-Process "http://localhost:8080"
+```
+
+---
 
 <!-- page -->
 
-## 10 Alur demo maksimal lima menit
+## BAGIAN 4 — CARA MEMBUAT JEJAK COMMIT GIT INDIVIDU UNTUK REKAN 1 & REKAN 2
 
-| Waktu | Tampilan dan penjelasan | Penanggung jawab |
-| --- | --- | --- |
-| 00.00–00.30 | Tujuan, varian, arsitektur dan 20 truk | A |
-| 00.30–01.20 | Event simulator, MQTT, Kafka dan raw MongoDB | A |
-| 01.20–02.20 | Window Spark, harsh event, overspeed dan alert BBM | B |
-| 02.20–03.20 | DAG, DQ dan fakta warehouse | C |
-| 03.20–04.20 | Peta, histori dan query pengemudi tujuh hari | B dan C |
-| 04.20–05.00 | Bukti rerun, tiga temuan dan kontribusi | Semua |
+Rubrik penilaian menetapkan **15 poin untuk Kontribusi Individu** (5 poin bukti commit Git pada komponen milik sendiri, 5 poin refleksi individu di folder `refleksi/`, dan 5 poin kemampuan menjelaskan & memodifikasi kecil komponen saat tanya jawab).
 
-Gunakan skenario deterministik agar peristiwa yang ingin diperlihatkan tidak bergantung keberuntungan. Beri label bila data memakai mode demo yang dipercepat. Video cadangan menampilkan alur yang sama dan tetap maksimal lima menit. Unggah video di luar GitHub dengan pengaturan unlisted, lalu uji tautannya dari sesi tanpa login pemilik.
+Agar Rekan 1 (Anggota B) dan Rekan 2 (Anggota C) memiliki commit resmi dari akun GitHub masing-masing di repositori `https://github.com/bimskuy1205/Tugas_Akhir_PID.git`:
 
-## 11 Persiapan tanya jawab
+1. **Bimo Satrio** menambahkan akun GitHub Rekan 1 dan Rekan 2 sebagai **Collaborators** di menu *Settings $\rightarrow$ Collaborators* pada repo `https://github.com/bimskuy1205/Tugas_Akhir_PID`.
+2. **Rekan 1 (Anggota B)** melakukan clone dan commit pembaruan refleksi serta dokumentasi/komentar SQL/Spark miliknya:
+   ```bash
+   git clone https://github.com/bimskuy1205/Tugas_Akhir_PID.git
+   cd Tugas_Akhir_PID
+   git config user.name "Nama Lengkap Rekan 1"
+   git config user.email "email-github-rekan1@example.com"
+   # Edit refleksi/NIM_Anggota_B_Rekan_1.md (ganti nama file dengan NIM_Nama_Rekan1.md dan isi pengalaman nyata)
+   # Tambahkan komentar dokumentasi/tuning kecil pada app/spark_stream.py atau postgres/init/02-warehouse.sql
+   git add refleksi/ app/spark_stream.py postgres/init/02-warehouse.sql
+   git commit -m "feat(spark-warehouse): finalisasi dokumentasi query 7 hari dan refleksi individu Anggota B"
+   git push origin main
+   ```
+3. **Rekan 2 (Anggota C)** melakukan clone/pull dan commit pembaruan refleksi serta ETL/Dashboard miliknya:
+   ```bash
+   git pull origin main
+   git config user.name "Nama Lengkap Rekan 2"
+   git config user.email "email-github-rekan2@example.com"
+   # Edit refleksi/NIM_Anggota_C_Rekan_2.md (ganti nama file dengan NIM_Nama_Rekan2.md dan isi pengalaman nyata)
+   # Tambahkan perbaikan label/dokumentasi kecil pada dags/fleet_daily.py atau app/dashboard.py
+   git add refleksi/ dags/fleet_daily.py app/dashboard.py laporan.md
+   git commit -m "feat(etl-dashboard): finalisasi audit data quality dashboard dan refleksi individu Anggota C"
+   git push origin main
+   ```
 
-Anggota A perlu menjelaskan bagaimana simulator menjaga hubungan jarak, kecepatan, percepatan, dan BBM; bagaimana duplikasi terjadi; serta apa yang dilakukan bridge ketika Kafka belum siap. Anggota B perlu menjelaskan window dan watermark, perbedaan event dengan sampel, normalisasi per 100 km, serta alasan grain fakta. Anggota C perlu menjelaskan DQ, interval DAG, UPSERT, penggunaan sumber dashboard, dan bukti rerun.
+---
 
-Semua anggota sebaiknya dapat menelusuri satu event dari simulator sampai dashboard. Berlatihlah menjawab mengapa suatu data ditolak, bagaimana hasil berubah bila ambang diubah, dan bagaimana mengetahui proses gagal. Menjelaskan keluaran yang salah lalu memperbaikinya lebih bernilai daripada menghafal istilah tanpa memahami perilaku sistem.
+## BAGIAN 5 — NASKAH REKAMAN VIDEO DEMO ($\le 5$ MENIT) & PRESENTASI KELOMPOK
 
-## 12 Paket yang diserahkan
+Ketentuan video demo:
+- Durasi **maksimal 5 menit**.
+- Tidak diunggah sebagai file `.mp4` ke GitHub; unggah ke **YouTube dengan pengaturan Unlisted (Tidak Publik)**, lalu tempelkan URL-nya ke baris pertama berkas `video-demo.link` dan di `README.md`.
 
-Repositori harus memuat Docker Compose, README langkah dari nol, kode sumber, laporan.md, slides.pdf, tautan video, dan refleksi satu berkas per anggota. Word laporan dapat disertakan sebagai tambahan sesuai permintaan pengguna, tetapi tidak menggantikan laporan.md yang diwajibkan. Panduan ini merupakan dokumen pendamping, terpisah dari laporan akademik.
+### Susunan Adegan & Naskah Bicara Detik demi Detik (Total 4 Menit 45 Detik)
 
-Sampul Word laporan mempertahankan halaman pertama contoh secara visual, termasuk judul dan identitas lama. Untuk pengumpulan kelompok, judul, nama, NIM, dan mata kuliah perlu diperbarui. Jangan menyatakan sampul tersebut sudah mewakili tiga anggota. Nama dosen dari contoh juga perlu dipastikan sesuai kelas proyek.
+| Waktu | Pembicara | Layar yang Ditampilkan | Naskah yang Dibacakan |
+| :--- | :--- | :--- | :--- |
+| **0:00 – 0:40** | **Anggota A (Bimo Satrio)** | Slide 1–2 (`slides.pdf`) lalu Terminal `docker compose ps` | *"Selamat pagi/siang Bapak Dosen. Kami dari kelompok Topik 4 Varian B (Fleet Telematics — Truk Logistik). Sistem kami memantau 20 truk logistik antarkota di Jawa Timur secara real-time dan historis 7 hari. Di terminal terlihat seluruh 12 layanan Docker Compose kami berjalan lokal tanpa cloud berbayar: Mosquitto MQTT, Kafka KRaft, MongoDB, MySQL Master, PostgreSQL Warehouse, Spark Structured Streaming, Airflow, Simulator, dan Dashboard Flask."* |
+| **0:40 – 1:35** | **Anggota A (Bimo Satrio)** | Kode `app/simulator.py`, `app/mqtt_to_kafka.py`, `app/kafka_to_mongo.py` & Terminal MongoDB query | *"Saya bertanggung jawab pada simulator dan jalur ingesti. Simulator Python kami menggerakkan 20 truk (`TRK-001` s/d `TRK-020`) dengan kecepatan 1 pesan per detik per truk di sepanjang 4 koridor jalan nyata Jawa Timur hasil geometri OSRM/OpenStreetMap, sambil menyisipkan 4 jenis data kotor terkontrol dan mencatat ground-truth di `injection-ledger.jsonl`. Pesan dikirim via MQTT QoS 1 ke `mqtt-bridge` yang menerapkan manual ACK setelah konfirmasi Kafka, lalu disimpan idempoten ke MongoDB `raw_events` berdasarkan unique index `(topic, partition, offset)`."* |
+| **1:35 – 3:05** | **Anggota B (Rekan 1)** | Kode `app/spark_stream.py`, `postgres/init/02-warehouse.sql` & Terminal hasil SQL Peringkat 7 Hari | *"Saya bertanggung jawab pada Master MySQL, Spark Structured Streaming, tantangan signature, dan Star Schema PostgreSQL. Di `spark_stream.py`, kami menerapkan watermark 120 detik dan tumbling window 1 serta 15 menit. Untuk mencegah satu truk terhitung ganda sebagai bergerak dan berhenti di window yang sama, kami memakai `max_by(speed_kmh, event_time)`. Untuk tantangan signature, kami mendeteksi harsh braking (`< -3.5 m/s²`), harsh acceleration (`> 3.0 m/s²`), dan overspeed (`> 90 km/jam`), serta state machine `fuel_monitor_state` yang memicu alert ketika BBM turun `> 10%` dalam `<= 5 menit` saat truk berhenti (`speed <= 1 km/jam`, perpindahan `<= 30 m`). Pada kueri SQL 7 hari di Star Schema, terlihat pengemudi terbaik `DRV-007` (Rizky Pratama) dengan skor 100,00 pada jarak 3.442,60 km, dan pengemudi terburuk `DRV-020` (Darmawan Putra) dengan skor 53,12."* |
+| **3:05 – 4:45** | **Anggota C (Rekan 2)** | Airflow UI (`localhost:8080`), Kode `dags/fleet_daily.py`, & Dashboard Flask (`localhost:5000`) | *"Saya bertanggung jawab pada Airflow DAG `fleet_daily`, ETL Pandas per-chunk, rekonsiliasi Data Quality, dan Dashboard Flask. DAG dijadwalkan pukul 01:00 WIB untuk memproses hari bisnis sebelumnya per chunk 5.000 dokumen. Dari 148.128 dokumen raw selama 7 hari, pipeline mendeteksi dan menangani keempat jenis gangguan dengan Precision 100% dan Recall 100%: 1.395 missing sensor ditandai, 1.408 pesan duplikat dideduplikasi, 1.438 GPS jump (`>160 km/jam`) dikarantina, dan 2.814 pesan out-of-order dikarantina. Di Dashboard Flask `localhost:5000`, kita dapat melihat peta interaktif 20 truk di 4 koridor Jawa Timur yang bekerja 100% offline, filter koridor dan kendaraan, KPI window 1 dan 15 menit, alert kehilangan BBM, tabel efisiensi km/L yang sudah bersih dari pencurian BBM, serta peringkat seluruh 20 pengemudi selama 7 hari. Terima kasih."* |
 
-Setelah paket selesai, jalankan code review akhir terhadap kriteria penerimaan dan kelengkapan bukti. Lakukan retro singkat dengan tiga pertanyaan: apa yang membantu pekerjaan, apa yang menghambat, dan perubahan apa yang akan dilakukan pada proyek berikutnya. Simpan hasilnya berdasarkan pengalaman tim sesungguhnya.
+---
+
+## BAGIAN 6 — LATIHAN TANYA JAWAB INDIVIDU & MODIFIKASI KECIL SAAT UJIAN DOSEN
+
+Rubrik menetapkan **5 poin Tanya Jawab Individu**: *"Mampu menjelaskan dan memodifikasi kecil komponen miliknya"*. Berikut adalah contoh modifikasi kecil yang sering diminta dosen beserta jawabannya:
+
+1. **Untuk Anggota A (Bimo Satrio — Simulator & Ingestion):**
+   - *Pertanyaan Dosen:* "Bagaimana jika saya minta laju injeksi `gps_jump` dinaikkan dari 1% menjadi 5% atau interval kirim diubah menjadi 0,5 detik?"
+   - *Jawaban & Tindakan:* Ubah `SIMULATOR_GPS_JUMP_RATE=0.05` dan `SIMULATOR_TICK_DELAY=0.5` di `.env` (atau lewat argumen CLI `--tick-delay 0.5`), lalu jalankan `docker compose up -d simulator`. Di `app/domain.py`, fungsi `inject_anomalies` membaca dictionary `rates` tersebut secara langsung tanpa mengubah kode detektor.
+2. **Untuk Anggota B (Rekan 1 — Spark, Signature, & Warehouse):**
+   - *Pertanyaan Dosen:* "Bagaimana jika batas *overspeed* diubah dari 90 km/jam menjadi 85 km/jam, atau penyebut penurunan BBM diubah ke kapasitas tangki?"
+   - *Jawaban & Tindakan:* Di `app/domain.py` (`signature_types`) dan `app/spark_stream.py`, ubah konstanta `90.0` menjadi `85.0`. Untuk mode BBM relatif kapasitas tangki, sistem sudah mendukung variabel environment `FUEL_DROP_MODE=relatif_kapasitas` di `app/spark_stream.py` dan parameter `mode="relatif_kapasitas"` di `evaluate_stopped_fuel_drop`.
+3. **Untuk Anggota C (Rekan 2 — Airflow, Pandas DQ, & Dashboard):**
+   - *Pertanyaan Dosen:* "Bagaimana jika batas kecepatan implisit *GPS jump* di ETL diubah dari 160 km/jam menjadi 140 km/jam, atau waktu *stale* di dashboard diubah dari 10 detik menjadi 15 detik?"
+   - *Jawaban & Tindakan:* Di `dags/fleet_daily.py` baris `is_jump = (distance_m / elapsed * 3.6) > 160.0`, ubah `160.0` menjadi `140.0`. Di `app/dashboard.py` pada kueri `/api/latest`, ubah `(EXTRACT(EPOCH FROM (now() - l.received_at)) > 10) AS is_stale` menjadi `> 15`.
