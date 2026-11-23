@@ -4,6 +4,7 @@ import json
 import os
 
 from kafka import KafkaConsumer
+from kafka.errors import CommitFailedError
 from pymongo import MongoClient, UpdateOne
 
 
@@ -68,7 +69,10 @@ def main() -> None:
             if invalid_ops:
                 raw_invalid.bulk_write(invalid_ops, ordered=False)
             if batches:
-                consumer.commit()
+                try:
+                    consumer.commit()
+                except CommitFailedError:
+                    pass
     finally:
         consumer.close()
         mongo.close()
