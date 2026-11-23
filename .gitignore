@@ -1,0 +1,10 @@
+.scratch/
+.env
+__pycache__/
+*.pyc
+.venv/
+volumes/
+*.mp4
+*.msi
+~$*
+.~lock.*

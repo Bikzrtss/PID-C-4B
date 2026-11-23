@@ -9,7 +9,7 @@ Sistem Fleet Telematics untuk truk logistik dengan simulator Python dan pipeline
 1. Baca [hasil telaah](docs/grill-with-docs.md) dan [spesifikasi](spec.md).
 2. Bagi [tiket pekerjaan](tickets/README.md) kepada anggota A, B, dan C.
 3. Gunakan [rencana progres mingguan](docs/progres-mingguan.md) untuk pemeriksaan W1, W3, W5, dan W6.
-4. Baca dua dokumen Word dalam [deliverables](deliverables/): rancangan laporan dan panduan pelaksanaan yang terpisah.
+4. Baca [laporan perancangan Word](deliverables/Laporan_PID_4B.docx) dan [panduan progres serta peran tim](deliverables/Panduan_PID_4B.docx).
 5. Mulai implementasi di sesi baru berdasarkan tiket masing-masing. Lanjutkan TDD, code review, dan retro dengan bukti aktual.
 
 ## Arsitektur yang direncanakan
@@ -42,13 +42,13 @@ flowchart LR
 
 ## Menjalankan sistem
 
-Perintah menjalankan aplikasi belum tersedia pada tahap perencanaan. Tiket C01 dan C04 wajib menghasilkan docker-compose.yml dan petunjuk dari clone bersih; setelah implementasi, ganti bagian ini dengan langkah yang telah diuji. Jangan menyatakan `docker compose up` berhasil sebelum bukti uji tersedia.
+Perintah menjalankan aplikasi belum tersedia pada tahap perencanaan. Tiket T01 dan T10 wajib menghasilkan docker-compose.yml dan petunjuk dari clone bersih; setelah implementasi, ganti bagian ini dengan langkah yang telah diuji. Jangan menyatakan `docker compose up` berhasil sebelum bukti uji tersedia.
 
 ## Jadwal dan pembagian
 
 W1 proposal; W3 ingestion, Spark dan MongoDB; W5 ETL, warehouse, dashboard dan signature; W6 final. W2 dan W4 dipakai sebagai pemeriksaan internal. Tanggal kalender mengikuti pengumuman dosen, bukan tanggal yang diperkirakan.
 
-A menangani simulator dan streaming; B menangani storage, warehouse dan ETL; C menangani Compose, dashboard dan integrasi. Masing-masing mendapat 30 poin estimasi, review silang, dokumentasi dan kewajiban menjelaskan komponen.
+A menangani Compose, simulator, ingestion dan reproduksi; B menangani master/warehouse, Spark, signature dan analisis; C menangani ETL-DQ, Airflow, dashboard dan penyuntingan paket akhir. Masing-masing mendapat 30 poin estimasi, review silang, dokumentasi dan kewajiban menjelaskan komponen. Lihat rincian [tiket](tickets/README.md).
 
 ## Dokumen sumber
 
