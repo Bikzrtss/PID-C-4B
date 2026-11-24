@@ -1,182 +1,214 @@
-﻿# Proyek Akhir Pengolahan dan Integrasi Data (PID) — Topik 4 Varian B: Fleet Telematics (Truk Logistik)
+﻿# Proyek Akhir Pengolahan dan Integrasi Data (PID)
+## Topik 4 Varian B — Fleet Telematics (Armada Truk Logistik)
 
-Sistem *pipeline* data siber-fisik *end-to-end* untuk pemantauan *real-time* 20 armada truk logistik antarkota di 4 koridor jalan utama Jawa Timur, deteksi perilaku mengemudi berisiko (*harsh braking*, *harsh acceleration*, *overspeed*), perhitungan skor perilaku pengemudi harian & 7 hari, deteksi dugaan kehilangan/pencurian BBM saat berhenti (`> 10%` dalam `<= 5 menit`), pembersihan & rekonsiliasi 4 jenis data kotor (*missing*, *duplicate*, *gps_jump*, *out_of_order*), serta pergudangan data historis 7 hari pada *Star Schema Data Warehouse*.
+Sistem pengolahan dan integrasi data *end-to-end* untuk memantau **20 truk logistik antarkota di empat koridor jalan Jawa Timur** secara *real-time* sekaligus menganalisis kinerja operasional historis selama 7 hari. Proyek ini memadukan seluruh sepuluh materi mata kuliah Pengolahan dan Integrasi Data (MySQL, MongoDB, ETL-Pandas, Data Quality, Data Warehouse, Apache Airflow, Batch & Stream Processing, Apache Kafka, IoT-Kafka/MQTT, dan Apache Spark) dalam satu arsitektur lokal berbasis **Docker Compose**.
 
-- **Mata Kuliah:** Pengolahan dan Integrasi Data (PID) — Kelas C
-- **Topik & Varian:** Topik 4 Varian B (*Fleet Telematics — Truk Logistik*)
-- **Repositori GitHub:** [https://github.com/bimskuy1205/Tugas_Akhir_PID](https://github.com/bimskuy1205/Tugas_Akhir_PID)
-- **Status Sistem:** **TERVERIFIKASI END-TO-END (12 Layanan Docker Compose Aktif, Unit & Acceptance Tests 10/10 OK, Backfill 7 Hari Terisi, Precision & Recall Data Quality 100,00%)**
+* **Mata Kuliah:** Pengolahan dan Integrasi Data (PID) — Kelas C
+* **Topik & Varian:** Topik 4 Varian B (*Fleet Telematics — Truk Logistik*)
+* **Repositori GitHub:** https://github.com/bimskuy1205/Tugas_Akhir_PID
+* **Preview Live Dashboard (Vercel Edge):** https://tugas-akhir-pid.vercel.app *(tampilan publik berbasis snapshot terverifikasi dari warehouse 7 hari + animasi GPS 20 truk; sistem utama tetap berjalan 100% lokal di Docker Compose)*
 
 ---
 
-## 1. Tim Pengembang & Pembagian Komponen (30 Poin / Anggota)
+## 1. Gambaran Sederhana: Tugas Ini Sebenarnya Membuat Apa?
 
-| Anggota | Identitas | Peran Utama | Tiket yang Dimiliki | Tiket yang Direview |
+Bayangkan sebuah perusahaan ekspedisi di Surabaya yang mengoperasikan **20 truk logistik** menuju Malang, Probolinggo, Jombang, dan Tuban. Manajemen ingin mengetahui dua hal sekaligus:
+
+1. **Kondisi saat ini (*Real-Time / Jalur Cepat*):** Di mana posisi setiap truk sekarang, berapa kecepatannya, sopir mana yang baru saja mengerem mendadak (*harsh braking*), mengebut (*overspeed*), atau truk mana yang bahan bakarnya mendadak berkurang lebih dari 10% saat sedang parkir (dugaan kebocoran atau pencurian BBM).
+2. **Evaluasi mingguan (*Historis 7 Hari / Jalur Batch*):** Selama satu minggu terakhir, siapa pengemudi paling disiplin dan paling berisiko, berapa efisiensi bahan bakar (km/L) setiap truk, serta seberapa banyak data sensor yang rusak (hilang, ganda, loncatan GPS, atau datang terlambat) yang harus dibersihkan terlebih dahulu sebelum masuk laporan manajemen.
+
+Karena proyek ini tidak memakai perangkat GPS fisik, seluruh data sensor dibangkitkan oleh **simulator Python** buatan kelompok sendiri, lalu dialirkan melalui seluruh rangkaian teknologi yang dipelajari selama 10 minggu kuliah:
+
+```text
+Simulator Python (20 Truk · 1 Hz)
+   └──MQTT──▶ Mosquitto ──▶ Bridge ──▶ Kafka ──▶ Spark Structured Streaming ──▶ Agregat 1m/15m & Alert
+                                          │                                            │
+                                          ▼                                            ▼
+                                    MongoDB (Raw)                               Dashboard Flask
+                                          │                                   (http://localhost:5000)
+                                          ▼                                            ▲
+  MySQL (Data Master) ──▶ Airflow DAG (ETL Pandas + Data Quality) ──▶ PostgreSQL (Star Schema 7 Hari)
+```
+
+![Diagram Arsitektur Pipeline End-to-End Topik 4B](docs/arsitektur.png)
+
+---
+
+## 2. Pembagian Peran Tim (3 Anggota — 30 Poin / Orang)
+
+Setiap anggota memegang komponen yang jelas, tercermin pada tiket kerja (`tickets/T01`–`T12`) serta riwayat *commit* Git.
+
+| Anggota | Identitas & Akun GitHub | Peran Utama (Penyesuaian 3 Orang) | Berkas Kode yang Dikuasai | Tiket |
 | :--- | :--- | :--- | :--- | :--- |
-| **Anggota A** | **Bimo Satrio** (`245150307111060`) | Infrastruktur Docker Compose, Simulator 20 Truk (4 Rute OSRM Jawa Timur), Ingestion MQTT–Kafka–MongoDB, & Reprodusibilitas End-to-End | `T01`, `T02`, `T03`, `T10` (30 poin) | `T05`, `T06`, `T08`, `T12` |
-| **Anggota B** | **Rekan 1** *(isi Nama & NIM)* | Master Data MySQL, Desain Star Schema PostgreSQL, Spark Structured Streaming (Window 1 & 15 Menit), Deteksi Signature (Harsh & BBM), & Analisis SQL 7 Hari | `T04`, `T05`, `T06`, `T11` (30 poin) | `T01`, `T03`, `T07`, `T09` |
-| **Anggota C** | **Rekan 2** *(isi Nama & NIM)* | Batch ETL Pandas Per-Chunk, Audit & Rekonsiliasi Data Quality (4 Aturan), Orkestrasi Airflow DAG `fleet_daily`, Dashboard Flask Command Center, & Paket Akhir | `T07`, `T08`, `T09`, `T12` (30 poin) | `T02`, `T04`, `T10`, `T11` |
+| **Anggota A** | **Bimo Satrio** (`245150307111060`) · `@bimskuy1205` | Infrastruktur Docker Compose, Simulator 20 Truk (4 Rute OSRM Jawa Timur), Ingesti MQTT–Kafka–MongoDB, & Reprodusibilitas | `docker-compose.yml`, `app/routes_data.py`, `app/domain.py`, `app/simulator.py`, `app/mqtt_to_kafka.py`, `app/kafka_to_mongo.py` | `T01, T02, T03, T10` |
+| **Anggota B** | **Shelly** *(lengkapi Nama Lengkap & NIM)* · `@shellyayanoya` | Master Data MySQL, Desain Star Schema PostgreSQL, Spark Structured Streaming (Window 1 & 15 Menit), Deteksi Signature (Harsh & BBM), & Analisis SQL 7 Hari | `mysql/init/01-master.sql`, `postgres/init/02-warehouse.sql`, `app/spark_stream.py`, `app/backfill.py` | `T04, T05, T06, T11` |
+| **Anggota C** | **Rekan 2** *(lengkapi Nama Lengkap & NIM)* | Batch ETL Pandas Per-Chunk, Audit & Rekonsiliasi 4 Aturan Data Quality, Orkestrasi Airflow DAG `fleet_daily`, Dashboard Flask, & Paket Akhir | `dags/fleet_daily.py`, `app/dashboard.py`, `tests/test_domain.py`, `slides.pdf` | `T07, T08, T09, T12` |
 
 ---
 
-## 2. Arsitektur End-to-End (10 Materi PID dalam 12 Layanan Docker Compose)
+## 3. Memahami Perbedaan PowerShell, Terminal VS Code, dan Docker
 
-![Arsitektur Pipeline End-to-End](docs/arsitektur.png)
+Bagi anggota tim yang baru pertama kali menjalankan proyek berbasis container, berikut perbedaan ketiga lingkungan tersebut agar tidak bingung saat demo:
 
-```mermaid
-flowchart LR
-  S["Simulator Python\n(20 Truk · 1 Hz · 4 Rute OSRM)"] -->|MQTT QoS 1| M["Eclipse Mosquitto\n(:1883)"]
-  M -->|Manual ACK| B["MQTT-Kafka Bridge\n(app.mqtt_to_kafka)"]
-  B -->|Key: device_id| K["Apache Kafka KRaft\n(telematics.raw :9092)"]
-  K -->|Consumer Group| R["Raw Writer\n(app.kafka_to_mongo)"]
-  R -->|Unique Offset| G[("MongoDB 7.0\nraw_events & raw_invalid")]
-  K -->|Watermark 120s| P["Spark Structured Streaming\n(app.spark_stream)"]
-  P -->|Batch UPSERT| X[("PostgreSQL 16\nRealtime Sink (:5433)")]
-  Y[("MySQL 8.0 Master\nvehicles, drivers, routes (:3307)")] --> E["Airflow DAG fleet_daily\n+ Pandas Chunked ETL/DQ (:8080)"]
-  G --> E
-  X --> E
-  E -->|Idempotent Load| W[("PostgreSQL 16\nStar Schema Warehouse")]
-  W --> D["Flask Command Center\n(http://localhost:5000)"]
-  X --> D
+| Lingkungan | Penjelasan Sederhana | Kapan Digunakan? |
+| :--- | :--- | :--- |
+| **Windows PowerShell** | Aplikasi baris perintah (*command line*) bawaan Windows untuk mengetik perintah sistem (`cd`, `git`, `docker compose`). | Saat menjalankan proyek langsung tanpa membuka editor kode, atau saat menjalankan skrip 1-klik `.\demo_individu.ps1`. |
+| **Terminal di VS Code** | **Bukan sistem yang berbeda** — di Windows, Terminal bawaan VS Code sejatinya adalah jendela PowerShell yang disematkan langsung di bawah editor kode agar Anda bisa melihat kode sekaligus mengetik perintah dalam satu layar. | Saat sedang mengedit kode program, mengecek berkas, atau mendemokan cuplikan kode dan hasil terminal secara berdampingan. |
+| **Container Docker (`docker compose exec ...`)** | Komputer mini terisolasi berbasis Linux yang berjalan di dalam laptop Anda. Semua aplikasi berat (Kafka, Spark, Airflow, MongoDB, MySQL, PostgreSQL, Flask) sudah terpasang rapi beserta versinya di dalam container sehingga tidak perlu menginstal manual di Windows. | Saat Anda mengetik `docker compose exec -T postgres psql ...` atau `docker compose exec -T dashboard python ...`, perintah tersebut dikirim dari PowerShell/VS Code **masuk ke dalam** container Linux agar hasilnya selalu seragam di laptop siapa pun (termasuk komputer dosen). |
+
+---
+
+## 4. Peta Lengkap Isi Repositori GitHub (`Tugas_Akhir_PID`)
+
+Agar struktur proyek mudah dipahami seluruh anggota tim maupun dosen penguji, berikut fungsi setiap folder dan berkas utama di dalam repositori:
+
+```text
+Tugas_Akhir_PID/
+├── docker-compose.yml            # Cetak biru utama yang menyalakan seluruh 12 layanan lokal sekaligus
+├── .env.example                  # Contoh konfigurasi kredensial lokal (disalin menjadi .env sebelum run)
+├── requirements.txt              # Daftar pustaka Python untuk layanan inti (Flask, Pandas, Kafka, MQTT, dll.)
+├── demo_individu.ps1             # Skrip PowerShell 1-klik untuk menguji seluruh tahapan demo & membuka web
+├── vercel.json                   # Konfigurasi hosting preview publik Dashboard di Vercel
+├── README.md                     # Panduan utama (berkas yang sedang Anda baca)
+├── laporan.md                    # Laporan akhir lengkap 15 bab (sumber utama laporan proyek)
+├── spec.md                       # Spesifikasi kontrak teknis proyek (hasil tahap /to-specs)
+├── RUBRIK.md & TOPIK-4.md        # Dokumen acuan rubrik penilaian & ketentuan Topik 4 dari dosen
+├── slides.pdf                    # Materi presentasi final (10 slide 16:9)
+├── video-demo.link               # Tautan rekaman video demo Unlisted (maksimal 5 menit)
+├── AGENT.md & AGENTS.md          # Aturan kerja & catatan alur rekayasa proyek
+│
+├── app/                          # Kode inti Python untuk jalur streaming, simulator, dan dashboard
+│   ├── routes_data.py            # Data 4 koridor jalan nyata Jawa Timur (OSRM) + daftar 20 truk & 20 sopir
+│   ├── domain.py                 # Rumus domain: pembuat event GPS, 4 data kotor, harsh/overspeed, skor, & BBM
+│   ├── simulator.py              # Mengirim data 20 truk setiap 1 detik (1 Hz) ke MQTT Broker
+│   ├── backfill.py               # Membentuk data historis 7 hari (148.128 raw event) & mengisi warehouse otomatis
+│   ├── mqtt_to_kafka.py          # Jembatan (bridge) yang meneruskan pesan MQTT ke Kafka dengan manual ACK
+│   ├── kafka_to_mongo.py         # Pengarsip pesan mentah dari Kafka ke MongoDB (raw_events & raw_invalid)
+│   ├── spark_stream.py           # Spark Structured Streaming: window 1m/15m, watermark 120s, & alert real-time
+│   └── dashboard.py              # Server Web Flask & 14 REST API (peta SVG lokal, KPI live, & analitik 7 hari)
+│
+├── dags/
+│   └── fleet_daily.py            # Airflow DAG terjadwal (01:00 WIB) + ETL Pandas per-chunk + 4 aturan Data Quality
+│
+├── mysql/init/
+│   └── 01-master.sql             # Pembuatan & pengisian awal 5 tabel Master Data di MySQL 8.0
+│
+├── postgres/init/
+│   ├── 01-create-airflow.sql     # Membuat database terpisah khusus metadata Apache Airflow
+│   └── 02-warehouse.sql          # Skema Star Schema (5 dimensi, 5 fakta, 2 view analitik, 3 tabel audit DQ)
+│
+├── docker/                       # Resep pembuatan image Docker masing-masing layanan
+│   ├── app.Dockerfile            # Image Python 3.11 untuk simulator, bridge, raw-writer, backfill, & dashboard
+│   ├── spark.Dockerfile          # Image PySpark 3.5.3 + OpenJDK 17 + konektor Kafka JAR lokal
+│   └── airflow.Dockerfile        # Image Apache Airflow 2.10.5 + Pandas + driver MySQL/Mongo/Postgres
+│
+├── mosquitto/
+│   └── mosquitto.conf            # Konfigurasi broker MQTT Mosquitto (port 1883, persistensi data)
+│
+├── tests/
+│   └── test_domain.py            # 10 pengujian otomatis (TDD) untuk memvalidasi rumus domain & batas aturan
+│
+├── public/                       # Paket tampilan statis + snapshot JSON terverifikasi untuk preview Vercel
+├── scripts/
+│   ├── export_vercel_snapshot.py # Mengekspor data aktual dari PostgreSQL lokal ke public/ untuk Vercel
+│   └── generate_milestone_and_final_docs.py # Pembangkit otomatis dokumen Word (.docx) W1, W3, W5, W6, & Laporan
+│
+├── tickets/                      # Rincian 12 tiket pembagian kerja (T01–T12, masing-masing 30 poin/anggota)
+├── refleksi/                     # Berkas refleksi individu tiap anggota (NIM_Nama.md)
+├── docs/                         # Diagram PNG, screenshot live, catatan grill/code-review/retro, & panduan Markdown
+└── deliverables/                 # Paket lengkap dokumen Microsoft Word (.docx) siap baca & kumpul
 ```
 
 ---
 
-## 3. Cara Menjalankan Sistem dari Nol (*Clean Clone Reproducibility*)
-
-Seluruh sistem berjalan **100% lokal dengan Docker Compose** tanpa layanan cloud berbayar, tanpa API peta berbayar, dan dapat dijalankan ulang di komputer dosen maupun anggota tim.
+## 5. Cara Menjalankan Sistem dari Nol (PowerShell / Terminal VS Code)
 
 ### Prasyarat
-- **Docker Desktop** (atau Docker Engine + Compose v2) aktif.
-- Alokasi sumber daya minimum yang terukur: **RAM Docker $\ge 2,2\text{ GB}$** (disarankan $3\text{–}4\text{ GB}$), ruang disk bebas $\ge 4\text{ GB}$.
-- Port lokal yang digunakan: `5000` (Dashboard Flask), `8080` (Airflow Webserver), `1883` (Mosquitto MQTT), `9092` (Kafka KRaft), `27018` (MongoDB), `3307` (MySQL Master), `5433` (PostgreSQL Warehouse).
+1. **Docker Desktop** sudah terpasang dan dalam keadaan berjalan (*Engine running*).
+2. Alokasi memori Docker minimal **2,5 GB RAM** (disarankan 4 GB) dan ruang penyimpanan kosong minimal 4 GB.
+3. Port lokal yang dipakai bebas dari konflik: `5000` (Dashboard), `8080` (Airflow), `1883` (MQTT), `9092` (Kafka), `27018` (MongoDB), `3307` (MySQL), `5433` (PostgreSQL).
 
-### Langkah Cepat (1 Blok Perintah)
+### Langkah 1 — Clone dan Menyalakan 12 Layanan Docker
 
-#### Di Windows PowerShell:
+Buka **PowerShell** atau **Terminal VS Code** (`Ctrl + ~`), lalu jalankan:
+
 ```powershell
+git clone https://github.com/bimskuy1205/Tugas_Akhir_PID.git
+cd Tugas_Akhir_PID
 Copy-Item .env.example .env -Force
 docker compose up --build -d
 docker compose ps
 ```
 
-#### Di Linux / macOS / Git Bash / WSL:
-```bash
-cp .env.example .env
-docker compose up --build -d
-docker compose ps
+*(Untuk Linux / macOS / Git Bash, ganti `Copy-Item .env.example .env -Force` dengan `cp .env.example .env`).*
+
+Saat pertama kali dijalankan, Docker otomatis:
+* Membangun *image* layanan Python, Spark, dan Airflow.
+* Memuat data referensi MySQL (`20 truk`, `20 sopir`, `4 rute`, `20 penugasan`, `8 ambang batas`) dan membentuk Star Schema PostgreSQL.
+* Menjalankan kontainer `backfill` untuk membentuk **7 hari data historis (`148.128` raw event)** ke MongoDB serta memuat **`142.499` baris bersih** ke PostgreSQL Star Schema.
+* Menjalankan aliran *real-time* 20 pesan/detik dari simulator $\rightarrow$ MQTT $\rightarrow$ Kafka $\rightarrow$ Spark & MongoDB.
+
+### Langkah 2 — Menjalankan Pengujian Otomatis & Demo 1-Klik (Windows)
+
+```powershell
+# Opsi A: Jalankan seluruh verifikasi terminal & buka browser secara otomatis (1 klik)
+.\demo_individu.ps1
+
+# Opsi B: Jalankan unit test TDD secara terpisah (0 error di mesin mana pun)
+docker compose exec -T dashboard python -m unittest discover -s tests -v
 ```
 
-### Apa yang Terjadi Secara Otomatis Saat `docker compose up --build -d`?
-1. **Inisialisasi Database & Broker (`mqtt`, `kafka`, `mongo`, `mysql`, `postgres`):**
-   - MySQL otomatis memuat `mysql/init/01-master.sql` (20 truk `TRK-001`..`TRK-020`, 20 pengemudi `DRV-001`..`DRV-020`, 4 rute jalan nyata OSRM Jawa Timur, penugasan pengemudi, dan ambang aturan).
-   - PostgreSQL otomatis membuat database `airflow` dan `fleet_warehouse` beserta seluruh tabel *real-time*, 5 tabel dimensi, 5 tabel fakta/view *Star Schema*, dan 3 tabel audit kualitas data (`postgres/init/02-warehouse.sql`).
-2. **Seeding & Backfill Otomatis 7 Hari (`backfill`):**
-   - Kontainer `backfill` (`python -m app.backfill --days 7`) otomatis membangkitkan data historis 7 hari penuh (`146.720` event dasar + `1.408` pesan duplikat = `148.128` dokumen raw di MongoDB `raw_events`), mencatat *ground-truth* injeksi di `/data/injection-ledger.jsonl`, dan menjalankan pipeline Batch ETL Pandas (`load_fleet_day`) untuk ke-7 tanggal tersebut ke *Star Schema* PostgreSQL.
-3. **Aliran Real-Time Streaming (`mqtt-bridge`, `raw-writer`, `simulator`, `spark`, `dashboard`):**
-   - `simulator` mengirimkan telemetri 20 truk secara kontinu (1 pesan/detik/truk = 20 pesan/detik) ke MQTT.
-   - `mqtt-bridge` meneruskan pesan ke Kafka topic `telematics.raw` dengan *manual acknowledgment*.
-   - `raw-writer` mengarsipkan pesan ke MongoDB `raw_events` (dan `raw_invalid` bila format JSON rusak).
-   - `spark` menjalankan *Spark Structured Streaming* (watermark 120 detik, tumbling window 1 & 15 menit, deteksi *harsh braking/acceleration/overspeed*, serta *state machine* deteksi kehilangan BBM $> 10\%$ saat berhenti $\le 5$ menit).
-4. **Orkestrasi & UI (`airflow-init`, `airflow-scheduler`, `airflow-webserver`, `dashboard`):**
-   - **Dashboard Flask Command Center:** buka [http://localhost:5000](http://localhost:5000)
-   - **Apache Airflow Webserver:** buka [http://localhost:8080](http://localhost:8080) (Username & Password sesuai `.env`, default: `admin` / `change-me-airflow-locally`).
+### Langkah 3 — Membuka Antarmuka Web
+
+* **Dashboard Fleet Command Center (Lokal Docker):** http://localhost:5000
+* **API Healthcheck & Ringkasan JSON:** http://localhost:5000/api/health dan http://localhost:5000/api/summary
+* **Apache Airflow Webserver:** http://localhost:8080 *(Username: `admin`, Password sesuai `.env`: `change-me-airflow-locally`)*
+* **Preview Cloud (Vercel):** https://tugas-akhir-pid.vercel.app
+
+### Langkah 4 — Perintah Uji Per Peran (Untuk Presentasi Kelompok 3 Orang)
+
+* **Anggota A (Bimo — Infrastruktur, Simulator, MQTT, Kafka, MongoDB):**
+  ```powershell
+  docker compose ps
+  docker compose logs --tail=6 simulator mqtt-bridge raw-writer
+  docker compose exec -T mongo mongosh -u fleet_app -p change-me-mongo-locally --authenticationDatabase admin fleet --quiet --eval "printjson({raw_events_count: db.raw_events.countDocuments(), raw_invalid_count: db.raw_invalid.countDocuments()})"
+  ```
+* **Anggota B (Shelly — MySQL Master, Spark Streaming, Star Schema, Analisis 7 Hari):**
+  ```powershell
+  docker compose exec -T mysql mysql -ufleet_app -pchange-me-locally fleet -e "SELECT * FROM thresholds;"
+  docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT window_minutes, COUNT(*) AS rows, ROUND(AVG(avg_speed_kmh)::numeric,2) AS avg_kmh FROM realtime_windows GROUP BY window_minutes ORDER BY window_minutes;"
+  docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT signature_type, COUNT(*) AS total FROM realtime_signatures GROUP BY signature_type ORDER BY total DESC;"
+  ```
+* **Anggota C (Rekan 2 — Airflow DAG, Data Quality 4 Aturan, Dashboard, Unit Test):**
+  ```powershell
+  docker compose exec -T dashboard python -m unittest discover -s tests -v
+  docker compose exec -T airflow-webserver airflow dags list-runs -d fleet_daily
+  docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "WITH latest_runs AS (SELECT DISTINCT ON (interval_start) run_id FROM dq_runs ORDER BY interval_start, completed_at DESC) SELECT m.rule_name, SUM(m.injected_count) AS injected, SUM(m.detected_count) AS detected, SUM(m.true_positive_count) AS tp, SUM(m.false_positive_count) AS fp, SUM(m.false_negative_count) AS fn FROM dq_rule_metrics m JOIN latest_runs lr USING (run_id) GROUP BY m.rule_name ORDER BY m.rule_name;"
+  ```
+
+### Langkah 5 — Menghentikan atau Mereset Sistem
+
+```powershell
+# Menghentikan sementara tanpa menghapus data 7 hari (disarankan seusai demo)
+docker compose stop
+
+# Menyalakan kembali dengan cepat (< 15 detik)
+docker compose start
+
+# Reset bersih seluruh database & volume untuk uji ulang dari nol
+docker compose down -v
+```
 
 ---
 
-## 4. Perintah Pengujian, Verifikasi, Stop, & Reset
+## 6. Pemetaan Kepatuhan 100% terhadap Rubrik Penilaian (`RUBRIK.md`)
 
-### A. Menjalankan Unit & Acceptance Tests (TDD)
-```bash
-python -m unittest discover -s tests -v
-```
-*(Seluruh 10 pengujian kontrak skema, determinisme seed, batas ketat signature `-3.5 / 3.0 / 90.0`, rumus skor pengemudi `A06`, dua mode penyebut penurunan BBM `A07`, dan geometri koridor Jawa Timur lulus 100% — `Ran 10 tests — OK`).*
-
-### B. Memeriksa Kesehatan API & Data Warehouse
-```bash
-curl http://localhost:5000/healthz
-curl http://localhost:5000/api/window-kpis
-curl http://localhost:5000/api/driver-ranking
-curl http://localhost:5000/api/fuel-economy
-curl http://localhost:5000/api/dq-summary
-```
-
-### C. Menjalankan Ulang Backfill 7 Hari Secara Manual
-```bash
-docker compose run --rm backfill python -m app.backfill --days 7 --force
-```
-
-### D. Menghentikan Sistem vs Reset Volume Data
-- **Menghentikan layanan tanpa menghapus data database:**
-  ```bash
-  docker compose down
-  ```
-- **Reset bersih seluruh volume/database (menghapus seluruh data untuk uji *clean boot* dari awal):**
-  ```bash
-  docker compose down -v
-  ```
-
----
-
-## 5. Struktur Direktori Repositori
-
-```text
-Tugas_Akhir_PID/
-├── docker-compose.yml                  # Orkestrasi 12 layanan lokal (tanpa cloud berbayar)
-├── .env.example                        # Template konfigurasi & kredensial lokal
-├── requirements.txt                    # Dependensi Python layanan inti
-├── README.md                           # Panduan utama menjalankan sistem dari nol
-├── laporan.md                          # Laporan akhir lengkap (15 bab + kode + screenshot + analisis)
-├── spec.md                             # Spesifikasi teknis hasil tahap /to-specs
-├── slides.pdf                          # Slide presentasi kelompok (10 halaman 16:9)
-├── video-demo.link                     # Tautan video demo Unlisted (maksimal 5 menit)
-├── AGENT.md & AGENTS.md                # Pedoman kerja agen & aturan kontrak tim
-├── app/
-│   ├── routes_data.py                  # Geometri jalan nyata OSRM 4 koridor Jawa Timur & master 20 truk
-│   ├── domain.py                       # Generator event deterministik, injeksi 4 data kotor, & rumus signature
-│   ├── simulator.py                    # Publisher MQTT QoS 1 live (20 truk @ 1 Hz) + manifest JSON
-│   ├── backfill.py                     # Generator backfill 7 hari & pemanggilan batch ETL otomatis
-│   ├── mqtt_to_kafka.py                # Bridge MQTT -> Kafka telematics.raw dengan manual ACK
-│   ├── kafka_to_mongo.py               # Consumer Kafka -> MongoDB raw_events & raw_invalid idempoten
-│   ├── spark_stream.py                 # Spark Structured Streaming (window 1m/15m, signature, state BBM)
-│   └── dashboard.py                    # Flask Command Center (peta koridor SVG lokal, KPI live, & 7d warehouse)
-├── dags/
-│   └── fleet_daily.py                  # Airflow DAG (01:00 WIB) & Pandas Chunked ETL + 4-Rule Data Quality
-├── mysql/init/
-│   └── 01-master.sql                   # DDL & seed MySQL (vehicles, drivers, routes, assignments, thresholds)
-├── postgres/init/
-│   ├── 01-create-airflow.sql           # Pembuatan database metadata Airflow terpisah
-│   └── 02-warehouse.sql                # DDL Star Schema (5 dimensi, 5 fakta/view, tabel realtime & audit DQ)
-├── docker/
-│   ├── app.Dockerfile                  # Image layanan Python (simulator, bridge, raw-writer, backfill, dashboard)
-│   ├── spark.Dockerfile                # Image PySpark 3.5.3 + OpenJDK 17 + pre-bundled Kafka connector JARs
-│   └── airflow.Dockerfile              # Image Apache Airflow 2.10.5 + Pandas + PyMongo + PyMySQL + Psycopg2
-├── tests/
-│   └── test_domain.py                  # 10 unit & acceptance tests (kontrak JSON, DQ, signature A06 & A07)
-├── tickets/
-│   ├── README.md                       # Matriks 12 tiket implementasi (30 poin/anggota) & alur TDD
-│   └── T01..T12-*.md                   # Rincian spesifikasi, acceptance criteria, & status verifikasi T01-T12
-├── refleksi/
-│   ├── 245150307111060_Bimo_Satrio.md  # Refleksi individu Anggota A (Bimo Satrio)
-│   ├── NIM_Anggota_B_Rekan_1.md        # Refleksi individu Anggota B (Rekan 1)
-│   └── NIM_Anggota_C_Rekan_2.md        # Refleksi individu Anggota C (Rekan 2)
-├── docs/
-│   ├── arsitektur.png                  # Diagram arsitektur pipeline end-to-end
-│   ├── star-schema.png                 # Diagram relasi Star Schema Data Warehouse
-│   ├── dashboard-live.png              # Tangkapan layar visualisasi Dashboard Flask Command Center
-│   ├── verifikasi-pipeline.png         # Tangkapan layar bukti verifikasi Docker Compose, DQ, & Ranking 7 Hari
-│   ├── grill-with-docs.md              # Catatan keputusan tahap 1 (/grill-with-docs)
-│   ├── code-review.md                  # Catatan temuan & perbaikan tahap 5 (/code-review)
-│   ├── retro.md                        # Catatan retrospektif tim tahap 6 (/retro)
-│   ├── panduan-pelaksanaan.md          # Buku panduan lengkap pelaksanaan, uji, presentasi, & demo
-│   ├── panduan-operasional-tim.md      # Panduan operasional langkah demi langkah untuk 3 anggota
-│   ├── panduan-eksekusi-3-kondisi.md   # Panduan eksekusi mandiri & kolaborasi Git bertiga
-│   ├── progres-mingguan.md             # Jadwal dan laporan progres mingguan (W1, W3, W5, W6)
-│   └── template-progres-dosen.md       # Naskah siap pakai laporan progres mingguan ke dosen
-└── deliverables/
-    ├── Laporan_PID_4B.docx             # Laporan Akhir Lengkap dalam format Microsoft Word (.docx)
-    ├── Panduan_PID_4B.docx             # Buku Panduan Lengkap Tim, Pengujian, & Naskah Demo (.docx)
-    ├── Panduan_Operasional_PID_4B.docx # Panduan Operasional Teknis 3 Anggota (.docx)
-    ├── Panduan_Eksekusi_3_Kondisi_PID_4B.docx # Panduan Eksekusi & Verifikasi 0 Error (.docx)
-    └── Template_Progres_Dosen_PID_4B.docx     # Naskah Laporan Progres Mingguan ke Dosen (.docx)
-```
+| Komponen Rubrik | Bobot | Pemenuhan & Bukti pada Repositori Ini |
+| :--- | :---: | :--- |
+| **1. Progres (W1, W3, W5)** | **25** | Tersedia dokumen lengkap per milestone (Word `.docx` di `deliverables/` & Google Docs): `Milestone_W1_Proposal`, `Milestone_W3_Checkpoint1`, `Milestone_W5_Checkpoint2`, dan `Milestone_W6_Final`. |
+| **2. Sistem Final — Core Stack & Skala** | **25** | 12 layanan berjalan via `docker compose up`, 20 truk @ 1 Hz, backfill 7 hari (`148.128` raw $\rightarrow$ `142.499` valid), dan 4 aturan Data Quality terdeteksi dengan **Precision 100% & Recall 100%**. |
+| **2. Sistem Final — Tantangan Signature** | **10** | Deteksi *harsh braking* (`< -3.5`), *harsh acceleration* (`> 3.0`), *overspeed* (`> 90.0`), skor harian & 7 hari (`DRV-007` 100,00 s/d `DRV-020` 53,12), serta 21 episode alert penurunan BBM `> 10%` saat berhenti `<= 5 menit`. |
+| **2. Sistem Final — Reprodusibilitas** | **5** | Tidak bergantung API peta berbayar atau cloud; skema SQL & backfill 7 hari berjalan otomatis saat boot pertama. |
+| **3. Laporan + Presentasi & Video Demo** | **20** | `laporan.md` + `deliverables/Laporan_PID_4B.docx` (15 bab + 3 temuan berbasis data + pernyataan AI), `slides.pdf` (10 halaman), `video-demo.link`, dan skrip demo 1-klik `demo_individu.ps1`. |
+| **4. Kontribusi Individu** | **15** | Pembagian tiket berimbang (30 poin/orang), berkas refleksi individu di `refleksi/`, serta panduan modifikasi kecil saat tanya jawab dosen. |
+| **Bonus Opsional** | **+5** | Pengujian otomatis 10 unit & acceptance test TDD (`tests/test_domain.py`), verifikasi 15 endpoint HTTP, serta *live showcase* publik di Vercel (`https://tugas-akhir-pid.vercel.app`). |

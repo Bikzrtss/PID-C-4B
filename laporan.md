@@ -3,11 +3,12 @@
 **Topik 4 Varian B — Proyek Akhir Pengolahan dan Integrasi Data (PID)**
 
 **Tim Pengembang (Kelompok 3 Mahasiswa — Kelas PID-C):**
-- **Anggota A:** Bimo Satrio (`245150307111060`) — *Infrastruktur Docker Compose, Simulator 20 Truk, Ingestion MQTT–Kafka–MongoDB, & Reprodusibilitas (`T01, T02, T03, T10`)*
-- **Anggota B:** Rekan 1 (`[Isi Nama & NIM Anggota B]`) — *Master Data MySQL, Star Schema PostgreSQL, Spark Structured Streaming, Deteksi Signature, & Analisis SQL 7 Hari (`T04, T05, T06, T11`)*
-- **Anggota C:** Rekan 2 (`[Isi Nama & NIM Anggota C]`) — *Batch ETL Pandas, Rekonsiliasi Data Quality, Orkestrasi Airflow DAG, Dashboard Flask, & Paket Akhir (`T07, T08, T09, T12`)*
+- **Anggota A:** Bimo Satrio (`245150307111060`, `@bimskuy1205`) — *Infrastruktur Docker Compose, Simulator 20 Truk, Ingestion MQTT–Kafka–MongoDB, & Reprodusibilitas (`T01, T02, T03, T10`)*
+- **Anggota B:** Shelly (`[Isi NIM & Nama Lengkap]`, `@shellyayanoya`) — *Master Data MySQL, Star Schema PostgreSQL, Spark Structured Streaming, Deteksi Signature, & Analisis SQL 7 Hari (`T04, T05, T06, T11`)*
+- **Anggota C:** Rekan 2 (`[Isi NIM & Nama Lengkap]`) — *Batch ETL Pandas, Rekonsiliasi Data Quality, Orkestrasi Airflow DAG, Dashboard Flask, & Paket Akhir (`T07, T08, T09, T12`)*
 
-**Repositori GitHub:** https://github.com/bimskuy1205/Tugas_Akhir_PID
+**Repositori GitHub:** https://github.com/bimskuy1205/Tugas_Akhir_PID  
+**Preview Live Dashboard (Vercel Edge):** https://tugas-akhir-pid.vercel.app *(preview publik berbasis snapshot terverifikasi dari warehouse lokal 7 hari; sistem utama tetap berjalan 100% lokal via Docker Compose)*
 
 ---
 
@@ -331,6 +332,8 @@ Selama tahap implementasi, pengujian integrasi Docker Compose, dan *code review*
 | 3 | `TypeError: can't compare offset-naive and offset-aware datetimes` di `_persist_events` (`app/spark_stream.py`) | PySpark menyerahkan `row.event_time` ke worker Python sebagai `datetime` *naive* (UTC), sedangkan kolom `TIMESTAMPTZ` dari PostgreSQL (`last_event_time`) dikembalikan oleh `psycopg2` sebagai `datetime` *timezone-aware* | Menambahkan normalisasi `if event_time.tzinfo is None: event_time = event_time.replace(tzinfo=timezone.utc)` serta menggabungkan penulisan dengan batch `execute_values` | State `fuel_monitor_state` dan `realtime_latest` terbarui setiap 2 detik dengan latensi `< 0,4 detik` |
 | 4 | False Positive `gps_jump` pada event yang mengalami `out_of_order` ketika interval sampel 30 detik | Saat `elapsed <= 0` (`out_of_order`), pembagian jarak tempuh 30 detik (~480 m) dengan `effective_dt = 1.0` detik menghasilkan kecepatan semu `1.728 km/jam > 160 km/jam` | Mengikuti kontrak `spec.md` Bagian 4: saat `elapsed <= 0`, alihkan ke aturan `out_of_order` dan hanya tandai `gps_jump` jika lonjakan jarak absolut $> 5.000\text{ m}$ | False Positive `gps_jump` turun dari `2.604` menjadi **`0`** (Precision 100,00%, Recall 100,00%) |
 | 5 | Kegagalan build `ca-certificates-java` (`Initial heap size set to a larger value than maximum heap size`) & autentikasi MySQL 8.0 | `JAVA_TOOL_OPTIONS="-Xmx384m -Xms128m"` dideklarasikan sebelum `apt-get install default-jre-headless` (yang memanggil `java -Xmx64m`), dan MySQL 8 memakai `caching_sha2_password` | Memindahkan `ENV JAVA_TOOL_OPTIONS="-Xmx384m"` setelah instalasi JRE, menambahkan `cryptography==43.0.3`, dan mengaktifkan `--default-authentication-plugin=mysql_native_password` | Build `pid4b-spark` dan koneksi `PyMySQL` ke MySQL 8 berhasil 100% |
+| 6 | Penghitungan ganda metrik Data Quality saat DAG Airflow di-*re-run* & jendela 7 hari bergeser setelah hari berganti | Query agregasi `dq_rule_metrics` awalnya menjumlahkan seluruh `run_id` tanpa menyaring eksekusi terbaru per hari operasional, sedangkan dashboard menggunakan tanggal hari ini sebagai acuan 7 hari | Menggunakan `DISTINCT ON (interval_start) ORDER BY completed_at DESC` pada `dq_runs` serta mengunci jendela 7 hari pada `MAX(local_date)` di `dim_date` | Re-run Airflow tetap menjaga angka DQ 100% akurat (`1.395 missing`, `1.408 duplicate`, `1.438 gps_jump`, `2.814 out_of_order`) dan tampilan 7 hari tidak pernah kosong |
+| 7 | Pengaman transisi state Spark (`NoneType`), `CommitFailedError` Kafka saat *rebalance*, & folder `tests/` belum masuk image Docker | Transisi cepat dari status bergerak ke berhenti dapat membaca `stop_start_lat = None`; jeda container memicu rebalance Kafka; `app.Dockerfile` belum menyalin `tests/` | Menambahkan guard `None` sebelum `_haversine_m`, penanganan `CommitFailedError` di `app/kafka_to_mongo.py`, dan `COPY tests ./tests` di `docker/app.Dockerfile` | Seluruh 10 unit test lulus langsung di dalam container (`0.078s`), seluruh 15 endpoint HTTP `200 OK`, dan 0 *traceback* pada log |
 
 ## 14 KESIMPULAN
 
@@ -346,7 +349,8 @@ Proyek akhir Topik 4 Varian B (*Fleet Telematics — Truk Logistik*) ini telah b
 2. **Catatan Proses Rekayasa:** `docs/grill-with-docs.md`, `docs/code-review.md`, `docs/retro.md`.
 3. **Refleksi Individu 3 Anggota:** `refleksi/245150307111060_Bimo_Satrio.md`, `refleksi/NIM_Anggota_B_Rekan_1.md`, `refleksi/NIM_Anggota_C_Rekan_2.md`.
 4. **Slide Presentasi & Video Demo:** `slides.pdf` (10 halaman 16:9) dan `video-demo.link`.
-5. **Dokumen Microsoft Word (`.docx`):** `deliverables/Laporan_PID_4B.docx`, `deliverables/Panduan_PID_4B.docx`, `deliverables/Panduan_Operasional_PID_4B.docx`, `deliverables/Panduan_Eksekusi_3_Kondisi_PID_4B.docx`, dan `deliverables/Template_Progres_Dosen_PID_4B.docx`.
+5. **Dokumen Microsoft Word (`.docx`) & Milestone:** `deliverables/Milestone_W1_Proposal_PID_4B.docx`, `deliverables/Milestone_W3_Checkpoint1_PID_4B.docx`, `deliverables/Milestone_W5_Checkpoint2_PID_4B.docx`, `deliverables/Milestone_W6_Final_PID_4B.docx`, `deliverables/Laporan_PID_4B.docx`, `deliverables/Panduan_PID_4B.docx`, serta skrip uji 1-klik `demo_individu.ps1`.
+6. **Live Showcase Publik (Bonus Aksesibilitas):** `https://tugas-akhir-pid.vercel.app` (dibangun dari `vercel.json` dan `public/` melalui ekspor `scripts/export_vercel_snapshot.py`).
 
 ### 15.2 Pernyataan Penggunaan AI Generatif (Sesuai Kebijakan Mata Kuliah PID)
 Sesuai kebijakan akademik pada `README (1).md`, kelompok menyatakan secara terbuka bahwa perkakas AI generatif (*GitHub Copilot / Claude / Gemini / Antigravity*) digunakan selama pengerjaan proyek ini untuk membantu:
