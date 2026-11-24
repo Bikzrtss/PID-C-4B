@@ -1,0 +1,51 @@
+[
+  {
+    "avg_speed_kmh": "57.26",
+    "event_count": 20344,
+    "local_date": "Mon, 23 Nov 2026 00:00:00 GMT",
+    "total_distance_km": "9029.81",
+    "total_fuel_l": "2652.12"
+  },
+  {
+    "avg_speed_kmh": "57.24",
+    "event_count": 20390,
+    "local_date": "Sun, 22 Nov 2026 00:00:00 GMT",
+    "total_distance_km": "9025.82",
+    "total_fuel_l": "2652.57"
+  },
+  {
+    "avg_speed_kmh": "57.23",
+    "event_count": 20338,
+    "local_date": "Sat, 21 Nov 2026 00:00:00 GMT",
+    "total_distance_km": "9027.66",
+    "total_fuel_l": "2652.57"
+  },
+  {
+    "avg_speed_kmh": "57.24",
+    "event_count": 20312,
+    "local_date": "Fri, 20 Nov 2026 00:00:00 GMT",
+    "total_distance_km": "9027.51",
+    "total_fuel_l": "2652.57"
+  },
+  {
+    "avg_speed_kmh": "57.25",
+    "event_count": 20366,
+    "local_date": "Thu, 19 Nov 2026 00:00:00 GMT",
+    "total_distance_km": "9027.22",
+    "total_fuel_l": "2652.43"
+  },
+  {
+    "avg_speed_kmh": "57.20",
+    "event_count": 20348,
+    "local_date": "Wed, 18 Nov 2026 00:00:00 GMT",
+    "total_distance_km": "9026.36",
+    "total_fuel_l": "2652.57"
+  },
+  {
+    "avg_speed_kmh": "57.21",
+    "event_count": 20401,
+    "local_date": "Tue, 17 Nov 2026 00:00:00 GMT",
+    "total_distance_km": "9029.71",
+    "total_fuel_l": "2652.57"
+  }
+]

@@ -1,0 +1,352 @@
+[
+  {
+    "event_time": "Tue, 24 Nov 2026 07:42:34 GMT",
+    "measured_value": 93.7,
+    "signature_type": "overspeed",
+    "threshold_value": 90.0,
+    "vehicle_id": "TRK-012"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:42:04 GMT",
+    "measured_value": 92.6,
+    "signature_type": "overspeed",
+    "threshold_value": 90.0,
+    "vehicle_id": "TRK-006"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:42:04 GMT",
+    "measured_value": 92.6,
+    "signature_type": "overspeed",
+    "threshold_value": 90.0,
+    "vehicle_id": "TRK-001"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:41:34 GMT",
+    "measured_value": 91.5,
+    "signature_type": "overspeed",
+    "threshold_value": 90.0,
+    "vehicle_id": "TRK-020"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:40:34 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-008"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:40:04 GMT",
+    "measured_value": 3.2,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-018"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:40:04 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-017"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:39:34 GMT",
+    "measured_value": 3.2,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-012"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:39:34 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-016"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:39:04 GMT",
+    "measured_value": 3.4,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-001"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:39:04 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-005"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:39:04 GMT",
+    "measured_value": 3.2,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-006"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:38:34 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-014"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:38:34 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-004"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:38:34 GMT",
+    "measured_value": 3.6,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-020"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:38:04 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-013"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:37:04 GMT",
+    "measured_value": -4.2,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-018"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:36:04 GMT",
+    "measured_value": -3.95,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-001"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:36:04 GMT",
+    "measured_value": -4.2,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-006"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:35:34 GMT",
+    "measured_value": -3.7,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-020"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:33:02 GMT",
+    "measured_value": -3.6,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-009"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:56 GMT",
+    "measured_value": 90.1,
+    "signature_type": "overspeed",
+    "threshold_value": 90.0,
+    "vehicle_id": "TRK-018"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:56 GMT",
+    "measured_value": 90.1,
+    "signature_type": "overspeed",
+    "threshold_value": 90.0,
+    "vehicle_id": "TRK-006"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:56 GMT",
+    "measured_value": 90.1,
+    "signature_type": "overspeed",
+    "threshold_value": 90.0,
+    "vehicle_id": "TRK-012"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:56 GMT",
+    "measured_value": 90.1,
+    "signature_type": "overspeed",
+    "threshold_value": 90.0,
+    "vehicle_id": "TRK-001"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:56 GMT",
+    "measured_value": 90.1,
+    "signature_type": "overspeed",
+    "threshold_value": 90.0,
+    "vehicle_id": "TRK-020"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:55 GMT",
+    "measured_value": 3.1,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-018"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:55 GMT",
+    "measured_value": 3.1,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-020"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:55 GMT",
+    "measured_value": 3.1,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-006"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:55 GMT",
+    "measured_value": 3.1,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-001"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:55 GMT",
+    "measured_value": 3.1,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-012"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:54 GMT",
+    "measured_value": -3.6,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-001"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:54 GMT",
+    "measured_value": -3.6,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-006"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:54 GMT",
+    "measured_value": -3.6,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-018"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:54 GMT",
+    "measured_value": -3.6,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-012"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 07:32:54 GMT",
+    "measured_value": -3.6,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-020"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:35:06 GMT",
+    "measured_value": -3.6,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-009"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:09:54 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-009"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:09:24 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-008"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:08:54 GMT",
+    "measured_value": 3.2,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-018"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:08:54 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-017"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:08:24 GMT",
+    "measured_value": 3.2,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-012"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:08:24 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-016"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:07:54 GMT",
+    "measured_value": 3.2,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-006"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:07:54 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-005"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:07:54 GMT",
+    "measured_value": 3.4,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-001"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:07:24 GMT",
+    "measured_value": 3.6,
+    "signature_type": "harsh_acceleration",
+    "threshold_value": 3.0,
+    "vehicle_id": "TRK-020"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:07:24 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-014"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:07:24 GMT",
+    "measured_value": -3.65,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-004"
+  },
+  {
+    "event_time": "Tue, 24 Nov 2026 05:04:24 GMT",
+    "measured_value": -3.7,
+    "signature_type": "harsh_braking",
+    "threshold_value": -3.5,
+    "vehicle_id": "TRK-020"
+  }
+]

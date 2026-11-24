@@ -1,0 +1,180 @@
+{
+  "rules": [
+    {
+      "action_summary": "Deduplicated (duplicate_excluded), raw tetap disimpan di MongoDB",
+      "detected_count": "1408",
+      "false_negative_count": "0",
+      "false_positive_count": "0",
+      "injected_count": "1408",
+      "precision_pct": "100.00",
+      "recall_pct": "100.00",
+      "rule_name": "duplicate",
+      "true_positive_count": "1408"
+    },
+    {
+      "action_summary": "Quarantined (kecepatan implisit > 160 km/jam)",
+      "detected_count": "1438",
+      "false_negative_count": "0",
+      "false_positive_count": "0",
+      "injected_count": "1438",
+      "precision_pct": "100.00",
+      "recall_pct": "100.00",
+      "rule_name": "gps_jump",
+      "true_positive_count": "1438"
+    },
+    {
+      "action_summary": "Flagged (missing_sensor), dikecualikan dari analisis sensor terkait",
+      "detected_count": "1395",
+      "false_negative_count": "0",
+      "false_positive_count": "0",
+      "injected_count": "1395",
+      "precision_pct": "100.00",
+      "recall_pct": "100.00",
+      "rule_name": "missing",
+      "true_positive_count": "1395"
+    },
+    {
+      "action_summary": "Quarantined (timestamp mundur terhadap urutan offset)",
+      "detected_count": "2814",
+      "false_negative_count": "0",
+      "false_positive_count": "0",
+      "injected_count": "2814",
+      "precision_pct": "100.00",
+      "recall_pct": "100.00",
+      "rule_name": "out_of_order",
+      "true_positive_count": "2814"
+    }
+  ],
+  "runs": [
+    {
+      "accepted_count": 20344,
+      "completed_at": "Mon, 23 Nov 2026 09:22:28 GMT",
+      "duplicate_count": 195,
+      "extracted_count": 21155,
+      "interval_end": "Mon, 23 Nov 2026 17:00:00 GMT",
+      "interval_start": "Sun, 22 Nov 2026 17:00:00 GMT",
+      "quarantined_count": 622,
+      "run_id": "backfill-2026-11-23"
+    },
+    {
+      "accepted_count": 20390,
+      "completed_at": "Mon, 23 Nov 2026 09:21:49 GMT",
+      "duplicate_count": 183,
+      "extracted_count": 21143,
+      "interval_end": "Sun, 22 Nov 2026 17:00:00 GMT",
+      "interval_start": "Sat, 21 Nov 2026 17:00:00 GMT",
+      "quarantined_count": 573,
+      "run_id": "backfill-2026-11-22"
+    },
+    {
+      "accepted_count": 20390,
+      "completed_at": "Mon, 23 Nov 2026 11:06:25 GMT",
+      "duplicate_count": 183,
+      "extracted_count": 21143,
+      "interval_end": "Sun, 22 Nov 2026 17:00:00 GMT",
+      "interval_start": "Sat, 21 Nov 2026 17:00:00 GMT",
+      "quarantined_count": 573,
+      "run_id": "manual_demo_run"
+    },
+    {
+      "accepted_count": 20338,
+      "completed_at": "Mon, 23 Nov 2026 09:21:10 GMT",
+      "duplicate_count": 203,
+      "extracted_count": 21163,
+      "interval_end": "Sat, 21 Nov 2026 17:00:00 GMT",
+      "interval_start": "Fri, 20 Nov 2026 17:00:00 GMT",
+      "quarantined_count": 625,
+      "run_id": "backfill-2026-11-21"
+    },
+    {
+      "accepted_count": 20312,
+      "completed_at": "Tue, 24 Nov 2026 07:41:26 GMT",
+      "duplicate_count": 212,
+      "extracted_count": 21172,
+      "interval_end": "Fri, 20 Nov 2026 17:00:00 GMT",
+      "interval_start": "Thu, 19 Nov 2026 17:00:00 GMT",
+      "quarantined_count": 651,
+      "run_id": "scheduled__2026-11-19T18:00:00+00:00"
+    },
+    {
+      "accepted_count": 20312,
+      "completed_at": "Mon, 23 Nov 2026 09:20:21 GMT",
+      "duplicate_count": 212,
+      "extracted_count": 21172,
+      "interval_end": "Fri, 20 Nov 2026 17:00:00 GMT",
+      "interval_start": "Thu, 19 Nov 2026 17:00:00 GMT",
+      "quarantined_count": 651,
+      "run_id": "backfill-2026-11-20"
+    },
+    {
+      "accepted_count": 20366,
+      "completed_at": "Tue, 24 Nov 2026 07:39:49 GMT",
+      "duplicate_count": 191,
+      "extracted_count": 21151,
+      "interval_end": "Thu, 19 Nov 2026 17:00:00 GMT",
+      "interval_start": "Wed, 18 Nov 2026 17:00:00 GMT",
+      "quarantined_count": 600,
+      "run_id": "scheduled__2026-11-18T18:00:00+00:00"
+    },
+    {
+      "accepted_count": 20366,
+      "completed_at": "Mon, 23 Nov 2026 09:19:35 GMT",
+      "duplicate_count": 191,
+      "extracted_count": 21151,
+      "interval_end": "Thu, 19 Nov 2026 17:00:00 GMT",
+      "interval_start": "Wed, 18 Nov 2026 17:00:00 GMT",
+      "quarantined_count": 600,
+      "run_id": "backfill-2026-11-19"
+    },
+    {
+      "accepted_count": 20348,
+      "completed_at": "Tue, 24 Nov 2026 07:34:40 GMT",
+      "duplicate_count": 218,
+      "extracted_count": 21178,
+      "interval_end": "Wed, 18 Nov 2026 17:00:00 GMT",
+      "interval_start": "Tue, 17 Nov 2026 17:00:00 GMT",
+      "quarantined_count": 617,
+      "run_id": "scheduled__2026-11-17T18:00:00+00:00"
+    },
+    {
+      "accepted_count": 20348,
+      "completed_at": "Mon, 23 Nov 2026 09:18:48 GMT",
+      "duplicate_count": 218,
+      "extracted_count": 21178,
+      "interval_end": "Wed, 18 Nov 2026 17:00:00 GMT",
+      "interval_start": "Tue, 17 Nov 2026 17:00:00 GMT",
+      "quarantined_count": 617,
+      "run_id": "backfill-2026-11-18"
+    },
+    {
+      "accepted_count": 20401,
+      "completed_at": "Tue, 24 Nov 2026 07:33:28 GMT",
+      "duplicate_count": 206,
+      "extracted_count": 21166,
+      "interval_end": "Tue, 17 Nov 2026 17:00:00 GMT",
+      "interval_start": "Mon, 16 Nov 2026 17:00:00 GMT",
+      "quarantined_count": 564,
+      "run_id": "scheduled__2026-11-16T18:00:00+00:00"
+    },
+    {
+      "accepted_count": 20401,
+      "completed_at": "Mon, 23 Nov 2026 09:17:53 GMT",
+      "duplicate_count": 206,
+      "extracted_count": 21166,
+      "interval_end": "Tue, 17 Nov 2026 17:00:00 GMT",
+      "interval_start": "Mon, 16 Nov 2026 17:00:00 GMT",
+      "quarantined_count": 564,
+      "run_id": "backfill-2026-11-17"
+    },
+    {
+      "accepted_count": 0,
+      "completed_at": "Mon, 23 Nov 2026 11:01:26 GMT",
+      "duplicate_count": 0,
+      "extracted_count": 0,
+      "interval_end": "Mon, 16 Nov 2026 17:00:00 GMT",
+      "interval_start": "Sun, 15 Nov 2026 17:00:00 GMT",
+      "quarantined_count": 0,
+      "run_id": "scheduled__2026-11-15T18:00:00+00:00"
+    }
+  ]
+}

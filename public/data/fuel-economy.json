@@ -1,0 +1,182 @@
+[
+  {
+    "distance_km": "3070.51",
+    "fuel_consumed_l": "1127.74",
+    "km_per_l": "2.72",
+    "license_plate": "L 9101 UX",
+    "route_id": "RTE-SBY-MLG",
+    "tank_capacity_l": 320.0,
+    "vehicle_id": "TRK-001"
+  },
+  {
+    "distance_km": "3273.95",
+    "fuel_consumed_l": "943.21",
+    "km_per_l": "3.47",
+    "license_plate": "L 9102 UX",
+    "route_id": "RTE-SBY-PBL",
+    "tank_capacity_l": 340.0,
+    "vehicle_id": "TRK-002"
+  },
+  {
+    "distance_km": "3440.48",
+    "fuel_consumed_l": "735.44",
+    "km_per_l": "4.68",
+    "license_plate": "L 9103 UX",
+    "route_id": "RTE-SBY-JBG",
+    "tank_capacity_l": 360.0,
+    "vehicle_id": "TRK-003"
+  },
+  {
+    "distance_km": "2852.31",
+    "fuel_consumed_l": "907.20",
+    "km_per_l": "3.14",
+    "license_plate": "L 9104 UX",
+    "route_id": "RTE-SBY-TBN",
+    "tank_capacity_l": 380.0,
+    "vehicle_id": "TRK-004"
+  },
+  {
+    "distance_km": "3073.96",
+    "fuel_consumed_l": "943.49",
+    "km_per_l": "3.26",
+    "license_plate": "L 9105 UX",
+    "route_id": "RTE-SBY-MLG",
+    "tank_capacity_l": 300.0,
+    "vehicle_id": "TRK-005"
+  },
+  {
+    "distance_km": "3270.68",
+    "fuel_consumed_l": "1082.63",
+    "km_per_l": "3.02",
+    "license_plate": "W 9206 UY",
+    "route_id": "RTE-SBY-PBL",
+    "tank_capacity_l": 320.0,
+    "vehicle_id": "TRK-006"
+  },
+  {
+    "distance_km": "3442.60",
+    "fuel_consumed_l": "766.08",
+    "km_per_l": "4.49",
+    "license_plate": "W 9207 UY",
+    "route_id": "RTE-SBY-JBG",
+    "tank_capacity_l": 340.0,
+    "vehicle_id": "TRK-007"
+  },
+  {
+    "distance_km": "2852.44",
+    "fuel_consumed_l": "943.35",
+    "km_per_l": "3.02",
+    "license_plate": "W 9208 UY",
+    "route_id": "RTE-SBY-TBN",
+    "tank_capacity_l": 360.0,
+    "vehicle_id": "TRK-008"
+  },
+  {
+    "distance_km": "3072.50",
+    "fuel_consumed_l": "870.91",
+    "km_per_l": "3.53",
+    "license_plate": "W 9209 UY",
+    "route_id": "RTE-SBY-MLG",
+    "tank_capacity_l": 380.0,
+    "vehicle_id": "TRK-009"
+  },
+  {
+    "distance_km": "3274.21",
+    "fuel_consumed_l": "907.20",
+    "km_per_l": "3.61",
+    "license_plate": "W 9210 UY",
+    "route_id": "RTE-SBY-PBL",
+    "tank_capacity_l": 300.0,
+    "vehicle_id": "TRK-010"
+  },
+  {
+    "distance_km": "3442.22",
+    "fuel_consumed_l": "796.72",
+    "km_per_l": "4.32",
+    "license_plate": "N 9311 UZ",
+    "route_id": "RTE-SBY-JBG",
+    "tank_capacity_l": 320.0,
+    "vehicle_id": "TRK-011"
+  },
+  {
+    "distance_km": "2852.92",
+    "fuel_consumed_l": "1083.80",
+    "km_per_l": "2.63",
+    "license_plate": "N 9312 UZ",
+    "route_id": "RTE-SBY-TBN",
+    "tank_capacity_l": 340.0,
+    "vehicle_id": "TRK-012"
+  },
+  {
+    "distance_km": "3073.25",
+    "fuel_consumed_l": "907.20",
+    "km_per_l": "3.39",
+    "license_plate": "N 9313 UZ",
+    "route_id": "RTE-SBY-MLG",
+    "tank_capacity_l": 360.0,
+    "vehicle_id": "TRK-013"
+  },
+  {
+    "distance_km": "3270.45",
+    "fuel_consumed_l": "942.47",
+    "km_per_l": "3.47",
+    "license_plate": "N 9314 UZ",
+    "route_id": "RTE-SBY-PBL",
+    "tank_capacity_l": 380.0,
+    "vehicle_id": "TRK-014"
+  },
+  {
+    "distance_km": "3439.30",
+    "fuel_consumed_l": "735.44",
+    "km_per_l": "4.68",
+    "license_plate": "N 9315 UZ",
+    "route_id": "RTE-SBY-JBG",
+    "tank_capacity_l": 300.0,
+    "vehicle_id": "TRK-015"
+  },
+  {
+    "distance_km": "2851.45",
+    "fuel_consumed_l": "907.20",
+    "km_per_l": "3.14",
+    "license_plate": "S 9416 UA",
+    "route_id": "RTE-SBY-TBN",
+    "tank_capacity_l": 320.0,
+    "vehicle_id": "TRK-016"
+  },
+  {
+    "distance_km": "3074.08",
+    "fuel_consumed_l": "943.49",
+    "km_per_l": "3.26",
+    "license_plate": "S 9417 UA",
+    "route_id": "RTE-SBY-MLG",
+    "tank_capacity_l": 340.0,
+    "vehicle_id": "TRK-017"
+  },
+  {
+    "distance_km": "3274.77",
+    "fuel_consumed_l": "1083.80",
+    "km_per_l": "3.02",
+    "license_plate": "S 9418 UA",
+    "route_id": "RTE-SBY-PBL",
+    "tank_capacity_l": 360.0,
+    "vehicle_id": "TRK-018"
+  },
+  {
+    "distance_km": "3440.11",
+    "fuel_consumed_l": "766.08",
+    "km_per_l": "4.49",
+    "license_plate": "S 9419 UA",
+    "route_id": "RTE-SBY-JBG",
+    "tank_capacity_l": 380.0,
+    "vehicle_id": "TRK-019"
+  },
+  {
+    "distance_km": "2851.89",
+    "fuel_consumed_l": "1173.94",
+    "km_per_l": "2.43",
+    "license_plate": "S 9420 UA",
+    "route_id": "RTE-SBY-TBN",
+    "tank_capacity_l": 300.0,
+    "vehicle_id": "TRK-020"
+  }
+]

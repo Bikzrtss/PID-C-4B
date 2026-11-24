@@ -4,7 +4,7 @@ __pycache__/
 *.pyc
 .venv/
 volumes/
-data/
+/data/
 *.mp4
 *.msi
 ~$*
