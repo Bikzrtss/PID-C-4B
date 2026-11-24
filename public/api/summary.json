@@ -1,0 +1,62 @@
+{
+  "data_quality_reconciliation": [
+    {
+      "detected": "1408",
+      "fn": "0",
+      "fp": "0",
+      "injected": "1408",
+      "precision_pct": "100.00",
+      "recall_pct": "100.00",
+      "rule_name": "duplicate",
+      "tp": "1408"
+    },
+    {
+      "detected": "1438",
+      "fn": "0",
+      "fp": "0",
+      "injected": "1438",
+      "precision_pct": "100.00",
+      "recall_pct": "100.00",
+      "rule_name": "gps_jump",
+      "tp": "1438"
+    },
+    {
+      "detected": "1395",
+      "fn": "0",
+      "fp": "0",
+      "injected": "1395",
+      "precision_pct": "100.00",
+      "recall_pct": "100.00",
+      "rule_name": "missing",
+      "tp": "1395"
+    },
+    {
+      "detected": "2814",
+      "fn": "0",
+      "fp": "0",
+      "injected": "2814",
+      "precision_pct": "100.00",
+      "recall_pct": "100.00",
+      "rule_name": "out_of_order",
+      "tp": "2814"
+    }
+  ],
+  "live_fleet": {
+    "moving_vehicles": 20,
+    "stopped_vehicles": 0,
+    "total_vehicles": 20
+  },
+  "stationary_fuel_alerts_7d": 21,
+  "status": "ok",
+  "topic": "PID Topik 4B - Fleet Telematics (Truk Logistik)",
+  "warehouse_7d": {
+    "event_count": 142499,
+    "fleet_km_per_l": "3.40",
+    "total_distance_km": "63194.09",
+    "total_fuel_l": "18567.39"
+  },
+  "window_local_dates": {
+    "end": "2026-11-23",
+    "start": "2026-11-17"
+  }
+}

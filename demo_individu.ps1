@@ -4,14 +4,32 @@
 # Bimo Satrio (245150307111060)
 # ==============================================================================
 
-$ErrorActionPreference = "Continue"
+$ErrorActionPreference = "Stop"
 Set-Location -Path $PSScriptRoot
+
+Write-Host "`n==============================================================================" -ForegroundColor Cyan
+Write-Host "TAHAP 0: PASTIKAN DOCKER ENGINE & 12 CONTAINER AKTIF" -ForegroundColor Cyan
+Write-Host "==============================================================================" -ForegroundColor Cyan
+docker info --format "Docker Engine v{{.ServerVersion}} aktif."
+docker compose up -d
+Write-Host "Menunggu Dashboard siap di http://localhost:5000/api/health ..." -ForegroundColor Yellow
+$ready = $false
+for ($i = 0; $i -lt 30; $i++) {
+    try {
+        $resp = Invoke-RestMethod -Uri "http://localhost:5000/api/health" -TimeoutSec 3
+        if ($resp.status -eq "ok") { $ready = $true; break }
+    } catch {
+        Start-Sleep -Seconds 2
+    }
+}
+if (-not $ready) { throw "Dashboard belum merespons di http://localhost:5000/api/health" }
+Write-Host "Dashboard siap (status: ok)." -ForegroundColor Green
 
 Write-Host "`n==============================================================================" -ForegroundColor Cyan
 Write-Host "TAHAP 1: ARTEFAK 6 TAHAP WORKFLOW & UNIT TEST TDD (10 TESTS)" -ForegroundColor Cyan
 Write-Host "==============================================================================" -ForegroundColor Cyan
 Get-ChildItem -Path AGENT.md, spec.md, slides.pdf, video-demo.link, docs\*, tickets\*, refleksi\* | Select-Object Name, Length | Format-Table -AutoSize
-python -m unittest discover -s tests -v
+docker compose exec -T dashboard python -m unittest discover -s tests -v
 
 Write-Host "`n==============================================================================" -ForegroundColor Cyan
 Write-Host "TAHAP 2: STATUS 12 SERVICE DOCKER COMPOSE LOKAL" -ForegroundColor Cyan
@@ -22,7 +40,7 @@ Write-Host "`n==================================================================
 Write-Host "TAHAP 3: SIMULATOR IOT 1 HZ -> MQTT -> KAFKA -> MONGODB RAW ARCHIVE" -ForegroundColor Cyan
 Write-Host "==============================================================================" -ForegroundColor Cyan
 docker compose logs --tail=6 simulator mqtt-bridge raw-writer
-docker compose exec -T mongo mongosh -u fleet_app -p change-me-mongo-locally --authenticationDatabase admin fleet --quiet --eval "printjson({raw_events_count: db.raw_events.countDocuments(), raw_invalid_count: db.raw_invalid.countDocuments(), sample_event: db.raw_events.findOne({}, {_id:0, 'payload.event_id':1, 'payload.vehicle_id':1, 'payload.driver_id':1, 'payload.route_id':1, 'payload.event_time':1, 'payload.speed_kmh':1, 'payload.accel_ms2':1, 'payload.fuel_l':1, 'payload.engine_temp_c':1})})"
+docker compose exec -T mongo mongosh -u fleet_app -p change-me-mongo-locally --authenticationDatabase admin fleet --quiet --eval "printjson({raw_events_count: db.raw_events.countDocuments(), raw_invalid_count: db.raw_invalid.countDocuments(), sample_event: db.raw_events.findOne({}, {_id:0, 'payload.event_id':1, 'payload.vehicle_id':1, 'payload.driver_id':1, 'payload.route_id':1, 'payload.timestamp':1, 'payload.data.speed_kmh':1, 'payload.data.accel_ms2':1, 'payload.data.fuel_l':1, 'payload.data.engine_temp_c':1})})"
 
 Write-Host "`n==============================================================================" -ForegroundColor Cyan
 Write-Host "TAHAP 4: SPARK STRUCTURED STREAMING (WINDOWS 1M & 15M, SIGNATURES, FUEL ALERT)" -ForegroundColor Cyan
@@ -36,7 +54,7 @@ Write-Host "TAHAP 5: MYSQL MASTER DB, AIRFLOW DAG FLEET_DAILY, & DATA QUALITY 10
 Write-Host "==============================================================================" -ForegroundColor Cyan
 docker compose exec -T mysql mysql -ufleet_app -pchange-me-locally fleet -e "SELECT (SELECT COUNT(*) FROM vehicles) AS vehicles, (SELECT COUNT(*) FROM drivers) AS drivers, (SELECT COUNT(*) FROM routes) AS routes, (SELECT COUNT(*) FROM driver_assignments) AS assignments, (SELECT COUNT(*) FROM thresholds) AS thresholds;"
 docker compose exec -T airflow-webserver airflow dags list-runs -d fleet_daily
-docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT rule_name, SUM(injected_count) AS injected, SUM(detected_count) AS detected, SUM(true_positive_count) AS tp, SUM(false_positive_count) AS fp, SUM(false_negative_count) AS fn, ROUND(AVG(precision_pct)::numeric, 2) AS precision_pct, ROUND(AVG(recall_pct)::numeric, 2) AS recall_pct FROM dq_rule_metrics GROUP BY rule_name ORDER BY rule_name;"
+docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "WITH latest_runs AS (SELECT DISTINCT ON (interval_start) run_id FROM dq_runs ORDER BY interval_start, completed_at DESC) SELECT m.rule_name, SUM(m.injected_count) AS injected, SUM(m.detected_count) AS detected, SUM(m.true_positive_count) AS tp, SUM(m.false_positive_count) AS fp, SUM(m.false_negative_count) AS fn, ROUND((100.0 * SUM(m.true_positive_count) / NULLIF(SUM(m.detected_count), 0))::numeric, 2) AS precision_pct, ROUND((100.0 * SUM(m.true_positive_count) / NULLIF(SUM(m.injected_count), 0))::numeric, 2) AS recall_pct FROM dq_rule_metrics m JOIN latest_runs lr USING (run_id) GROUP BY m.rule_name ORDER BY m.rule_name;"
 
 Write-Host "`n==============================================================================" -ForegroundColor Cyan
 Write-Host "TAHAP 6: STAR SCHEMA DATA WAREHOUSE & 3 TEMUAN ANALITIK 7 HARI" -ForegroundColor Cyan

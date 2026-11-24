@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/healthz", "destination": "/api/health.json" },
+    { "source": "/api/health", "destination": "/api/health.json" },
+    { "source": "/api/summary", "destination": "/api/summary.json" },
+    { "source": "/api/routes", "destination": "/data/routes.json" },
+    { "source": "/api/latest", "destination": "/data/latest.json" },
+    { "source": "/api/windows", "destination": "/data/windows.json" },
+    { "source": "/api/window-kpis", "destination": "/data/window-kpis.json" },
+    { "source": "/api/signatures", "destination": "/data/signatures.json" },
+    { "source": "/api/fuel-alerts", "destination": "/data/fuel-alerts.json" },
+    { "source": "/api/warehouse-summary", "destination": "/data/warehouse-summary.json" },
+    { "source": "/api/driver-ranking", "destination": "/data/driver-ranking.json" },
+    { "source": "/api/fuel-economy", "destination": "/data/fuel-economy.json" },
+    { "source": "/api/dq-summary", "destination": "/data/dq-summary.json" }
+  ]
+}

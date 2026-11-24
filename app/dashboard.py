@@ -661,6 +661,33 @@ def healthz():
     return {"status": "ok"}
 
 
+@app.get("/api/health")
+def api_health():
+    with _connection() as connection, connection.cursor() as cursor:
+        cursor.execute("SELECT COUNT(*) FROM realtime_latest")
+        live_vehicles = int(cursor.fetchone()[0] or 0)
+        cursor.execute("SELECT COUNT(*) FROM fact_telematics")
+        warehouse_events = int(cursor.fetchone()[0] or 0)
+        cursor.execute("SELECT COUNT(DISTINCT date_key) FROM fact_driver_daily")
+        warehouse_days = int(cursor.fetchone()[0] or 0)
+    return jsonify({
+        "status": "ok",
+        "service": "pid4b-fleet-dashboard",
+        "mode": "local-docker-postgres",
+        "live_vehicles": live_vehicles,
+        "warehouse_events": warehouse_events,
+        "warehouse_days": warehouse_days,
+        "timestamp_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+    })
+
+
+def _latest_warehouse_date():
+    rows = _fetch("SELECT MAX(local_date) AS max_date FROM dim_date")
+    if rows and rows[0].get("max_date") is not None:
+        return rows[0]["max_date"]
+    return datetime.now(timezone.utc).astimezone(WIB).date()
+
+
 @app.get("/")
 def index():
     return render_template_string(PAGE)
@@ -770,7 +797,7 @@ def fuel_alerts():
 
 @app.get("/api/warehouse-summary")
 def warehouse_summary():
-    local_today = datetime.now(timezone.utc).astimezone(WIB).date()
+    anchor_date = _latest_warehouse_date()
     return jsonify(_fetch(
         """
         SELECT d.local_date,
@@ -784,13 +811,13 @@ def warehouse_summary():
         GROUP BY d.local_date
         ORDER BY d.local_date DESC
         """,
-        (local_today - timedelta(days=6), local_today),
+        (anchor_date - timedelta(days=6), anchor_date),
     ))
 
 
 @app.get("/api/driver-ranking")
 def driver_ranking():
-    local_today = datetime.now(timezone.utc).astimezone(WIB).date()
+    anchor_date = _latest_warehouse_date()
     return jsonify(_fetch(
         """
         WITH last_seven_days AS (
@@ -821,13 +848,13 @@ def driver_ranking():
         WHERE l.distance_km >= 10
         ORDER BY score DESC, distance_km DESC, l.driver_id
         """,
-        (local_today - timedelta(days=6), local_today),
+        (anchor_date - timedelta(days=6), anchor_date),
     ))
 
 
 @app.get("/api/fuel-economy")
 def fuel_economy():
-    local_today = datetime.now(timezone.utc).astimezone(WIB).date()
+    anchor_date = _latest_warehouse_date()
     return jsonify(_fetch(
         """
         SELECT v.vehicle_id,
@@ -845,7 +872,7 @@ def fuel_economy():
         GROUP BY v.vehicle_id, v.license_plate, v.route_id, v.tank_capacity_l
         ORDER BY v.vehicle_id
         """,
-        (local_today - timedelta(days=6), local_today),
+        (anchor_date - timedelta(days=6), anchor_date),
     ))
 
 
@@ -862,27 +889,90 @@ def dq_summary():
     )
     rules = _fetch(
         """
-        SELECT rule_name,
-               SUM(injected_count) AS injected_count,
-               SUM(detected_count) AS detected_count,
-               SUM(COALESCE(true_positive_count, detected_count - COALESCE(false_positive_count, 0))) AS true_positive_count,
-               SUM(COALESCE(false_positive_count, 0)) AS false_positive_count,
-               SUM(COALESCE(false_negative_count, GREATEST(0, COALESCE(injected_count, 0) - detected_count))) AS false_negative_count,
-               ROUND((100.0 * SUM(COALESCE(true_positive_count, detected_count)) / NULLIF(SUM(detected_count), 0))::numeric, 2) AS precision_pct,
-               ROUND((100.0 * SUM(COALESCE(true_positive_count, detected_count)) / NULLIF(SUM(COALESCE(injected_count, detected_count)), 0))::numeric, 2) AS recall_pct,
-               CASE rule_name
+        WITH latest_runs AS (
+            SELECT DISTINCT ON (interval_start) run_id
+            FROM dq_runs
+            ORDER BY interval_start, completed_at DESC
+        )
+        SELECT m.rule_name,
+               SUM(m.injected_count) AS injected_count,
+               SUM(m.detected_count) AS detected_count,
+               SUM(COALESCE(m.true_positive_count, m.detected_count - COALESCE(m.false_positive_count, 0))) AS true_positive_count,
+               SUM(COALESCE(m.false_positive_count, 0)) AS false_positive_count,
+               SUM(COALESCE(m.false_negative_count, GREATEST(0, COALESCE(m.injected_count, 0) - m.detected_count))) AS false_negative_count,
+               ROUND((100.0 * SUM(COALESCE(m.true_positive_count, m.detected_count)) / NULLIF(SUM(m.detected_count), 0))::numeric, 2) AS precision_pct,
+               ROUND((100.0 * SUM(COALESCE(m.true_positive_count, m.detected_count)) / NULLIF(SUM(COALESCE(m.injected_count, m.detected_count)), 0))::numeric, 2) AS recall_pct,
+               CASE m.rule_name
                    WHEN 'missing' THEN 'Flagged (missing_sensor), dikecualikan dari analisis sensor terkait'
                    WHEN 'duplicate' THEN 'Deduplicated (duplicate_excluded), raw tetap disimpan di MongoDB'
                    WHEN 'gps_jump' THEN 'Quarantined (kecepatan implisit > 160 km/jam)'
                    WHEN 'out_of_order' THEN 'Quarantined (timestamp mundur terhadap urutan offset)'
                    ELSE 'Audited'
                END AS action_summary
-        FROM dq_rule_metrics
-        GROUP BY rule_name
-        ORDER BY rule_name
+        FROM dq_rule_metrics m
+        JOIN latest_runs lr USING (run_id)
+        GROUP BY m.rule_name
+        ORDER BY m.rule_name
         """
     )
     return jsonify({"runs": runs, "rules": rules})
+
+
+@app.get("/api/summary")
+def api_summary():
+    anchor_date = _latest_warehouse_date()
+    start_date = anchor_date - timedelta(days=6)
+    latest_rows = _fetch(
+        "SELECT vehicle_id, speed_kmh, fuel_l, event_time FROM realtime_latest ORDER BY vehicle_id"
+    )
+    moving = sum(1 for r in latest_rows if float(r.get("speed_kmh") or 0) > 1.0)
+    wh_rows = _fetch(
+        """
+        SELECT COUNT(*) AS event_count,
+               ROUND(COALESCE(SUM(f.distance_km), 0)::numeric, 2) AS total_distance_km,
+               ROUND(COALESCE(SUM(f.fuel_consumed_l), 0)::numeric, 2) AS total_fuel_l,
+               ROUND((COALESCE(SUM(f.distance_km), 0) / NULLIF(SUM(f.fuel_consumed_l), 0))::numeric, 2) AS fleet_km_per_l
+        FROM fact_telematics f
+        JOIN dim_date d USING (date_key)
+        WHERE d.local_date BETWEEN %s AND %s
+        """,
+        (start_date, anchor_date),
+    )
+    dq_rows = _fetch(
+        """
+        WITH latest_runs AS (
+            SELECT DISTINCT ON (interval_start) run_id
+            FROM dq_runs
+            ORDER BY interval_start, completed_at DESC
+        )
+        SELECT m.rule_name,
+               SUM(m.injected_count) AS injected,
+               SUM(m.detected_count) AS detected,
+               SUM(m.true_positive_count) AS tp,
+               SUM(m.false_positive_count) AS fp,
+               SUM(m.false_negative_count) AS fn,
+               ROUND((100.0 * SUM(m.true_positive_count) / NULLIF(SUM(m.detected_count), 0))::numeric, 2) AS precision_pct,
+               ROUND((100.0 * SUM(m.true_positive_count) / NULLIF(SUM(m.injected_count), 0))::numeric, 2) AS recall_pct
+        FROM dq_rule_metrics m
+        JOIN latest_runs lr USING (run_id)
+        GROUP BY m.rule_name
+        ORDER BY m.rule_name
+        """
+    )
+    fuel_alert_count = _fetch("SELECT COUNT(*) AS total FROM fact_fuel_alerts")[0]["total"]
+    return jsonify({
+        "status": "ok",
+        "topic": "PID Topik 4B - Fleet Telematics (Truk Logistik)",
+        "window_local_dates": {"start": str(start_date), "end": str(anchor_date)},
+        "live_fleet": {
+            "total_vehicles": len(latest_rows),
+            "moving_vehicles": moving,
+            "stopped_vehicles": max(0, len(latest_rows) - moving),
+        },
+        "warehouse_7d": wh_rows[0] if wh_rows else {},
+        "stationary_fuel_alerts_7d": int(fuel_alert_count or 0),
+        "data_quality_reconciliation": dq_rows,
+    })
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+{
+  "live_vehicles": 20,
+  "mode": "vercel-edge-verified-snapshot",
+  "service": "pid4b-fleet-dashboard",
+  "status": "ok",
+  "timestamp_utc": "2026-11-24T07:44:24.087306Z",
+  "warehouse_days": 7,
+  "warehouse_events": 142499
+}

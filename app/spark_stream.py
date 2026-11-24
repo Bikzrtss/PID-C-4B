@@ -203,24 +203,24 @@ def _persist_events(partition: Iterable[Row]) -> None:
                     stop_start_lat, stop_start_lon = row.latitude, row.longitude
                     alert_emitted = False
                 else:
-                    distance_from_start_m = _haversine_m(
-                        stop_start_lat, stop_start_lon, row.latitude, row.longitude
-                    )
-                    if distance_from_start_m > 30 or (
-                        stop_start_time is not None
-                        and (event_time - stop_start_time).total_seconds() > 300
-                    ):
+                    if stop_start_time is None or stop_start_lat is None or stop_start_lon is None:
                         stop_start_time = event_time
                         stop_start_event_id = row.event_id
                         stop_start_fuel = row.fuel_l
                         stop_start_lat, stop_start_lon = row.latitude, row.longitude
                         alert_emitted = False
-                    elif stop_start_time is None:
-                        stop_start_time = event_time
-                        stop_start_event_id = row.event_id
-                        stop_start_fuel = row.fuel_l
-                        stop_start_lat, stop_start_lon = row.latitude, row.longitude
-                        alert_emitted = False
+                    else:
+                        distance_from_start_m = _haversine_m(
+                            stop_start_lat, stop_start_lon, row.latitude, row.longitude
+                        )
+                        if distance_from_start_m > 30 or (
+                            (event_time - stop_start_time).total_seconds() > 300
+                        ):
+                            stop_start_time = event_time
+                            stop_start_event_id = row.event_id
+                            stop_start_fuel = row.fuel_l
+                            stop_start_lat, stop_start_lon = row.latitude, row.longitude
+                            alert_emitted = False
 
                     duration = (event_time - stop_start_time).total_seconds()
                     try:
