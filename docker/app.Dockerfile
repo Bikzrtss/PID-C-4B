@@ -16,6 +16,10 @@ RUN pip install --no-cache-dir cryptography==43.0.3
 COPY app ./app
 COPY dags ./dags
 COPY tests ./tests
+COPY .env.example ./
+COPY docker-compose.yml ./
+COPY vercel.json ./
+COPY public ./public
 RUN useradd --create-home --uid 10001 appuser \
     && mkdir -p /data/manifests \
     && chown -R appuser:appuser /workspace /data

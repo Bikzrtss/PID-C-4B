@@ -5,6 +5,7 @@ import json
 import math
 import os
 from pathlib import Path
+import time
 from typing import Any, Iterator
 from uuid import NAMESPACE_URL, uuid5
 
@@ -563,7 +564,12 @@ def load_fleet_day(**context: Any) -> dict[str, Any]:
     if not ledger_available:
         print("Injection ledger is not present; injected-vs-detected DQ metrics will be unavailable.")
 
-    mongo = MongoClient(_env("MONGO_URI"), serverSelectionTimeoutMS=5000)
+    mongo = MongoClient(
+        _env("MONGO_URI"),
+        serverSelectionTimeoutMS=30000,
+        connectTimeoutMS=60000,
+        socketTimeoutMS=120000,
+    )
     try:
         collection = mongo[_env("MONGO_DATABASE", "fleet")]["raw_events"]
         mongo_cursor = collection.find(
@@ -571,15 +577,23 @@ def load_fleet_day(**context: Any) -> dict[str, Any]:
             {"payload": 1, "source.partition": 1, "source.offset": 1, "_id": 0},
         ).sort([("source.partition", 1), ("source.offset", 1)]).batch_size(CHUNK_SIZE)
 
-        mysql = pymysql.connect(
-            host=_env("MYSQL_HOST", "mysql"),
-            port=int(_env("MYSQL_PORT", "3306")),
-            user=_env("MYSQL_USER"),
-            password=_env("MYSQL_PASSWORD"),
-            database=_env("MYSQL_DATABASE", "fleet"),
-            cursorclass=pymysql.cursors.DictCursor,
-            connect_timeout=5,
-        )
+        mysql = None
+        for attempt in range(1, 7):
+            try:
+                mysql = pymysql.connect(
+                    host=_env("MYSQL_HOST", "mysql"),
+                    port=int(_env("MYSQL_PORT", "3306")),
+                    user=_env("MYSQL_USER"),
+                    password=_env("MYSQL_PASSWORD"),
+                    database=_env("MYSQL_DATABASE", "fleet"),
+                    cursorclass=pymysql.cursors.DictCursor,
+                    connect_timeout=10,
+                )
+                break
+            except pymysql.err.OperationalError:
+                if attempt >= 6:
+                    raise
+                time.sleep(2 * attempt)
         try:
             with mysql.cursor() as mysql_cursor:
                 mysql_cursor.execute(

@@ -10,10 +10,31 @@ import time
 from typing import Any
 
 import psycopg2
-from pymongo import MongoClient, UpdateOne
+from pymongo import MongoClient
+from pymongo.errors import AutoReconnect, BulkWriteError, ConnectionFailure, NetworkTimeout
 
 from app.domain import WIB, inject_anomalies, make_event
 from dags.fleet_daily import load_fleet_day
+
+
+def _insert_batch_idempotent(collection: Any, docs: list[dict[str, Any]]) -> None:
+    """Fast idempotent batch insert ignoring duplicate-key (11000) errors on reruns."""
+    if not docs:
+        return
+    for attempt in range(1, 4):
+        try:
+            collection.insert_many(docs, ordered=False)
+            return
+        except BulkWriteError as exc:
+            write_errors = exc.details.get("writeErrors", [])
+            non_dup = [err for err in write_errors if err.get("code") != 11000]
+            if not non_dup:
+                return
+            raise
+        except (AutoReconnect, NetworkTimeout, ConnectionFailure):
+            if attempt >= 3:
+                raise
+            time.sleep(2 * attempt)
 
 
 def _rate(name: str, default: str) -> float:
@@ -85,7 +106,9 @@ def run_backfill(
             "MONGO_URI",
             "mongodb://fleet_app:change-me-mongo-locally@mongo:27017/?authSource=admin",
         ),
-        serverSelectionTimeoutMS=5000,
+        serverSelectionTimeoutMS=30000,
+        connectTimeoutMS=60000,
+        socketTimeoutMS=120000,
     )
     database = mongo[os.getenv("MONGO_DATABASE", "fleet")]
     raw_events = database.raw_events
@@ -125,7 +148,7 @@ def run_backfill(
             utc_day_start = local_midnight.astimezone(timezone.utc)
             day_seed = seed + day_index * 10_007
             last_valid_ts: dict[int, datetime] = {}
-            ops: list[UpdateOne] = []
+            docs: list[dict[str, Any]] = []
 
             for tick_idx, day_sec in enumerate(day_ticks):
                 event_time = utc_day_start + timedelta(seconds=day_sec)
@@ -163,40 +186,32 @@ def run_backfill(
                     if "out_of_order" not in labels and "gps_jump" not in labels:
                         last_valid_ts[vehicle_number] = event_time
 
-                    doc_key = {
-                        "source.topic": "telematics.raw",
-                        "source.partition": backfill_partition,
-                        "source.offset": next_offset,
-                    }
-                    doc_body = {
-                        "payload": injected,
-                        "source": {
-                            "topic": "telematics.raw",
-                            "partition": backfill_partition,
-                            "offset": next_offset,
-                            "received_at": int(event_time.timestamp() * 1000),
-                        },
-                    }
-                    ops.append(UpdateOne(doc_key, {"$setOnInsert": doc_body}, upsert=True))
-                    next_offset += 1
-                    total_base += 1
-
-                    if "duplicate" in labels:
-                        dup_key = {
-                            "source.topic": "telematics.raw",
-                            "source.partition": backfill_partition,
-                            "source.offset": next_offset,
-                        }
-                        dup_body = {
+                    docs.append(
+                        {
                             "payload": injected,
                             "source": {
                                 "topic": "telematics.raw",
                                 "partition": backfill_partition,
                                 "offset": next_offset,
-                                "received_at": int(event_time.timestamp() * 1000) + 5,
+                                "received_at": int(event_time.timestamp() * 1000),
                             },
                         }
-                        ops.append(UpdateOne(dup_key, {"$setOnInsert": dup_body}, upsert=True))
+                    )
+                    next_offset += 1
+                    total_base += 1
+
+                    if "duplicate" in labels:
+                        docs.append(
+                            {
+                                "payload": injected,
+                                "source": {
+                                    "topic": "telematics.raw",
+                                    "partition": backfill_partition,
+                                    "offset": next_offset,
+                                    "received_at": int(event_time.timestamp() * 1000) + 5,
+                                },
+                            }
+                        )
                         next_offset += 1
                         total_duplicates += 1
 
@@ -216,13 +231,13 @@ def run_backfill(
                             + "\n"
                         )
 
-                    if len(ops) >= 4000:
-                        raw_events.bulk_write(ops, ordered=False)
-                        ops.clear()
+                    if len(docs) >= 2000:
+                        _insert_batch_idempotent(raw_events, docs)
+                        docs.clear()
 
-            if ops:
-                raw_events.bulk_write(ops, ordered=False)
-                ops.clear()
+            if docs:
+                _insert_batch_idempotent(raw_events, docs)
+                docs.clear()
             ledger_file.flush()
 
             run_id = f"backfill-{target_date.isoformat()}"
