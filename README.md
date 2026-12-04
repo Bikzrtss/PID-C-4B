@@ -34,15 +34,17 @@ Simulator Python (20 Truk · 1 Hz)
 
 ---
 
-## 2. Pembagian Peran Tim (3 Anggota — 30 Poin / Orang)
+## 2. Pembagian Peran Tim & 9 Tiket Finalisasi (`F01–F09` · 30 Poin / Anggota)
 
-Setiap anggota memegang komponen yang jelas, tercermin pada tiket kerja (`tickets/T01`–`T12`) serta riwayat *commit* Git.
+Setiap anggota memegang komponen teknis serta tiket finalisasi yang jelas (`tickets/FINALIZATION_F01_F09.md`, dapat dipublikasikan ke GitHub Issues lewat `bash buat_tiket_pid_4b.sh`) agar riwayat *commit*/PR asli dan refleksi pribadi masing-masing anggota memenuhi rubrik kontribusi individu.
 
-| Anggota | Identitas & Akun GitHub | Peran Utama (Penyesuaian 3 Orang) | Berkas Kode yang Dikuasai | Tiket |
+| Anggota | Identitas & Akun GitHub | Peran Utama & Fokus Finalisasi (33,33% / Anggota) | Berkas Kode yang Dikuasai | Tiket Finalisasi |
 | :--- | :--- | :--- | :--- | :--- |
-| **Anggota A** | **Bimo Satrio** (`245150307111060`) · `@bimskuy1205` | Infrastruktur Docker Compose, Simulator 20 Truk (4 Rute OSRM Jawa Timur), Ingesti MQTT–Kafka–MongoDB, & Reprodusibilitas | `docker-compose.yml`, `app/routes_data.py`, `app/domain.py`, `app/simulator.py`, `app/mqtt_to_kafka.py`, `app/kafka_to_mongo.py` | `T01, T02, T03, T10` |
-| **Anggota B** | **Shelly** *(lengkapi Nama Lengkap & NIM)* · `@shellyayanoya` | Master Data MySQL, Desain Star Schema PostgreSQL, Spark Structured Streaming (Window 1 & 15 Menit), Deteksi Signature (Harsh & BBM), & Analisis SQL 7 Hari | `mysql/init/01-master.sql`, `postgres/init/02-warehouse.sql`, `app/spark_stream.py`, `app/backfill.py` | `T04, T05, T06, T11` |
-| **Anggota C** | **Rekan 2** *(lengkapi Nama Lengkap & NIM)* | Batch ETL Pandas Per-Chunk, Audit & Rekonsiliasi 4 Aturan Data Quality, Orkestrasi Airflow DAG `fleet_daily`, Dashboard Flask, & Paket Akhir | `dags/fleet_daily.py`, `app/dashboard.py`, `tests/test_domain.py`, `slides.pdf` | `T07, T08, T09, T12` |
+| **Anggota A** | **Bimo Satrio** (`245150300111060` — konfirmasi akademik) · `@bimskuy1205` | Integrasi Docker Compose (14 layanan: 12 persisten + 2 *one-shot*), Simulator 20 Truk, Laporan Akhir, & Video Demo ($\le 5$ menit) | `docker-compose.yml`, `app/routes_data.py`, `app/domain.py`, `app/simulator.py`, `app/mqtt_to_kafka.py`, `app/kafka_to_mongo.py`, `laporan.md`, `video-demo.link` | `F01, F02, F03` (30 poin) |
+| **Anggota B** | **Shelly Pasaribu** (`245150300111044`) · `@shellyayanoya` | Validasi Master Data MySQL & Star Schema PostgreSQL, Validasi Spark Window (1m/15m) & Kasus Batas Signature, serta Finalisasi PPT Presentasi (`slides.pdf`) | `mysql/init/01-master.sql`, `postgres/init/02-warehouse.sql`, `app/spark_stream.py`, `app/backfill.py`, `slides.pdf` | `F04, F05, F06` (30 poin) |
+| **Anggota C** | **Vico Andhika Pratama** (`[Lengkapi NIM]`) · `@vychoophy` | Uji Independen ETL Pandas & 4 Aturan Data Quality, Validasi Airflow DAG `fleet_daily`, serta *Smoke Test* Dashboard Lokal & 13 Endpoint API | `dags/fleet_daily.py`, `app/dashboard.py`, `tests/test_domain.py`, `tests/test_etl_and_api.py` | `F07, F08, F09` (30 poin) |
+
+> **Catatan Fakta Sistem:** `docker-compose.yml` mendefinisikan **14 layanan** (**12 layanan persisten** + **2 job inisialisasi *one-shot*** `backfill` & `airflow-init` yang berakhir `Exited (0)`). Dashboard Flask menyediakan **13 endpoint API/health** + **1 halaman utama HTML (`/`)**. Preview Vercel (`https://tugas-akhir-pid.vercel.app`) menampilkan *snapshot* statis `17–23 November 2026` terpisah dari demo utama lokal Docker Compose (`http://localhost:5000`). Lihat audit lengkap pada [`AUDIT_FINAL_PID_4B.md`](AUDIT_FINAL_PID_4B.md).
 
 ---
 
@@ -128,34 +130,33 @@ Tugas_Akhir_PID/
 2. Alokasi memori Docker minimal **2,5 GB RAM** (disarankan 4 GB) dan ruang penyimpanan kosong minimal 4 GB.
 3. Port lokal yang dipakai bebas dari konflik: `5000` (Dashboard), `8080` (Airflow), `1883` (MQTT), `9092` (Kafka), `27018` (MongoDB), `3307` (MySQL), `5433` (PostgreSQL).
 
-### Langkah 1 — Clone dan Menyalakan 12 Layanan Docker
+### Langkah 1 — Clone dan Menyalakan 14 Layanan Docker di Terminal VS Code (Git Bash / WSL)
 
-Buka **PowerShell** atau **Terminal VS Code** (`Ctrl + ~`), lalu jalankan:
+Buka folder repositori di **VS Code**, pilih **Terminal $\rightarrow$ New Terminal $\rightarrow$ Git Bash** (atau WSL), lalu jalankan:
 
-```powershell
+```bash
 git clone https://github.com/bimskuy1205/Tugas_Akhir_PID.git
 cd Tugas_Akhir_PID
-Copy-Item .env.example .env -Force
+test -f .env || cp .env.example .env
+docker compose config --quiet
 docker compose up --build -d
-docker compose ps
+docker compose ps -a
 ```
 
-*(Untuk Linux / macOS / Git Bash, ganti `Copy-Item .env.example .env -Force` dengan `cp .env.example .env`).*
+*(Pastikan 12 layanan persisten berstatus `Up` / `healthy`, sedangkan 2 job inisialisasi `backfill` dan `airflow-init` berakhir dengan status `Exited (0)`).*
 
-Saat pertama kali dijalankan, Docker otomatis:
-* Membangun *image* layanan Python, Spark, dan Airflow.
-* Memuat data referensi MySQL (`20 truk`, `20 sopir`, `4 rute`, `20 penugasan`, `8 ambang batas`) dan membentuk Star Schema PostgreSQL.
-* Menjalankan kontainer `backfill` untuk membentuk **7 hari data historis (`148.128` raw event)** ke MongoDB serta memuat **`142.499` baris bersih** ke PostgreSQL Star Schema.
-* Menjalankan aliran *real-time* 20 pesan/detik dari simulator $\rightarrow$ MQTT $\rightarrow$ Kafka $\rightarrow$ Spark & MongoDB.
+### Langkah 2 — Menjalankan 22 Pengujian Otomatis & Skrip Demo Terminal VS Code
 
-### Langkah 2 — Menjalankan Pengujian Otomatis & Demo 1-Klik (Windows)
+```bash
+# Opsi A: Jalankan skrip verifikasi lengkap Terminal VS Code (menyimpan log bukti ke docs/evidence/)
+bash scripts/run_demo_vscode.sh
 
-```powershell
-# Opsi A: Jalankan seluruh verifikasi terminal & buka browser secara otomatis (1 klik)
-.\demo_individu.ps1
-
-# Opsi B: Jalankan unit test TDD secara terpisah (0 error di mesin mana pun)
+# Opsi B: Jalankan 22 pengujian otomatis (10 unit test domain + 12 test ETL/DQ/API/kontrak)
 docker compose exec -T dashboard python -m unittest discover -s tests -v
+
+# Opsi C: Publikasikan 9 GitHub Issues finalisasi (F01-F09) untuk @bimskuy1205, @shellyayanoya, & @vychoophy
+gh auth login
+bash buat_tiket_pid_4b.sh
 ```
 
 ### Langkah 3 — Membuka Antarmuka Web

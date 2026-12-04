@@ -3,12 +3,13 @@
 **Topik 4 Varian B — Proyek Akhir Pengolahan dan Integrasi Data (PID)**
 
 **Tim Pengembang (Kelompok 3 Mahasiswa — Kelas PID-C):**
-- **Anggota A:** Bimo Satrio (`245150307111060`, `@bimskuy1205`) — *Infrastruktur Docker Compose, Simulator 20 Truk, Ingestion MQTT–Kafka–MongoDB, & Reprodusibilitas (`T01, T02, T03, T10`)*
-- **Anggota B:** Shelly (`[Isi NIM & Nama Lengkap]`, `@shellyayanoya`) — *Master Data MySQL, Star Schema PostgreSQL, Spark Structured Streaming, Deteksi Signature, & Analisis SQL 7 Hari (`T04, T05, T06, T11`)*
-- **Anggota C:** Rekan 2 (`[Isi NIM & Nama Lengkap]`) — *Batch ETL Pandas, Rekonsiliasi Data Quality, Orkestrasi Airflow DAG, Dashboard Flask, & Paket Akhir (`T07, T08, T09, T12`)*
+- **Anggota A:** Bimo Satrio (`245150300111060` — konfirmasi akademik · `@bimskuy1205`) — *Integrasi Docker Compose, Simulator 20 Truk, Laporan Akhir, & Video Demo (`F01, F02, F03`)*
+- **Anggota B:** Shelly Pasaribu (`245150300111044` · `@shellyayanoya`) — *Validasi Master Data MySQL & Star Schema, Validasi Spark Window & Signature, & Finalisasi PPT Presentasi (`F04, F05, F06`)*
+- **Anggota C:** Vico Andhika Pratama (`[Lengkapi NIM]` · `@vychoophy`) — *Uji Independen ETL Pandas & Data Quality, Validasi Airflow DAG, & Smoke Test Dashboard Lokal (`F07, F08, F09`)*
 
 **Repositori GitHub:** https://github.com/bimskuy1205/Tugas_Akhir_PID  
-**Preview Live Dashboard (Vercel Edge):** https://tugas-akhir-pid.vercel.app *(preview publik berbasis snapshot terverifikasi dari warehouse lokal 7 hari; sistem utama tetap berjalan 100% lokal via Docker Compose)*
+**Laporan Google Docs Aktif:** https://docs.google.com/document/d/1BhC241BjbnZ7QHqWgdMYxhLSkSoNUsGl9L9LFUN9F-0/edit  
+**Preview Statis Vercel (Snapshot):** https://tugas-akhir-pid.vercel.app *(tampilan preview statis berbasis snapshot 17–23 November 2026 dengan animasi posisi sisi klien; terpisah dari demo utama lokal Docker Compose pada `http://localhost:5000`)*
 
 ---
 
@@ -41,7 +42,9 @@ Pengembangan proyek ini mengikuti alur rekayasa terstruktur enam tahap: (1) tela
 
 ## 3 LINGKUNGAN PENGERJAAN
 
-Seluruh komponen dijalankan sebagai 12 layanan terisolasi di dalam jaringan internal Docker Compose (`pid4b-fleet`) pada satu mesin lokal tanpa ketergantungan layanan cloud berbayar.
+Seluruh komponen didefinisikan dalam **14 layanan Docker Compose** pada satu jaringan internal (`pid4b-fleet`) di mesin lokal tanpa layanan cloud berbayar, yang terdiri atas **12 layanan persisten** (`mqtt`, `kafka`, `mongo`, `mysql`, `postgres`, `mqtt-bridge`, `raw-writer`, `simulator`, `spark`, `airflow-scheduler`, `airflow-webserver`, `dashboard`) dan **2 job inisialisasi *one-shot*** (`backfill` dan `airflow-init`) yang berakhir normal dengan status `Exited (0)`.
+
+> **Catatan Resolusi Historis & Validitas Bukti:** Simulator *live* (`app/simulator.py`) menerbitkan tepat 1 Hz (20 pesan/detik). Untuk efisiensi penyimpanan lokal, generator *backfill* historis 7 hari (`app/backfill.py`, periode snapshot `17–23 November 2026`) menyimulasikan 8 jam operasional per hari dengan resolusi campuran (**1 Hz** pada 90 detik pertama guna menangkap episode *signature* dan penurunan BBM 30 detik secara presisi, dilanjutkan langkah **30 detik** untuk segmen jelajah). Selain itu, `backfill` memanggil `load_fleet_day()` secara langsung sehingga eksekusi DAG `fleet_daily` tetap diverifikasi terpisah melalui Apache Airflow UI (`http://localhost:8080`). Dashboard Flask menyediakan **13 endpoint API/health** ditambah **1 halaman utama HTML (`/`)**.
 
 | Layanan Compose | Image / Runtime Terkunci | Port Host $\rightarrow$ Internal | Peran & Optimasi Sumber Daya |
 | --- | --- | --- | --- |
@@ -301,8 +304,8 @@ Hasil penggabungan `fact_telematics`, `fact_trip`, dan `fact_fuel_alerts` membuk
 ### 10.4 Temuan 3 — Dampak Karantina Data Kotor (*GPS Jump* & *Out-of-Order*) terhadap Integritas Jarak dan Skor Warehouse
 
 Selama 7 hari, simulator menyisipkan **1.438 kejadian *GPS jump*** (lonjakan lintang $+0,2^\circ$ yang setara dengan jarak semu **22,24 km** per lonjakan, ditambah jarak balik **22,24 km** ke titik rute normal berikutnya = **44,48 km jarak palsu per kejadian**).
-- Jika ke-1.438 *GPS jump* tersebut tidak dikarantina oleh aturan kecepatan implisit Haversine (`distance_m / elapsed * 3.6 > 160 km/jam`) dan tidak dicegah memperbarui `previous_events[vehicle_id]`, maka total jarak tempuh armada 7 hari (`63.194,09 km` valid) akan mengalami inflasi palsu sebesar $\approx 1.438 \times 44,48\text{ km} = \mathbf{63.962,24\text{ km}}$ (**kesalahan $+101,2\%$** atau dua kali lipat jarak sebenarnya!).
-- Lebih berbahaya lagi, karena jarak tempuh $D_{\text{km}}$ menjadi penyebut dalam rumus skor pengemudi, penggelembungan jarak sebesar $+101\%$ akan memalsukan penalti per 100 km menjadi separuh nilai aslinya (misalnya skor `DRV-020` yang seharusnya `53,12` akan tampak seolah-olah `76,56`). Dengan mengarantina 100% `gps_jump` (`1.438/1.438`) dan `out_of_order` (`2.814/2.814`), integritas jarak dan peringkat pengemudi terjaga 100%.
+- Sebagai **estimasi analitis ilustratif** (bukan eksperimen pembanding paralel tanpa karantina), apabila ke-1.438 *GPS jump* tersebut tidak dikarantina oleh aturan kecepatan implisit Haversine (`distance_m / elapsed * 3.6 > 160 km/jam`) dan tidak dicegah memperbarui `previous_events[vehicle_id]`, maka total jarak tempuh armada 7 hari (`63.194,09 km` valid) berpotensi mengalami inflasi palsu sebesar $\approx 1.438 \times 44,48\text{ km} = \mathbf{63.962,24\text{ km}}$ (**estimasi kesalahan $+101,2\%$**).
+- Lebih berbahaya lagi, karena jarak tempuh $D_{\text{km}}$ menjadi penyebut dalam rumus skor pengemudi, penggelembungan jarak sebesar $+101\%$ secara ilustratif akan memalsukan penalti per 100 km menjadi separuh nilai aslinya (misalnya skor `DRV-020` yang seharusnya `53,12` tampak seolah-olah `76,56`). Hasil **Precision 100,00% dan Recall 100,00%** berlaku pada skenario snapshot terverifikasi `17–23 November 2026` (`1.438` `gps_jump` dan `2.814` `out_of_order`), bukan generalisasi mutlak atas seluruh anomali lapangan tak terduga.
 
 ## 11 PERFORMANCE MONITORING
 
@@ -353,12 +356,12 @@ Proyek akhir Topik 4 Varian B (*Fleet Telematics — Truk Logistik*) ini telah b
 6. **Live Showcase Publik (Bonus Aksesibilitas):** `https://tugas-akhir-pid.vercel.app` (dibangun dari `vercel.json` dan `public/` melalui ekspor `scripts/export_vercel_snapshot.py`).
 
 ### 15.2 Pernyataan Penggunaan AI Generatif (Sesuai Kebijakan Mata Kuliah PID)
-Sesuai kebijakan akademik pada `README (1).md`, kelompok menyatakan secara terbuka bahwa perkakas AI generatif (*GitHub Copilot / Claude / Gemini / Antigravity*) digunakan selama pengerjaan proyek ini untuk membantu:
-1. Merapikan dokumen spesifikasi teknis (`spec.md`) dan pemecahan tiket kerja (`tickets/T01..T12`).
-2. Menyusun dan mengoptimalkan kerangka kode layanan Python (`app/*.py`, `dags/fleet_daily.py`), skema SQL (`mysql/init/01-master.sql`, `postgres/init/02-warehouse.sql`), konfigurasi `docker-compose.yml`, serta skrip pengujian otomatis (`tests/test_domain.py`).
-3. Mendiagnosis bug integrasi runtime (seperti *variable shadowing* cursor MongoDB vs PostgreSQL, redefinisi watermark Spark 3.5.3, dan normalisasi zona waktu `TIMESTAMPTZ`) serta merapikan tata letak dokumentasi laporan dan buku panduan tim.
+Sesuai kebijakan akademik mata kuliah PID, kelompok menyatakan secara terbuka bahwa perkakas AI generatif (**Google Antigravity / Gemini**, **ChatGPT** untuk audit teknis dan evaluasi rubrik, serta asisten pengodean) digunakan selama pengerjaan proyek ini untuk membantu:
+1. Merapikan dokumen spesifikasi teknis (`spec.md`), pemecahan tiket kerja (`tickets/T01..T12`), rancangan 9 tiket finalisasi (`tickets/FINALIZATION_F01_F09.md`, `buat_tiket_pid_4b.sh`), serta audit kesiapan rubrik (`AUDIT_FINAL_PID_4B.md`).
+2. Menyusun dan mengoptimalkan kerangka kode layanan Python (`app/*.py`, `dags/fleet_daily.py`), skema SQL (`mysql/init/01-master.sql`, `postgres/init/02-warehouse.sql`), konfigurasi `docker-compose.yml`, serta 22 skrip pengujian otomatis (`tests/test_domain.py`, `tests/test_etl_and_api.py`).
+3. Mendiagnosis bug integrasi runtime serta merapikan dokumentasi laporan dan buku panduan tim.
 
-Seluruh anggota kelompok memeriksa, menjalankan, menguji secara langsung pada stack Docker Compose lokal, memvalidasi kebenaran seluruh angka terhadap kueri database, serta bertanggung jawab penuh untuk menjelaskan dan memodifikasi komponen milik masing-masing pada sesi tanya jawab dosen.
+Seluruh anggota kelompok bertanggung jawab melakukan verifikasi langsung pada stack Docker Compose lokal dari terminal VS Code, melengkapi bukti commit/PR serta refleksi dari akun masing-masing (`@bimskuy1205`, `@shellyayanoya`, `@vychoophy`), dan menjawab sesi tanya jawab dosen atas komponen masing-masing. Status `video-demo.link` saat ini masih placeholder hingga rekaman demo asli ($\le 5$ menit) diunggah Unlisted oleh ketua kelompok (`F03`).
 
 ### 15.3 Referensi Teknis
 1. Dokumen Ketentuan Proyek Akhir PID (`README (1).md`), Rubrik Penilaian (`RUBRIK.md`), dan Spesifikasi Topik 4 Fleet Telematics (`TOPIK-4.md`).

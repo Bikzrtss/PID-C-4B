@@ -1,9 +1,10 @@
-# Refleksi Individu — Anggota C (Rekan 2 — ETL Pandas, Data Quality, Airflow, & Dashboard)
+# Refleksi Individu — Vico Andhika Pratama *(Draft — Wajib Dilengkapi NIM, Dipersonalisasi, & Di-commit dari Akun `@vychoophy` pada Tiket `F09`)*
 
-- **Nama:** `[Isi Nama Lengkap Anggota C]`
-- **NIM:** `[Isi NIM Anggota C]`
-- **Peran dalam Kelompok:** Anggota C — Batch ETL Pandas, Pemeriksaan & Rekonsiliasi Data Quality (DQ), Orkestrasi DAG Airflow, Dashboard Flask Real-Time & Historis, serta Paket Akhir (`T07`, `T08`, `T09`, `T12`)
-- **Reviewer untuk Tiket:** `T02`, `T04`, `T10`, `T11`
+- **Nama:** Vico Andhika Pratama
+- **NIM:** `[Lengkapi NIM Resmi]`
+- **Akun GitHub:** `@vychoophy`
+- **Peran dalam Kelompok:** Anggota C — Uji Independen ETL Pandas & Rekonsiliasi 4 Aturan Data Quality, Validasi Airflow DAG `fleet_daily` & Idempotensi Historis, serta *Smoke Test* Dashboard Lokal & API (`F07`, `F08`, `F09` · 30 poin finalisasi)
+- **Catatan Akademik:** Lengkapi NIM resmi, bukti hasil uji pribadi, kendala, dan pembelajaran sesuai pekerjaan aktual Anda, lalu ganti nama berkas menjadi `<NIM>_Vico_Andhika_Pratama.md` melalui *commit* & PR dari akun `@vychoophy`.
 
 ## 1. Kontribusi Teknis Utama
 Saya bertanggung jawab membangun pipeline Batch ETL berbasis Pandas dan audit kualitas data (`dags/fleet_daily.py`), mengatur penjadwalan dan *catchup* 7 hari pada Apache Airflow (`schedule="0 1 * * *"` zona waktu `Asia/Jakarta`), membangun antarmuka visualisasi real-time dan historis pada Dashboard Flask (`app/dashboard.py`), serta menyelaraskan laporan teknis, slide presentasi, dan dokumentasi tim.

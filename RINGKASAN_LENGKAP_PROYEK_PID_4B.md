@@ -14,7 +14,11 @@ Dokumen ini merupakan kompilasi menyeluruh dari seluruh hasil perancangan, imple
 | **Live Showcase Dashboard (Vercel)** | https://tugas-akhir-pid.vercel.app |
 | **Vercel Healthcheck & Summary API** | https://tugas-akhir-pid.vercel.app/api/health · https://tugas-akhir-pid.vercel.app/api/summary |
 | **Folder Google Drive `TugasAkhir_PID`** | https://drive.google.com/drive/folders/1V7hmypjK8nAkBmsBENrbIMU1xSFPih9O |
-| **Google Docs — Laporan Akhir (`Laporan_PID_4B`)** | https://docs.google.com/document/d/1mz7Iasov4eKXpqwRDXq1nRCM-D9zu1yVoeIdOegcLec/edit |
+| **Google Docs — Laporan Akhir Aktif (`1BhC241...`)** | https://docs.google.com/document/d/1BhC241BjbnZ7QHqWgdMYxhLSkSoNUsGl9L9LFUN9F-0/edit |
+| **Google Docs — Salinan `Laporan_PID_4B` (`TugasAkhir_PID`)** | https://docs.google.com/document/d/1mz7Iasov4eKXpqwRDXq1nRCM-D9zu1yVoeIdOegcLec/edit |
+| **Audit Final, Simulasi Rubrik, & Checklist (`AUDIT_FINAL_PID_4B.md`)** | https://github.com/bimskuy1205/Tugas_Akhir_PID/blob/main/AUDIT_FINAL_PID_4B.md |
+| **Skrip 9 GitHub Issues (`F01–F09` untuk 3 Anggota)** | https://github.com/bimskuy1205/Tugas_Akhir_PID/blob/main/buat_tiket_pid_4b.sh |
+| **Skrip Demo Terminal VS Code (Git Bash / WSL)** | https://github.com/bimskuy1205/Tugas_Akhir_PID/blob/main/scripts/run_demo_vscode.sh |
 | **Google Docs — Milestone W1 (Proposal)** | https://docs.google.com/document/d/1kGE-W6zcwsp1YtoPEHz5mhqGlw9p7_5wSP2CA0ymtPo/edit |
 | **Google Docs — Milestone W3 (Checkpoint 1)** | https://docs.google.com/document/d/14h6Vztxg0J4-Kp6ZKOuBo5AFrN314faJj0BEwCZAa0Y/edit |
 | **Google Docs — Milestone W5 (Checkpoint 2)** | https://docs.google.com/document/d/1iU2OIlY5Ys-f5BL4EgtlsQ0xzEttThQEbfnLBkD7YCo/edit |
@@ -122,13 +126,13 @@ Tugas_Akhir_PID/
 5. **`5. Code review`** $\rightarrow$ `docs/code-review.md`
 6. **`6. Retro`** $\rightarrow$ `docs/retro.md` & `refleksi/*.md`
 
-### B. Pembagian Tugas 3 Anggota Tim
-* **Anggota A — Bimo Satrio (`245150300111060` / `@bimskuy1205`) | Tiket `T01, T02, T03, T10` (30 Poin):**
-  Infrastruktur `docker-compose.yml`, geometri OSRM `app/routes_data.py`, logika domain `app/domain.py`, simulator `app/simulator.py`, bridge `app/mqtt_to_kafka.py`, arsip `app/kafka_to_mongo.py`, dan reprodusibilitas.
-* **Anggota B — Shelly (`@shellyayanoya`) | Tiket `T04, T05, T06, T11` (30 Poin):**
-  Master Data `mysql/init/01-master.sql`, Star Schema `postgres/init/02-warehouse.sql`, Spark Streaming `app/spark_stream.py`, generator `app/backfill.py`, deteksi *signature*, dan analisis SQL 7 hari.
-* **Anggota C — Rekan 2 | Tiket `T07, T08, T09, T12` (30 Poin):**
-  Airflow DAG & ETL Pandas `dags/fleet_daily.py`, audit & rekonsiliasi 4 aturan Data Quality, Dashboard `app/dashboard.py`, pengujian `tests/test_domain.py`, `slides.pdf`, laporan, dan video demo.
+### B. Pembagian Tugas 3 Anggota Tim & 9 Tiket Finalisasi (`F01–F09`)
+* **Anggota A — Bimo Satrio (`245150300111060` — konfirmasi akademik · `@bimskuy1205`) | Tiket `F01, F02, F03` (30 Poin · 33,33%):**
+  Integrasi Docker Compose (14 layanan: 12 persisten + 2 *one-shot*), bukti run asli Terminal VS Code, finalisasi laporan akhir (`laporan.md` & Google Docs), serta rekaman video demo ($\le 5$ menit).
+* **Anggota B — Shelly Pasaribu (`245150300111044` · `@shellyayanoya`) | Tiket `F04, F05, F06` (30 Poin · 33,33%):**
+  Validasi Master Data MySQL & Star Schema PostgreSQL, validasi Spark *window* 1m/15m & kasus batas *signature*, finalisasi PPT presentasi (`slides.pdf`), serta refleksi individu dari akun sendiri.
+* **Anggota C — Vico Andhika Pratama (`[Lengkapi NIM]` · `@vychoophy`) | Tiket `F07, F08, F09` (30 Poin · 33,33%):**
+  Uji independen ETL Pandas & rekonsiliasi 4 aturan Data Quality, validasi Airflow DAG `fleet_daily` & idempotensi historis, *smoke test* Dashboard lokal (13 endpoint API + halaman utama), serta refleksi individu dari akun sendiri.
 
 ---
 

@@ -1,9 +1,10 @@
-# Refleksi Individu — Anggota B (Rekan 1 — Streaming Spark, Signature, & Data Warehouse)
+# Refleksi Individu — Shelly Pasaribu (245150300111044) *(Draft — Wajib Dipersonalisasi & Di-commit dari Akun `@shellyayanoya` pada Tiket `F06`)*
 
-- **Nama:** `[Isi Nama Lengkap Anggota B]`
-- **NIM:** `[Isi NIM Anggota B]`
-- **Peran dalam Kelompok:** Anggota B — Master Data MySQL, Desain Star Schema PostgreSQL, Spark Structured Streaming (Window 1 & 15 Menit), Deteksi Signature (Harsh Driving & Kehilangan BBM), & Analisis SQL 7 Hari (`T04`, `T05`, `T06`, `T11`)
-- **Reviewer untuk Tiket:** `T01`, `T03`, `T07`, `T09`
+- **Nama:** Shelly Pasaribu
+- **NIM:** `245150300111044` *(konfirmasi sesuai data akademik)*
+- **Akun GitHub:** `@shellyayanoya`
+- **Peran dalam Kelompok:** Anggota B — Validasi Master Data MySQL & Star Schema PostgreSQL, Validasi Spark Structured Streaming (Window 1 & 15 Menit) & Kasus Batas Signature, serta Finalisasi Slide PPT Presentasi (`F04`, `F05`, `F06` · 30 poin finalisasi)
+- **Catatan Akademik:** Lengkapi bagian kendala, bukti hasil uji pribadi, dan pembelajaran dengan pengalaman eksekusi aktual Anda, lalu ganti nama berkas menjadi `245150300111044_Shelly_Pasaribu.md` melalui *commit* & PR dari akun `@shellyayanoya`.
 
 ## 1. Kontribusi Teknis Utama
 Saya bertanggung jawab atas perancangan tabel referensi MySQL (`mysql/init/01-master.sql`), pemodelan Star Schema dan view analitik di PostgreSQL (`postgres/init/02-warehouse.sql`), pemrosesan Spark Structured Streaming (`app/spark_stream.py`), serta formulasi aturan tantangan signature Topik 4B: deteksi *harsh braking* (`accel_ms2 < -3.5`), *harsh acceleration* (`accel_ms2 > 3.0`), *overspeed* (`speed_kmh > 90.0`), pengelompokan episode pelanggaran berjarak $\le 30$ detik (`driving_signature_episodes`), perhitungan skor perilaku pengemudi harian dan 7 hari, serta state machine deteksi penurunan BBM $> 10\%$ dalam window $\le 5$ menit saat kendaraan berhenti (`fuel_monitor_state`).
