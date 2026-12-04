@@ -1,0 +1,243 @@
+=== [0] METADATA EKSEKUSI & PRA-CEK ===
+Timestamp UTC : 20261204T192423Z
+Git Commit    : 0aba403
+
+=== [1] DOCKER COMPOSE UP & STATUS 14 LAYANAN (12 PERSISTEN + 2 ONE-SHOT) ===
+[INFO] Semua image lokal (pid4b-app, pid4b-spark, pid4b-airflow) sudah tersedia — melewati build ulang (pakai --rebuild jika ubah kode).
+ Container pid4b-fleet-simulator-1 Running 
+ Container pid4b-fleet-airflow-webserver-1 Running 
+ Container pid4b-fleet-postgres-1 Running 
+ Container pid4b-fleet-raw-writer-1 Running 
+ Container pid4b-fleet-mqtt-bridge-1 Running 
+ Container pid4b-fleet-spark-1 Running 
+ Container pid4b-fleet-mqtt-1 Running 
+ Container pid4b-fleet-kafka-1 Running 
+ Container pid4b-fleet-airflow-scheduler-1 Running 
+ Container pid4b-fleet-mysql-1 Running 
+ Container pid4b-fleet-dashboard-1 Running 
+ Container pid4b-fleet-mongo-1 Running 
+ Container pid4b-fleet-mqtt-1 Waiting 
+ Container pid4b-fleet-kafka-1 Waiting 
+ Container pid4b-fleet-mongo-1 Waiting 
+ Container pid4b-fleet-kafka-1 Waiting 
+ Container pid4b-fleet-postgres-1 Waiting 
+ Container pid4b-fleet-postgres-1 Waiting 
+ Container pid4b-fleet-mongo-1 Waiting 
+ Container pid4b-fleet-mysql-1 Waiting 
+ Container pid4b-fleet-mongo-1 Healthy 
+ Container pid4b-fleet-mqtt-1 Healthy 
+ Container pid4b-fleet-mysql-1 Healthy 
+ Container pid4b-fleet-mongo-1 Healthy 
+ Container pid4b-fleet-postgres-1 Healthy 
+ Container pid4b-fleet-kafka-1 Healthy 
+ Container pid4b-fleet-kafka-1 Healthy 
+ Container pid4b-fleet-postgres-1 Healthy 
+ Container pid4b-fleet-backfill-1 Starting 
+ Container pid4b-fleet-backfill-1 Started 
+ Container pid4b-fleet-mqtt-bridge-1 Waiting 
+ Container pid4b-fleet-backfill-1 Waiting 
+ Container pid4b-fleet-postgres-1 Waiting 
+ Container pid4b-fleet-backfill-1 Waiting 
+ Container pid4b-fleet-backfill-1 Waiting 
+ Container pid4b-fleet-kafka-1 Waiting 
+ Container pid4b-fleet-postgres-1 Waiting 
+ Container pid4b-fleet-postgres-1 Healthy 
+ Container pid4b-fleet-kafka-1 Healthy 
+ Container pid4b-fleet-mqtt-bridge-1 Healthy 
+ Container pid4b-fleet-postgres-1 Healthy 
+ Container pid4b-fleet-backfill-1 Exited 
+ Container pid4b-fleet-backfill-1 Exited 
+ Container pid4b-fleet-airflow-init-1 Starting 
+ Container pid4b-fleet-backfill-1 Exited 
+ Container pid4b-fleet-airflow-init-1 Started 
+ Container pid4b-fleet-postgres-1 Waiting 
+ Container pid4b-fleet-mongo-1 Waiting 
+ Container pid4b-fleet-mysql-1 Waiting 
+ Container pid4b-fleet-postgres-1 Waiting 
+ Container pid4b-fleet-airflow-init-1 Waiting 
+ Container pid4b-fleet-airflow-init-1 Waiting 
+ Container pid4b-fleet-backfill-1 Waiting 
+ Container pid4b-fleet-backfill-1 Waiting 
+ Container pid4b-fleet-postgres-1 Healthy 
+ Container pid4b-fleet-backfill-1 Exited 
+ Container pid4b-fleet-mongo-1 Healthy 
+ Container pid4b-fleet-postgres-1 Healthy 
+ Container pid4b-fleet-backfill-1 Exited 
+ Container pid4b-fleet-mysql-1 Healthy 
+ Container pid4b-fleet-airflow-init-1 Exited 
+ Container pid4b-fleet-airflow-init-1 Exited 
+NAME                              IMAGE                       COMMAND                  SERVICE             CREATED          STATUS                      PORTS
+pid4b-fleet-airflow-init-1        pid4b-airflow:latest        "/entrypoint.sh vers…"   airflow-init        18 minutes ago   Exited (0) 21 seconds ago   
+pid4b-fleet-airflow-scheduler-1   pid4b-airflow:latest        "/entrypoint.sh sche…"   airflow-scheduler   18 minutes ago   Up 5 minutes                
+pid4b-fleet-airflow-webserver-1   pid4b-airflow:latest        "/entrypoint.sh webs…"   airflow-webserver   18 minutes ago   Up 5 minutes (healthy)      0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+pid4b-fleet-backfill-1            pid4b-app:latest            "python -m app.backf…"   backfill            18 minutes ago   Exited (0) 3 minutes ago    
+pid4b-fleet-dashboard-1           pid4b-app:latest            "python -m app.dashb…"   dashboard           18 minutes ago   Up 5 minutes (healthy)      0.0.0.0:5000->5000/tcp, [::]:5000->5000/tcp
+pid4b-fleet-kafka-1               apache/kafka-native:3.9.0   "/etc/kafka/docker/r…"   kafka               18 minutes ago   Up 5 minutes (healthy)      0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp
+pid4b-fleet-mongo-1               mongo:7.0                   "docker-entrypoint.s…"   mongo               18 minutes ago   Up 5 minutes (healthy)      0.0.0.0:27018->27017/tcp, [::]:27018->27017/tcp
+pid4b-fleet-mqtt-1                eclipse-mosquitto:2.0.20    "/docker-entrypoint.…"   mqtt                18 minutes ago   Up 5 minutes (healthy)      0.0.0.0:1883->1883/tcp, [::]:1883->1883/tcp
+pid4b-fleet-mqtt-bridge-1         pid4b-app:latest            "python -m app.mqtt_…"   mqtt-bridge         18 minutes ago   Up 5 minutes (healthy)      
+pid4b-fleet-mysql-1               mysql:8.0                   "docker-entrypoint.s…"   mysql               18 minutes ago   Up 5 minutes (healthy)      33060/tcp, 0.0.0.0:3307->3306/tcp, [::]:3307->3306/tcp
+pid4b-fleet-postgres-1            postgres:16-bookworm        "docker-entrypoint.s…"   postgres            18 minutes ago   Up 5 minutes (healthy)      0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp
+pid4b-fleet-raw-writer-1          pid4b-app:latest            "python -m app.kafka…"   raw-writer          18 minutes ago   Up 5 minutes                
+pid4b-fleet-simulator-1           pid4b-app:latest            "python -m app.simul…"   simulator           18 minutes ago   Up 5 minutes                
+pid4b-fleet-spark-1               pid4b-spark:latest          "python3 -m app.spar…"   spark               18 minutes ago   Up 5 minutes (healthy)      
+backfill-1      | Warehouse already contains 7 days in fact_driver_daily; skipping backfill (use --force to regenerate).
+backfill-1      | {
+backfill-1      |   "status": "skipped",
+backfill-1      |   "existing_days": 7
+backfill-1      | }
+backfill-1      | Warehouse already contains 7 days in fact_driver_daily; skipping backfill (use --force to regenerate).
+backfill-1      | {
+backfill-1      |   "status": "skipped",
+backfill-1      |   "existing_days": 7
+backfill-1      | }
+airflow-init-1  | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+airflow-init-1  | Database migrating done!
+airflow-init-1  | /usr/local/lib/python3.11/site-packages/flask_limiter/extension.py:333 UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+airflow-init-1  | admin already exist in the db
+airflow-init-1  | 2.10.5
+airflow-init-1  | DB: postgresql+psycopg2://fleet_app:***@postgres:5432/airflow
+airflow-init-1  | Performing upgrade to the metadata database postgresql+psycopg2://fleet_app:***@postgres:5432/airflow
+airflow-init-1  | [2026-12-04T19:25:50.842+0000] {migration.py:207} INFO - Context impl PostgresqlImpl.
+airflow-init-1  | [2026-12-04T19:25:50.925+0000] {migration.py:210} INFO - Will assume transactional DDL.
+airflow-init-1  | [2026-12-04T19:25:51.024+0000] {migration.py:207} INFO - Context impl PostgresqlImpl.
+airflow-init-1  | [2026-12-04T19:25:51.028+0000] {migration.py:210} INFO - Will assume transactional DDL.
+airflow-init-1  | [2026-12-04T19:25:51.054+0000] {db.py:1675} INFO - Creating tables
+airflow-init-1  | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+airflow-init-1  | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+airflow-init-1  | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+airflow-init-1  | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+airflow-init-1  | Database migrating done!
+airflow-init-1  | /usr/local/lib/python3.11/site-packages/flask_limiter/extension.py:333 UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+airflow-init-1  | admin already exist in the db
+airflow-init-1  | 2.10.5
+
+=== [2] PENGUJIAN OTOMATIS (UNIT + ETL/DQ + API CONTRACT TESTS) ===
+test_demo_is_one_shot_and_fuel_drop_persists_until_daily_refuel (test_domain.EventContractTests.test_demo_is_one_shot_and_fuel_drop_persists_until_daily_refuel) ... ok
+test_demo_scenario_contains_signature_and_stopped_fuel_drop (test_domain.EventContractTests.test_demo_scenario_contains_signature_and_stopped_fuel_drop) ... ok
+test_driver_score_formula_and_distance_thresholds_a06 (test_domain.EventContractTests.test_driver_score_formula_and_distance_thresholds_a06) ... ok
+test_event_requires_a_timezone_aware_timestamp (test_domain.EventContractTests.test_event_requires_a_timezone_aware_timestamp) ... ok
+test_injections_do_not_leak_ground_truth_into_payload (test_domain.EventContractTests.test_injections_do_not_leak_ground_truth_into_payload) ... ok
+test_seed_and_event_time_make_sensor_values_repeatable (test_domain.EventContractTests.test_seed_and_event_time_make_sensor_values_repeatable) ... ok
+test_signature_thresholds_are_strict (test_domain.EventContractTests.test_signature_thresholds_are_strict) ... ok
+test_simulated_positions_follow_east_java_corridors (test_domain.EventContractTests.test_simulated_positions_follow_east_java_corridors) ... ok
+test_stopped_fuel_drop_modes_and_boundaries_a07 (test_domain.EventContractTests.test_stopped_fuel_drop_modes_and_boundaries_a07) ... ok
+test_trip_id_uses_the_asia_jakarta_operational_date (test_domain.EventContractTests.test_trip_id_uses_the_asia_jakarta_operational_date) ... ok
+test_docker_compose_defines_14_services_and_required_core_stack (test_etl_and_api.DataQualityAndPipelineContractTests.test_docker_compose_defines_14_services_and_required_core_stack) ... ok
+test_driver_score_edge_cases (test_etl_and_api.DataQualityAndPipelineContractTests.test_driver_score_edge_cases) ... ok
+test_env_example_exists_and_uses_placeholders_only (test_etl_and_api.DataQualityAndPipelineContractTests.test_env_example_exists_and_uses_placeholders_only) ... ok
+test_flask_dashboard_exposes_13_api_and_health_endpoints_plus_index (test_etl_and_api.DataQualityAndPipelineContractTests.test_flask_dashboard_exposes_13_api_and_health_endpoints_plus_index) ... ok
+test_fleet_master_meets_minimum_scale_20_vehicles (test_etl_and_api.DataQualityAndPipelineContractTests.test_fleet_master_meets_minimum_scale_20_vehicles) ... ok
+test_four_dirty_data_rules_are_independently_detectable_without_ledger (test_etl_and_api.DataQualityAndPipelineContractTests.test_four_dirty_data_rules_are_independently_detectable_without_ledger) ... ok
+test_invalid_anomaly_rate_raises_value_error (test_etl_and_api.DataQualityAndPipelineContractTests.test_invalid_anomaly_rate_raises_value_error) ... ok
+test_out_of_order_does_not_false_positive_as_gps_jump_on_30s_cruise (test_etl_and_api.DataQualityAndPipelineContractTests.test_out_of_order_does_not_false_positive_as_gps_jump_on_30s_cruise) ... ok
+test_public_snapshot_json_files_are_valid_and_reconciled (test_etl_and_api.DataQualityAndPipelineContractTests.test_public_snapshot_json_files_are_valid_and_reconciled) ... ok
+test_signature_negative_and_positive_boundaries (test_etl_and_api.DataQualityAndPipelineContractTests.test_signature_negative_and_positive_boundaries) ... ok
+test_stopped_fuel_drop_boundary_displacement_and_duration (test_etl_and_api.DataQualityAndPipelineContractTests.test_stopped_fuel_drop_boundary_displacement_and_duration) ... ok
+test_vercel_config_points_to_public_and_rewrites_api (test_etl_and_api.DataQualityAndPipelineContractTests.test_vercel_config_points_to_public_and_rewrites_api) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.083s
+
+OK
+
+=== [3] LIVE STREAMING LOGS & ARSIP MENTAH MONGODB ===
+spark-1        | [Stage 47:>                                                         (0 + 1) / 1][Stage 48:>                                                         (0 + 2) / 2][Stage 48:=============================>                            (1 + 1) / 2][Stage 50:>                                                         (0 + 1) / 1][Stage 49:>   (0 + 2) / 2][Stage 50:>   (0 + 1) / 1][Stage 54:>   (0 + 1) / 1][Stage 49:==> (1 + 1) / 2][Stage 50:>   (0 + 1) / 1][Stage 54:>   (0 + 1) / 1]                                                                                [Stage 51:>                                                         (0 + 2) / 2][Stage 51:>                 (0 + 2) / 2][Stage 55:>                 (0 + 2) / 2]26/12/04 19:28:28 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 9997 milliseconds
+spark-1        | [Stage 51:=========>        (1 + 1) / 2][Stage 55:=========>        (1 + 1) / 2][Stage 55:=============================>                            (1 + 1) / 2][Stage 52:>                                                         (0 + 2) / 2][Stage 52:>                 (0 + 2) / 2][Stage 56:>                 (0 + 2) / 2][Stage 52:=========>        (1 + 1) / 2][Stage 56:>                 (0 + 2) / 2][Stage 52:=============================>                            (1 + 1) / 2][Stage 52:==> (1 + 1) / 2][Stage 57:>   (0 + 2) / 2][Stage 58:>   (0 + 1) / 1][Stage 57:>                 (0 + 2) / 2][Stage 58:>                 (0 + 1) / 1][Stage 53:>                 (0 + 2) / 2][Stage 57:>                 (0 + 2) / 2][Stage 53:>   (0 + 2) / 2][Stage 57:==> (1 + 1) / 2][Stage 59:==> (1 + 1) / 2][Stage 53:>                 (0 + 2) / 2][Stage 57:=========>        (1 + 1) / 2][Stage 53:=========>        (1 + 1) / 2][Stage 57:=========>        (1 + 1) / 2]                                                                                26/12/04 19:28:33 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 11225 milliseconds
+spark-1        | [Stage 57:=========>        (1 + 1) / 2][Stage 60:>                 (0 + 2) / 2]                                                                                26/12/04 19:28:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 11820 milliseconds
+spark-1        | 26/12/04 19:28:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 6083 milliseconds
+spark-1        | [Stage 61:>                                                         (0 + 1) / 1][Stage 61:>                 (0 + 1) / 1][Stage 65:>                 (0 + 1) / 1][Stage 65:>                                                         (0 + 1) / 1][Stage 62:>                 (0 + 0) / 2][Stage 65:>                 (0 + 1) / 1][Stage 62:>                 (0 + 2) / 2][Stage 65:>                 (0 + 1) / 1][Stage 62:>                                                         (0 + 2) / 2][Stage 62:>                 (0 + 2) / 2][Stage 66:>                 (0 + 2) / 2][Stage 62:=========>        (1 + 1) / 2][Stage 66:>                 (0 + 2) / 2][Stage 66:>                 (0 + 2) / 2][Stage 68:>                 (0 + 0) / 1][Stage 68:>                                                         (0 + 1) / 1][Stage 63:>                 (0 + 0) / 2][Stage 68:>                 (0 + 1) / 1][Stage 63:>                 (0 + 2) / 2][Stage 68:>                 (0 + 1) / 1][Stage 63:>   (0 + 2) / 2][Stage 67:>   (0 + 2) / 2][Stage 68:>   (0 + 1) / 1][Stage 63:>   (0 + 2) / 2][Stage 67:>   (0 + 2) / 2][Stage 68:====(1 + 0) / 1][Stage 63:>                 (0 + 2) / 2][Stage 67:>                 (0 + 2) / 2][Stage 67:>                 (0 + 2) / 2][Stage 69:>                 (0 + 0) / 2][Stage 67:>                 (0 + 2) / 2][Stage 69:>                 (0 + 2) / 2][Stage 64:>   (0 + 2) / 2][Stage 67:>   (0 + 2) / 2][Stage 69:>   (0 + 2) / 2][Stage 64:>   (0 + 2) / 2][Stage 67:==> (1 + 1) / 2][Stage 69:>   (0 + 2) / 2][Stage 64:>                 (0 + 2) / 2][Stage 69:>                 (0 + 2) / 2]                                                                                [Stage 64:>                 (0 + 2) / 2][Stage 69:>                 (0 + 2) / 2][Stage 64:=============================>                            (1 + 1) / 2]                                                                                [Stage 70:>                                                         (0 + 2) / 2]26/12/04 19:28:56 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 21376 milliseconds
+spark-1        | 26/12/04 19:28:56 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 23697 milliseconds
+spark-1        | [Stage 71:>                                                         (0 + 2) / 2][Stage 71:=============================>                            (1 + 1) / 2]                                                                                26/12/04 19:29:01 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 26744 milliseconds
+spark-1        | [Stage 72:>                                                         (0 + 1) / 1][Stage 72:==================(1 + 0) / 1][Stage 75:>                 (0 + 1) / 1][Stage 75:>                                                         (0 + 1) / 1][Stage 73:>                                                         (0 + 2) / 2][Stage 73:>                 (0 + 2) / 2][Stage 76:>                 (0 + 2) / 2][Stage 73:>                 (0 + 2) / 2][Stage 76:=========>        (1 + 1) / 2][Stage 73:>                                                         (0 + 2) / 2][Stage 77:>                                                         (0 + 2) / 2][Stage 74:>   (0 + 2) / 2][Stage 77:>   (0 + 2) / 2][Stage 79:>   (0 + 1) / 1][Stage 74:>   (0 + 2) / 2][Stage 77:==> (1 + 1) / 2][Stage 79:>   (0 + 1) / 1][Stage 74:>                 (0 + 2) / 2][Stage 79:>                 (0 + 1) / 1][Stage 74:>   (0 + 2) / 2][Stage 78:>   (0 + 2) / 2][Stage 79:>   (0 + 1) / 1][Stage 74:==> (1 + 1) / 2][Stage 78:>   (0 + 2) / 2][Stage 79:>   (0 + 1) / 1][Stage 74:==> (1 + 1) / 2][Stage 78:==> (1 + 1) / 2][Stage 79:>   (0 + 1) / 1]                                                                                26/12/04 19:29:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 milliseconds, but spent 10591 milliseconds
+spark-1        | [Stage 79:>                                                         (0 + 1) / 1]26/12/04 19:29:07 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 10212 milliseconds
+spark-1        | [Stage 80:>                                                         (0 + 2) / 2][Stage 80:=============================>                            (1 + 1) / 2][Stage 81:>                                                         (0 + 0) / 2][Stage 81:>                                                         (0 + 2) / 2][Stage 81:>                 (0 + 2) / 2][Stage 83:>                 (0 + 1) / 1][Stage 83:>                                                         (0 + 1) / 1][Stage 86:>                                                         (0 + 1) / 1][Stage 82:>                 (0 + 2) / 2][Stage 86:>                 (0 + 1) / 1][Stage 82:>   (0 + 2) / 2][Stage 84:>   (0 + 2) / 2][Stage 86:>   (0 + 1) / 1][Stage 82:>                 (0 + 2) / 2][Stage 86:>                 (0 + 1) / 1][Stage 82:>                                                         (0 + 2) / 2][Stage 82:>                 (0 + 2) / 2][Stage 85:>                 (0 + 2) / 2][Stage 82:==> (1 + 1) / 2][Stage 85:>   (0 + 2) / 2][Stage 87:>   (0 + 2) / 2]                                                                                [Stage 85:>                 (0 + 2) / 2][Stage 87:>                 (0 + 2) / 2][Stage 85:=========>        (1 + 1) / 2][Stage 87:=========>        (1 + 1) / 2]26/12/04 19:29:25 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 23836 milliseconds
+mqtt-bridge-1  |   File "/usr/local/lib/python3.11/site-packages/kafka/producer/kafka.py", line 381, in __init__
+mqtt-bridge-1  |     client = KafkaClient(metrics=self._metrics, metric_group_prefix='producer',
+mqtt-bridge-1  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mqtt-bridge-1  |   File "/usr/local/lib/python3.11/site-packages/kafka/client_async.py", line 244, in __init__
+mqtt-bridge-1  |     self.config['api_version'] = self.check_version(timeout=check_timeout)
+mqtt-bridge-1  |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mqtt-bridge-1  |   File "/usr/local/lib/python3.11/site-packages/kafka/client_async.py", line 900, in check_version
+mqtt-bridge-1  |     raise Errors.NoBrokersAvailable()
+mqtt-bridge-1  | kafka.errors.NoBrokersAvailable: NoBrokersAvailable
+mqtt-bridge-1  | Bridge disconnected; retrying after error: [Error 6] NotLeaderForPartitionError
+raw-writer-1   |              ^^^^^^^^^^^^^^^^^^^^
+raw-writer-1   |   File "/usr/local/lib/python3.11/site-packages/pymongo/synchronous/topology.py", line 376, in _select_server
+raw-writer-1   |     servers = self.select_servers(
+raw-writer-1   |               ^^^^^^^^^^^^^^^^^^^^
+raw-writer-1   |   File "/usr/local/lib/python3.11/site-packages/pymongo/synchronous/topology.py", line 283, in select_servers
+raw-writer-1   |     server_descriptions = self._select_servers_loop(
+raw-writer-1   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+raw-writer-1   |   File "/usr/local/lib/python3.11/site-packages/pymongo/synchronous/topology.py", line 333, in _select_servers_loop
+raw-writer-1   |     raise ServerSelectionTimeoutError(
+raw-writer-1   | pymongo.errors.ServerSelectionTimeoutError: mongo:27017: [Errno 111] Connection refused (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms), Timeout: 5.0s, Topology Description: <TopologyDescription id: 6b1313258e95f3e8e1d8afed, topology_type: Unknown, servers: [<ServerDescription ('mongo', 27017) server_type: Unknown, rtt: None, error=AutoReconnect('mongo:27017: [Errno 111] Connection refused (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>
+{
+  raw_events: 159538,
+  raw_invalid: 0,
+  sample: {
+    payload: {
+      event_id: '42848bb2-836a-5335-a1fe-292b0b9ca0ef',
+      vehicle_id: 'TRK-001',
+      timestamp: '2026-11-28T17:00:00Z',
+      data: {
+        speed_kmh: 61.28,
+        fuel_l: 272
+      }
+    }
+  }
+}
+
+=== [4] SPARK STREAMING WINDOWS, SIGNATURES, & FUEL ALERTS ===
+ window_minutes | rows | avg_kmh 
+----------------+------+---------
+              1 |  340 |   56.34
+             15 |   40 |   56.44
+(2 rows)
+
+   signature_type   | total 
+--------------------+-------
+ harsh_braking      |    24
+ harsh_acceleration |     6
+ overspeed          |     5
+(3 rows)
+
+ vehicle_id |      detected_at       | drop_pct |                              rule                               
+------------+------------------------+----------+-----------------------------------------------------------------
+ TRK-014    | 2026-12-04 19:24:20+00 |    12.04 | stopped fuel decrease >10% (relatif_fuel_awal) within 5 minutes
+ TRK-006    | 2026-12-04 19:24:20+00 |    12.06 | stopped fuel decrease >10% (relatif_fuel_awal) within 5 minutes
+ TRK-001    | 2026-12-04 19:24:20+00 |    12.06 | stopped fuel decrease >10% (relatif_fuel_awal) within 5 minutes
+ TRK-001    | 2026-12-04 19:03:02+00 |    12.06 | stopped fuel decrease >10% (relatif_fuel_awal) within 5 minutes
+ TRK-006    | 2026-12-04 19:03:02+00 |    12.06 | stopped fuel decrease >10% (relatif_fuel_awal) within 5 minutes
+(5 rows)
+
+
+=== [5] MYSQL MASTER, AIRFLOW DAG, DATA QUALITY, & STAR SCHEMA 7 HARI ===
+vehicles	drivers	routes	assignments	thresholds
+20	20	4	20	8
+--- Airflow Webserver Health ---
+{"dag_processor": {"latest_dag_processor_heartbeat": null, "status": null}, "metadatabase": {"status": "healthy"}, "scheduler": {"latest_scheduler_heartbeat": "2026-12-04T19:32:21.119791+00:00", "status": "healthy"}, "triggerer": {"latest_triggerer_heartbeat": null, "status": null}}
+   dag_id    | is_active | is_paused | timetable_description 
+-------------+-----------+-----------+-----------------------
+ fleet_daily | t         | t         | At 01:00
+(1 row)
+
+ dag_id | run_id | state | execution_date 
+--------+--------+-------+----------------
+(0 rows)
+
+ days | driver_daily_rows 
+------+-------------------
+    7 |               140
+(1 row)
+
+
+=== [6] SMOKE TEST API DASHBOARD LOKAL (http://localhost:5000) ===
+{"live_vehicles":20,"mode":"local-docker-postgres","service":"pid4b-fleet-dashboard","status":"ok","timestamp_utc":"2026-12-04T19:32:53.592153Z","warehouse_days":7,"warehouse_events":142499}
+
+{"rules":[{"action_summary":"Deduplicated (duplicate_excluded), raw tetap disimpan di MongoDB","detected_count":"1408","false_negative_count":"0","false_positive_count":"0","injected_count":"1408","precision_pct":"100.00","recall_pct":"100.00","rule_name":"duplicate","true_positive_count":"1408"},{"action_summary":"Quarantined (kecepatan implisit > 160 km/jam)","detected_count":"1438","false_negative_count":"0","false_positive_count":"0","injected_count":"1438","precision_pct":"100.00","recall_pct":"100.00","rule_name":"gps_jump","true_positive_count":"1438"},{"action_summary":"Flagged (missing_sensor), dikecualikan dari analisis sensor terkait","detected_count":"1395","false_negative_count":"0","false_positive_count":"0","injected_count":"1395","precision_pct":"100.00","recall_pct":"100.00","rule_name":"missing","true_positive_count":"1395"},{"action_summary":"Quarantined (timestamp mundur terhadap urutan offset)","detected_count":"2814","false_negative_count":"0","false_positive_count":"0","injected_count":"2814","precision_pct":"100.00","recall_pct":"100.00","rule_name":"out_of_order","true_positive_count":"2814"}],"runs":[{"accepted_count":20344,"completed_at":"Fri, 04 Dec 2026 19:01:44 GMT","duplicate_count":195,"extracted_count":21155,"interval_end":"Sat, 05 Dec 2026 17:00:00 GMT","interval_start":"Fri, 04 Dec 2026 17:00:00 GMT","quarantined_count":622,"run_id":"backfill-2026-12-05"},{"accepted_count":20390,"completed_at":"Fri, 04 Dec 2026 19:01:32 GMT","duplicate_count":183,"extracted_count":21143,"interval_end":"Fri, 04 Dec 2026 17:00:00 GMT","interval_start":"Thu, 03 Dec 2026 17:00:00 GMT","quarantined_count":573,"run_id":"backfill-2026-12-04"},{"accepted_count":20338,"completed_at":"Fri, 04 Dec 2026 19:01:19 GMT","duplicate_count":203,"extracted_count":21163,"interval_end":"Thu, 03 Dec 2026 17:00:00 GMT","interval_start":"Wed, 02 Dec 2026 17:00:00 GMT","quarantined_count":625,"run_id":"backfill-2026-12-03"},{"accepted_count":20312,"completed_at":"Fri, 04 Dec 2026 19:01:05 GMT","duplicate_count":212,"extracted_count":21172,"interval_end":"Wed, 02 Dec 2026 17:00:00 GMT","interval_start":"Tue, 01 Dec 2026 17:00:00 GMT","quarantined_count":651,"run_id":"backfill-2026-12-02"},{"accepted_count":20366,"completed_at":"Fri, 04 Dec 2026 19:00:53 GMT","duplicate_count":191,"extracted_count":21151,"interval_end":"Tue, 01 Dec 2026 17:00:00 GMT","interval_start":"Mon, 30 Nov 2026 17:00:00 GMT","quarantined_count":600,"run_id":"backfill-2026-12-01"},{"accepted_count":20348,"completed_at":"Fri, 04 Dec 2026 19:00:29 GMT","duplicate_count":218,"extracted_count":21178,"interval_end":"Mon, 30 Nov 2026 17:00:00 GMT","interval_start":"Sun, 29 Nov 2026 17:00:00 GMT","quarantined_count":617,"run_id":"backfill-2026-11-30"},{"accepted_count":20401,"completed_at":"Fri, 04 Dec 2026 19:00:08 GMT","duplicate_count":206,"extracted_count":21166,"interval_end":"Sun, 29 Nov 2026 17:00:00 GMT","interval_start":"Sat, 28 Nov 2026 17:00:00 GMT","quarantined_count":564,"run_id":"backfill-2026-11-29"}]}
+
+{"data_quality_reconciliation":[{"detected":"1408","fn":"0","fp":"0","injected":"1408","precision_pct":"100.00","recall_pct":"100.00","rule_name":"duplicate","tp":"1408"},{"detected":"1438","fn":"0","fp":"0","injected":"1438","precision_pct":"100.00","recall_pct":"100.00","rule_name":"gps_jump","tp":"1438"},{"detected":"1395","fn":"0","fp":"0","injected":"1395","precision_pct":"100.00","recall_pct":"100.00","rule_name":"missing","tp":"1395"},{"detected":"2814","fn":"0","fp":"0","injected":"2814","precision_pct":"100.00","recall_pct":"100.00","rule_name":"out_of_order","tp":"2814"}],"live_fleet":{"moving_vehicles":20,"stopped_vehicles":0,"total_vehicles":20},"stationary_fuel_alerts_7d":21,"status":"ok","topic":"PID Topik 4B - Fleet Telematics (Truk Logistik)","warehouse_7d":{"event_count":142499,"fleet_km_per_l":"3.40","total_distance_km":"63194.09","total_fuel_l":"18567.39"},"window_local_dates":{"end":"2026-12-05","start":"2026-11-29"}}
+
+[SELESAI - 0 ERROR] Log bukti tersimpan di: docs/evidence/run_20261204T192423Z_0aba403.log
+Buka Dashboard Lokal: http://localhost:5000 | Airflow UI: http://localhost:8080

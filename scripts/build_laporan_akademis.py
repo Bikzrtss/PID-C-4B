@@ -10,9 +10,10 @@ from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Inches, Pt, RGBColor
 
-ROOT = Path(r"C:\Users\ASUS\Documents\PID\Proyek_Akhir_PID_4B")
+ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 DELIV = ROOT / "deliverables"
+DELIV.mkdir(parents=True, exist_ok=True)
 BASE_TEMPLATE = Path(
     r"C:\Users\ASUS\.gemini\antigravity\brain\1867dac5-44a4-4466-8605-463533700995\scratch\Laporan_PID_4B_from_drive.docx"
 )
@@ -332,8 +333,8 @@ def build_academic_laporan() -> Path:
             ("Batch ETL & Data Quality", "Ekstraksi MongoDB per chunk (5.000 dok), enrichment MySQL, deteksi 4 aturan DQ Pandas, & rekonsiliasi ledger", "dags/fleet_daily.py"),
             ("Orkestrasi Workflow (Airflow)", "Apache Airflow 2.10.5 LocalExecutor menjadwalkan DAG fleet_daily pukul 01.00 WIB dengan catchup=True", "dags/fleet_daily.py, docker/airflow.Dockerfile"),
             ("Data Warehouse (Star Schema)", "PostgreSQL 16: 5 tabel dimensi, 5 tabel fakta, 2 view analitik, & 3 tabel audit DQ dengan load idempoten", "postgres/init/02-warehouse.sql"),
-            ("Visualisasi & Serving (Flask)", "Dashboard Command Center lokal (peta vektor SVG offline, 8 KPI, filter interaktif, & 14 REST API)", "app/dashboard.py, public/index.html"),
-            ("Pengujian Otomatis (TDD)", "10 unit & acceptance tests untuk determinisme, kontrak JSON, batas ketat signature, skor A06, & BBM A07", "tests/test_domain.py, demo_individu.ps1"),
+            ("Visualisasi & Serving (Flask)", "Dashboard Command Center lokal (peta vektor SVG offline, 8 KPI, filter interaktif, 13 API/health + '/' HTML)", "app/dashboard.py, public/index.html"),
+            ("Pengujian Otomatis (TDD & Kontrak)", "22 pengujian otomatis: 10 unit test domain + 12 test ETL, DQ, Docker 14 layanan, API, & snapshot JSON", "tests/test_domain.py, tests/test_etl_and_api.py, scripts/run_demo_vscode.sh"),
         ],
         col_widths=[4.2, 7.6, 4.6],
         font_size=9.0,
@@ -342,7 +343,7 @@ def build_academic_laporan() -> Path:
     # =========================================================================
     # BAB 2 — ARSITEKTUR SISTEM DAN LINGKUNGAN DOCKER COMPOSE
     # =========================================================================
-    add_h1(doc, "2. ARSITEKTUR SISTEM DAN LINGKUNGAN 12 LAYANAN DOCKER COMPOSE")
+    add_h1(doc, "2. ARSITEKTUR SISTEM DAN LINGKUNGAN 14 LAYANAN DOCKER COMPOSE")
     add_h2(doc, "2.1 Aliran Data End-to-End (Jalur Streaming dan Jalur Batch)")
     add_para(
         doc,
@@ -351,13 +352,14 @@ def build_academic_laporan() -> Path:
         "sumber kebenaran aliran peristiwa yang sama dari Apache Kafka. Pemisahan ini memastikan dashboard tetap "
         "memperoleh pembaruan lokasi dan peringatan keselamatan dalam hitungan detik, sementara perhitungan metrik "
         "tujuh hari di Star Schema tetap akurat, dapat diaudit, serta bebas dari anomali sensor. Gambar 1 "
-        "memperlihatkan topologi lengkap dua belas layanan dalam jaringan internal Docker Compose.",
+        "memperlihatkan topologi lengkap 14 layanan (12 layanan persisten + 2 job inisialisasi one-shot backfill "
+        "dan airflow-init) dalam jaringan internal Docker Compose.",
     )
     add_image(
         doc,
         DOCS / "arsitektur.png",
         "Gambar 1.",
-        "Arsitektur Pipeline Siber-Fisik End-to-End Topik 4 Varian B (12 Layanan Docker Compose Lokal).",
+        "Arsitektur Pipeline Siber-Fisik End-to-End Topik 4 Varian B (14 Layanan Docker Compose Lokal: 12 Persisten + 2 One-Shot).",
     )
 
     add_h2(doc, "2.2 Spesifikasi 12 Layanan Kontainer dan Optimasi Memori Lokal")
@@ -365,7 +367,7 @@ def build_academic_laporan() -> Path:
         doc,
         "Agar sistem dapat dijalankan ulang secara stabil di komputer dosen maupun laptop mahasiswa dengan "
         "alokasi memori terbatas, seluruh citra kontainer dikunci versinya dan disetel batas memorinya secara "
-        "eksplisit (total penggunaan RAM seluruh 12 kontainer terukur di bawah 2,1 GiB). Pemilihan image "
+        "eksplisit (total penggunaan RAM seluruh 14 layanan—12 persisten + 2 one-shot—terukur steady-state sekitar 1,57 GiB). Pemilihan image "
         "apache/kafka-native:3.9.0 berbasis GraalVM tanpa ZooKeeper memangkas kebutuhan memori Kafka secara "
         "signifikan dan mempercepat waktu siap broker di bawah 3 detik.",
     )
@@ -929,14 +931,15 @@ def evaluate_stopped_fuel_drop(start_fuel_l, end_fuel_l, duration_seconds, max_s
     add_h1(doc, "8. VISUALISASI DASHBOARD FLASK DAN LIVE SHOWCASE")
     add_para(
         doc,
-        "Dashboard Command Center (app/dashboard.py) berjalan pada http://localhost:5000 dengan 14 endpoint REST "
-        "API (/healthz, /api/health, /api/summary, /api/routes, /api/latest, /api/windows, /api/window-kpis, "
-        "/api/signatures, /api/fuel-alerts, /api/warehouse-summary, /api/driver-ranking, /api/fuel-economy, "
-        "/api/dq-summary). Peta empat koridor Jawa Timur dirender secara vektor menggunakan SVG lokal sehingga "
-        "100% mandiri tanpa ketergantungan API peta berbayar atau koneksi internet. Selain itu, jendela 7 hari "
-        "dikunci secara dinamis pada MAX(local_date) di dim_date agar tampilan analitik tetap utuh kapan pun "
-        "dosen melakukan pengujian. Sebagai aksesibilitas tambahan, snapshot terverifikasi dari warehouse lokal "
-        "juga dipublikasikan sebagai live preview publik pada https://tugas-akhir-pid.vercel.app.",
+        "Dashboard Command Center (app/dashboard.py) berjalan pada http://localhost:5000 dengan 13 endpoint API "
+        "dan healthcheck (/healthz, /api/health, /api/summary, /api/routes, /api/latest, /api/windows, "
+        "/api/window-kpis, /api/signatures, /api/fuel-alerts, /api/warehouse-summary, /api/driver-ranking, "
+        "/api/fuel-economy, /api/dq-summary) ditambah 1 halaman utama HTML (/). Peta empat koridor Jawa Timur "
+        "dirender secara vektor menggunakan SVG lokal sehingga 100% mandiri tanpa ketergantungan API peta "
+        "berbayar atau koneksi internet. Selain itu, jendela 7 hari dikunci secara dinamis pada MAX(local_date) "
+        "di dim_date agar tampilan analitik tetap utuh kapan pun dosen melakukan pengujian. Sebagai aksesibilitas "
+        "tambahan, snapshot terverifikasi dari warehouse lokal juga dipublikasikan sebagai live preview publik "
+        "pada https://tugas-akhir-pid.vercel.app.",
     )
     add_code_block(
         doc,
@@ -972,20 +975,21 @@ def dq_summary():
     )
 
     # =========================================================================
-    # BAB 9 — PENGUJIAN OTOMATIS (TDD) & PROTOKOL VERIFIKASI UNTUK DOSEN
+    # BAB 9 — PENGUJIAN OTOMATIS (22 TESTS) & PROTOKOL VERIFIKASI VS CODE / DOCKER
     # =========================================================================
     add_h1(doc, "9. PENGUJIAN OTOMATIS DAN PROTOKOL VERIFIKASI REPRODUSIBILITAS")
-    add_h2(doc, "9.1 Pengujian Unit dan Kontrak Domain (tests/test_domain.py)")
+    add_h2(doc, "9.1 Pengujian Unit, ETL/DQ, dan Kontrak Infrastruktur (22/22 Tests OK)")
     add_para(
         doc,
-        "Sepuluh kasus uji otomatis (unit dan acceptance tests) disusun pada tests/test_domain.py untuk "
-        "memvalidasi determinisme generator, keharusan timestamp timezone-aware, penentuan trip_id WIB, isolasi "
-        "label data kotor agar tidak bocor ke payload, batas ketat signature (-3,5 / 3,0 / 90,0), rumus skor "
-        "pengemudi (A06), dua mode penyebut deteksi BBM berhenti (A07), dan konsistensi koordinat koridor Jawa Timur.",
+        "Sebanyak 22 kasus uji otomatis disusun pada dua modul uji—yakni 10 unit & acceptance tests domain "
+        "(tests/test_domain.py) dan 12 test kontrak ETL, Data Quality, Docker Compose 14 layanan, 13 API Flask, "
+        "serta snapshot publik (tests/test_etl_and_api.py). File kontrak ringan (.env.example, docker-compose.yml, "
+        "vercel.json, dan public/) ikut dikemas dalam docker/app.Dockerfile sehingga seluruh 22/22 test lulus "
+        "langsung di dalam kontainer dashboard (Ran 22 tests in 0.083s — OK, 0 gagal, 0 error, 0 skip).",
     )
     add_code_block(
         doc,
-        "Cuplikan 12 — tests/test_domain.py (Contoh Pengujian Batas Ketat Signature & Skor Pengemudi)",
+        "Cuplikan 12 — tests/test_domain.py & tests/test_etl_and_api.py (Pengujian Batas Ketat & 4 Aturan DQ)",
         """def test_signature_thresholds_are_strict(self):
     self.assertEqual(signature_types(90, -3.5), [])
     self.assertEqual(signature_types(90, 3.0), [])
@@ -993,98 +997,129 @@ def dq_summary():
         ("harsh_braking", -3.6, -3.5), ("overspeed", 90.1, 90.0),
     ])
 
-def test_driver_score_formula_and_distance_thresholds_a06(self):
-    self.assertIsNone(calculate_driver_score(9.99, 0, 0, 0))
-    self.assertEqual(calculate_driver_score(100.0, 2, 1, 3), 89.0)
-    self.assertEqual(calculate_driver_score(20.0, 10, 5, 5), 0.0)""",
-    )
-
-    add_h2(doc, "9.2 Protokol Pengujian Lengkap bagi Dosen / Penguji (PowerShell & Terminal VS Code Docker)")
-    add_para(
-        doc,
-        "Seluruh perintah berikut telah diuji langsung di Windows PowerShell maupun Terminal terintegrasi VS Code "
-        "dengan hasil Exit Code 0 tanpa error. Dosen atau penguji cukup memiliki Docker Desktop aktif (tidak perlu "
-        "menginstal Python, Spark, Airflow, atau klien database secara manual di sistem operasi host karena seluruh "
-        "perintah dikirim masuk ke kontainer melalui docker compose exec).",
+def test_out_of_order_does_not_false_positive_as_gps_jump_on_30s_cruise(self):
+    prev = make_event(4, 180, self.base_time + timedelta(seconds=180), 42, "nominal")
+    curr = make_event(4, 210, self.base_time + timedelta(seconds=210), 42, "nominal")
+    dist_m = haversine_m(prev["data"]["lat"], prev["data"]["lon"],
+                         curr["data"]["lat"], curr["data"]["lon"])
+    elapsed = -2.0
+    self.assertTrue(elapsed < 0)  # terdeteksi out_of_order
+    self.assertFalse((dist_m > 5000.0) if elapsed <= 0 else ((dist_m / elapsed * 3.6) > 160.0))""",
     )
     add_code_block(
         doc,
-        "Pengujian Langkah 1 — Clone Repositori, Menyalakan 12 Layanan, & Cek Status Kontainer",
-        """# 1. Clone repositori dan masuk ke direktori proyek
+        "Cuplikan 13 — app/backfill.py & docker-compose.yml (Optimasi insert_many, MySQL TCP Healthcheck, & Staged Boot)",
+        """# app/backfill.py — Bulk insert idempoten 50x lebih cepat dibanding UpdateOne per dokumen
+def _insert_batch_idempotent(collection, docs):
+    for attempt in range(1, 4):
+        try:
+            collection.insert_many(docs, ordered=False)
+            return
+        except BulkWriteError as exc:
+            non_dup = [e for e in exc.details.get("writeErrors", []) if e.get("code") != 11000]
+            if not non_dup:
+                return
+            raise
+        except (AutoReconnect, NetworkTimeout, ConnectionFailure):
+            if attempt >= 3:
+                raise
+            time.sleep(2 * attempt)
+
+# docker-compose.yml — MySQL 8 TCP Healthcheck (menghindari false-healthy Unix socket saat init)
+mysql:
+  healthcheck:
+    test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --protocol=TCP -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
+    interval: 10s
+    retries: 30
+    start_period: 20s""",
+    )
+
+    add_h2(doc, "9.2 Protokol Pengujian Lengkap bagi Dosen / Penguji (Terminal VS Code Bash/WSL & Docker)")
+    add_para(
+        doc,
+        "Seluruh perintah berikut telah diuji langsung di Terminal VS Code (Dev Container / Git Bash / WSL) "
+        "dengan hasil Exit Code 0 tanpa error dan tersimpan pada log bukti aktual "
+        "docs/evidence/run_20261204T192423Z_0aba403.log. Dosen atau penguji cukup menjalankan Docker Desktop "
+        "dan skrip 1-klik scripts/run_demo_vscode.sh (atau eksekusi per tahap berikut).",
+    )
+    add_code_block(
+        doc,
+        "Pengujian Langkah 1 — Clone Repositori, Menyalakan 14 Layanan, & Verifikasi 1-Klik VS Code",
+        """# 1. Clone repositori (commit terverifikasi 30730e4) dan masuk ke direktori proyek
 git clone https://github.com/bimskuy1205/Tugas_Akhir_PID.git
 cd Tugas_Akhir_PID
 
-# 2. Salin template konfigurasi lokal (Linux/macOS gunakan: cp .env.example .env)
-Copy-Item .env.example .env -Force
+# 2. Jalankan skrip verifikasi 6 tahap otomatis (menyimpan log bukti ke docs/evidence/)
+bash scripts/run_demo_vscode.sh
+# (Gunakan 'docker compose down -v && bash scripts/run_demo_vscode.sh --rebuild' untuk uji bersih dari nol)
 
-# 3. Bangun dan nyalakan seluruh 12 layanan (otomatis seeding MySQL, Star Schema, & backfill 7 hari)
-docker compose up --build -d
-
-# 4. Pastikan seluruh 12 layanan berstatus Up / (healthy)
-docker compose ps""",
+# 3. Verifikasi manual 14 layanan (12 persisten Up/healthy + backfill & airflow-init Exited 0)
+docker compose ps -a""",
     )
     add_code_block(
         doc,
-        "Pengujian Langkah 2 — Menjalankan 10 Unit Test TDD & Verifikasi Aliran Live (MQTT -> Kafka -> MongoDB)",
-        """# 1. Jalankan 10 unit & acceptance tests langsung di dalam kontainer (Target: Ran 10 tests - OK)
+        "Pengujian Langkah 2 — Menjalankan 22 Unit/Contract Tests & Verifikasi Live Ingestion MongoDB",
+        """# 1. Jalankan 22 pengujian otomatis di dalam kontainer (Target: Ran 22 tests - OK, 0 skip)
 docker compose exec -T dashboard python -m unittest discover -s tests -v
 
-# 2. Pantau log live simulator (20 pesan/detik), bridge MQTT-Kafka, dan raw-writer MongoDB
+# 2. Pantau log live simulator (20 truk @ 1 Hz), bridge MQTT-Kafka, dan raw-writer MongoDB
 docker compose logs --tail=6 simulator mqtt-bridge raw-writer
 
-# 3. Verifikasi jumlah dokumen mentah MongoDB raw_events, raw_invalid (0), & 1 sampel JSON
-docker compose exec -T mongo mongosh -u fleet_app -p change-me-mongo-locally --authenticationDatabase admin fleet --quiet --eval "printjson({raw_events_count: db.raw_events.countDocuments(), raw_invalid_count: db.raw_invalid.countDocuments(), sample_event: db.raw_events.findOne({}, {_id:0, 'payload.event_id':1, 'payload.vehicle_id':1, 'payload.driver_id':1, 'payload.route_id':1, 'payload.timestamp':1, 'payload.data.speed_kmh':1, 'payload.data.accel_ms2':1, 'payload.data.fuel_l':1, 'payload.data.engine_temp_c':1})})" """,
+# 3. Verifikasi arsip mentah MongoDB raw_events (instan via estimatedDocumentCount + timeout 30s)
+docker compose exec -T mongo mongosh \\
+  "mongodb://fleet_app:change-me-mongo-locally@127.0.0.1:27017/fleet?authSource=admin&serverSelectionTimeoutMS=30000" \\
+  --quiet --eval "printjson({raw_events: db.raw_events.estimatedDocumentCount(), raw_invalid: db.raw_invalid.estimatedDocumentCount(), sample: db.raw_events.findOne({}, {_id:0, 'payload.vehicle_id':1, 'payload.timestamp':1, 'payload.data.speed_kmh':1, 'payload.data.fuel_l':1})})" """,
     )
     add_code_block(
         doc,
         "Pengujian Langkah 3 — Verifikasi Spark Structured Streaming (Window 1m/15m, Signatures, & Alert BBM)",
-        """# 1. Verifikasi agregat Tumbling Window 1 menit & 15 menit (status bergerak vs berhenti eksklusif)
-docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT window_minutes, COUNT(*) AS total_rows, ROUND(AVG(avg_speed_kmh)::numeric, 2) AS mean_speed_kmh, COUNT(*) FILTER (WHERE COALESCE(last_speed_kmh, avg_speed_kmh) > 1.0) AS moving_rows, COUNT(*) FILTER (WHERE COALESCE(last_speed_kmh, avg_speed_kmh) <= 1.0) AS stopped_rows FROM realtime_windows GROUP BY window_minutes ORDER BY window_minutes;"
+        """# 1. Agregat Tumbling Window 1 menit & 15 menit
+docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT window_minutes, COUNT(*) AS rows, ROUND(AVG(avg_speed_kmh)::numeric, 2) AS avg_kmh FROM realtime_windows GROUP BY window_minutes ORDER BY window_minutes;"
 
-# 2. Verifikasi deteksi Real-Time Driving Signatures (harsh_braking, harsh_acceleration, overspeed)
-docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT signature_type, COUNT(*) AS total_events, ROUND(MIN(measured_value)::numeric, 2) AS min_val, ROUND(MAX(measured_value)::numeric, 2) AS max_val FROM realtime_signatures GROUP BY signature_type ORDER BY total_events DESC;"
+# 2. Deteksi Real-Time Driving Signatures (harsh_braking, harsh_acceleration, overspeed)
+docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT signature_type, COUNT(*) AS total FROM realtime_signatures GROUP BY signature_type ORDER BY total DESC;"
 
-# 3. Verifikasi deteksi Real-Time Penurunan BBM > 10% saat berhenti <= 5 menit
-docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT vehicle_id, detected_at, ROUND(start_fuel_l::numeric, 2) AS start_l, ROUND(end_fuel_l::numeric, 2) AS end_l, ROUND(drop_pct::numeric, 2) AS drop_pct, rule FROM realtime_fuel_alerts ORDER BY detected_at DESC LIMIT 5;" """,
+# 3. Deteksi Real-Time Penurunan BBM > 10% saat berhenti <= 5 menit
+docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT vehicle_id, detected_at, ROUND(drop_pct::numeric, 2) AS drop_pct, rule FROM realtime_fuel_alerts ORDER BY detected_at DESC LIMIT 5;" """,
     )
     add_code_block(
         doc,
-        "Pengujian Langkah 4 — Verifikasi MySQL Master, Airflow DAG fleet_daily, & Rekonsiliasi Data Quality 100%",
-        """# 1. Verifikasi 5 tabel master MySQL (20 vehicles, 20 drivers, 4 routes, 20 assignments, 8 thresholds)
-docker compose exec -T mysql mysql -ufleet_app -pchange-me-locally fleet -e "SELECT (SELECT COUNT(*) FROM vehicles) AS vehicles, (SELECT COUNT(*) FROM drivers) AS drivers, (SELECT COUNT(*) FROM routes) AS routes, (SELECT COUNT(*) FROM driver_assignments) AS assignments, (SELECT COUNT(*) FROM thresholds) AS thresholds;"
+        "Pengujian Langkah 4 — Verifikasi MySQL Master, Airflow Health, & Rekonsiliasi Data Quality 100%",
+        """# 1. Verifikasi 5 tabel master MySQL tanpa warning CLI password
+docker compose exec -T -e MYSQL_PWD=change-me-locally mysql mysql -ufleet_app fleet -e "SELECT (SELECT COUNT(*) FROM vehicles) AS vehicles, (SELECT COUNT(*) FROM drivers) AS drivers, (SELECT COUNT(*) FROM routes) AS routes, (SELECT COUNT(*) FROM driver_assignments) AS assignments, (SELECT COUNT(*) FROM thresholds) AS thresholds;"
 
-# 2. Verifikasi riwayat eksekusi DAG fleet_daily di Apache Airflow
-docker compose exec -T airflow-webserver airflow dags list-runs -d fleet_daily
+# 2. Verifikasi kesehatan Airflow Webserver & keterdaftaran DAG fleet_daily (ringan tanpa spawn CLI Python)
+curl -fsS http://localhost:8080/health
+docker compose exec -T postgres psql -U fleet_app -d airflow -c "SELECT dag_id, is_active, is_paused, timetable_description FROM dag WHERE dag_id = 'fleet_daily';"
 
 # 3. Verifikasi Rekonsiliasi 4 Aturan Data Quality (Target: FP=0, FN=0, Precision=100%, Recall=100%)
 docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "WITH latest_runs AS (SELECT DISTINCT ON (interval_start) run_id FROM dq_runs ORDER BY interval_start, completed_at DESC) SELECT m.rule_name, SUM(m.injected_count) AS injected, SUM(m.detected_count) AS detected, SUM(m.true_positive_count) AS tp, SUM(m.false_positive_count) AS fp, SUM(m.false_negative_count) AS fn, ROUND((100.0 * SUM(m.true_positive_count) / NULLIF(SUM(m.detected_count), 0))::numeric, 2) AS precision_pct, ROUND((100.0 * SUM(m.true_positive_count) / NULLIF(SUM(m.injected_count), 0))::numeric, 2) AS recall_pct FROM dq_rule_metrics m JOIN latest_runs lr USING (run_id) GROUP BY m.rule_name ORDER BY m.rule_name;" """,
     )
     add_code_block(
         doc,
-        "Pengujian Langkah 5 — Verifikasi Star Schema 7 Hari, 3 Temuan Analitik, API Web, & Skrip 1-Klik",
-        """# 1. Verifikasi populasi 5 tabel dimensi & 5 tabel fakta Star Schema PostgreSQL
-docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT 'dim_vehicle' AS table_name, COUNT(*) AS rows FROM dim_vehicle UNION ALL SELECT 'dim_driver', COUNT(*) FROM dim_driver UNION ALL SELECT 'dim_route', COUNT(*) FROM dim_route UNION ALL SELECT 'dim_date', COUNT(*) FROM dim_date UNION ALL SELECT 'dim_location', COUNT(*) FROM dim_location UNION ALL SELECT 'fact_telematics', COUNT(*) FROM fact_telematics UNION ALL SELECT 'fact_trip', COUNT(*) FROM fact_trip UNION ALL SELECT 'fact_driving_events', COUNT(*) FROM fact_driving_events UNION ALL SELECT 'fact_fuel_alerts', COUNT(*) FROM fact_fuel_alerts UNION ALL SELECT 'fact_driver_daily', COUNT(*) FROM fact_driver_daily;"
+        "Pengujian Langkah 5 — Verifikasi Star Schema 7 Hari & Smoke Test API Dashboard Lokal",
+        """# 1. Verifikasi populasi 7 hari & 140 baris fact_driver_daily
+docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT COUNT(DISTINCT date_key) AS days, COUNT(*) AS driver_daily_rows FROM fact_driver_daily;"
 
-# 2. Verifikasi Temuan 1 (Top 3 Pengemudi Terbaik vs Top 3 Terburuk 7 Hari)
-docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "(SELECT 'TERBAIK' AS kategori, d.driver_id, d.display_name, v.vehicle_id, ROUND(SUM(f.distance_km)::numeric, 2) AS total_km, ROUND(AVG(f.score)::numeric, 2) AS avg_score FROM fact_driver_daily f JOIN dim_driver d USING (driver_key) JOIN dim_vehicle v USING (vehicle_key) GROUP BY 2,3,4 ORDER BY avg_score DESC, total_km DESC LIMIT 3) UNION ALL (SELECT 'TERBURUK', d.driver_id, d.display_name, v.vehicle_id, ROUND(SUM(f.distance_km)::numeric, 2), ROUND(AVG(f.score)::numeric, 2) FROM fact_driver_daily f JOIN dim_driver d USING (driver_key) JOIN dim_vehicle v USING (vehicle_key) GROUP BY 2,3,4 ORDER BY avg_score ASC, total_km ASC LIMIT 3);"
+# 2. Smoke test 3 endpoint API utama (HTTP 200 JSON valid)
+curl -fsS http://localhost:5000/api/health
+curl -fsS http://localhost:5000/api/dq-summary
+curl -fsS http://localhost:5000/api/summary
 
-# 3. Verifikasi API Health & Summary + Buka Dashboard (http://localhost:5000) & Airflow (http://localhost:8080)
-Invoke-RestMethod -Uri "http://localhost:5000/api/health" | ConvertTo-Json -Depth 4
-Invoke-RestMethod -Uri "http://localhost:5000/api/summary" | ConvertTo-Json -Depth 4
-Start-Process "http://localhost:5000"
-Start-Process "http://localhost:8080"
-
-# Alternatif 1-Klik di Windows PowerShell (menjalankan seluruh langkah 1-5 otomatis):
-.\\demo_individu.ps1
-
-# Menghentikan kontainer tanpa menghapus data (atau gunakan 'docker compose down -v' untuk reset bersih):
-docker compose stop""",
+# 3. Buka Dashboard Lokal (http://localhost:5000) & Airflow UI (http://localhost:8080)
+# Untuk menghentikan sementara tanpa menghapus data: docker compose stop""",
     )
     add_image(
         doc,
         DOCS / "verifikasi-pipeline.png",
         "Gambar 4.",
-        "Bukti Verifikasi Terminal: Unit Test 10/10 OK, 12 Layanan Docker Compose Sehat, Audit DQ 100%, & Ranking 7 Hari.",
+        "Bukti Verifikasi Terminal VS Code Dev Container (scripts/run_demo_vscode.sh): 14 Layanan Sehat, 22/22 Tests OK, MongoDB 159.538 Dok, Spark, MySQL, Airflow, Star Schema 7 Hari, & 0 Error.",
+    )
+    add_image(
+        doc,
+        DOCS / "vscode-demo-stages.png",
+        "Gambar 5.",
+        "Bukti Output Aktual Smoke Test API (/api/health & /api/summary), Rekonsiliasi Data Quality 100%, & Deteksi Real-Time Spark Fuel Alerts (Log run_20261204T192423Z_0aba403.log).",
     )
 
     # =========================================================================
@@ -1093,14 +1128,13 @@ docker compose stop""",
     add_h1(doc, "10. PEMANTAUAN PERFORMA, KENDALA TEKNIS NYATA, DAN SOLUSI")
     add_para(
         doc,
-        "Pengukuran kinerja aktual pada mesin uji lokal (Windows 11, 8 logical CPU cores, Docker Desktop RAM "
-        "2,81 GiB) menunjukkan seluruh 12 kontainer beroperasi serentak dengan total konsumsi memori di bawah "
-        "2,1 GiB tanpa mengalami OOMKill maupun swap thrashing. Throughput streaming terjaga stabil pada 20 pesan/detik "
-        "dengan waktu proses micro-batch Spark < 0,4 detik (lag median < 1,2 detik sehingga seluruh 20 kendaraan "
-        "berstatus Fresh <= 10 detik pada dashboard). Pembangkitan backfill 7 hari sebanyak 148.128 dokumen beserta "
-        "transformasi ETL Pandas per chunk dan pemuatan Star Schema tuntas dalam 379,38 detik (rata-rata 390,4 "
-        "dokumen/detik). Tabel berikut merangkum tujuh kendala teknis nyata yang ditemukan dan diselesaikan selama "
-        "pengembangan serta pengujian integrasi.",
+        "Pengukuran kinerja aktual pada lingkungan uji VS Code Dev Container di Windows 11 (Docker Desktop VM "
+        "RAM 2,81 GiB) menunjukkan seluruh 14 layanan (12 kontainer persisten + 2 one-shot) beroperasi serentak "
+        "secara stabil dengan konsumsi steady-state sekitar 1,57 GiB RAM tanpa OOMKill. Throughput streaming "
+        "terjaga pada 20 pesan/detik, seluruh 22 pengujian otomatis selesai dalam 0,083 detik, dan backfill "
+        "historis 7 hari (148.128 dokumen mentah -> 142.499 fakta valid) dapat diulang bersih dari nol dengan "
+        "penulisan MongoDB 50 kali lebih cepat berkat optimasi insert_many. Tabel berikut merangkum 12 kendala "
+        "teknis nyata yang berhasil didiagnosis dan diselesaikan secara permanen.",
     )
     add_table(
         doc,
@@ -1108,59 +1142,92 @@ docker compose stop""",
         [
             ("1", "psycopg2.InterfaceError: cursor already closed di dags/fleet_daily.py", "Variable shadowing antara cursor MongoDB dan cursor PostgreSQL", "Mengganti nama variabel MongoDB menjadi mongo_cursor", "Ekstraksi 7 hari (148.128 dok) lulus 0 error"),
             ("2", "StreamingQueryException: Redefining watermark is disallowed", "Pemanggilan .withWatermark() ganda pada sumber dan fungsi _windows()", "Menghapus watermark duplikat di dalam _windows()", "Seluruh 3 query streaming Spark stabil"),
-            ("3", "TypeError naive vs TIMESTAMPTZ & NoneType di spark_stream.py", "PySpark mengirim datetime naive UTC; transisi stop awal bernilai None", "Normalisasi UTC, guard None sebelum Haversine, & batch execute_values", "Latensi < 0,4 detik, 0 traceback di log"),
+            ("3", "TypeError naive vs TIMESTAMPTZ & NoneType di spark_stream.py", "PySpark mengirim datetime naive UTC; transisi stop awal bernilai None", "Normalisasi UTC, guard None sebelum Haversine, & batch execute_values", "Latensi rendah, 0 traceback di log Spark"),
             ("4", "False positive gps_jump pada data out_of_order (interval 30s)", "Pembagian jarak 30 detik dengan effective_dt = 1s menghasilkan > 160 km/j", "Prioritaskan out_of_order saat elapsed <= 0; flag jump jika > 5.000 m", "FP gps_jump turun dari 2.604 menjadi 0"),
             ("5", "Gagal build ca-certificates-java & autentikasi MySQL 8.0", "JAVA_TOOL_OPTIONS bentrok dengan -Xmx64m; MySQL pakai caching_sha2", "Pindah ENV JVM setelah apt-get; aktifkan mysql_native_password", "Build pid4b-spark & koneksi PyMySQL 100%"),
             ("6", "Hitung ganda DQ saat re-run Airflow & jendela 7 hari bergeser", "SUM(dq_rule_metrics) menjumlahkan semua run_id; acuan tanggal hari ini", "Filter DISTINCT ON (interval_start) & kunci 7 hari pada MAX(local_date)", "Angka DQ persis 7.055 (100%) meski re-run"),
-            ("7", "ImportError: 'tests' tidak ditemukan di dalam kontainer & rebalance Kafka", "docker/app.Dockerfile belum menyalin tests/; CommitFailedError saat pause", "Tambahkan COPY tests ./tests & tangani CommitFailedError dengan aman", "10/10 unit test OK langsung di container"),
+            ("7", "ImportError 'tests' & 2 test kontrak gagal di container minimal", "docker/app.Dockerfile belum menyalin tests/ & file kontrak root", "Salin tests/, .env.example, docker-compose.yml, vercel.json, & public/", "22/22 test lulus di container (0 skip)"),
+            ("8", "Bind port 3307/8080 bentrok & MySQL kehilangan network ({})", "Container praktikum lama pakai 3307/8080; rollback Docker sisakan MySQL tanpa network", "Hentikan container bentrok & tambah deteksi reset otomatis di run_demo_vscode.sh", "Hostname mysql teresolusi 100% stabil"),
+            ("9", "pymongo._OperationCancelled saat backfill di VM 2,8 GiB", "UpdateOne upsert 4.000 dok/batch memicu IXSCAN 162s & memutus heartbeat", "Ganti insert_many(..., ordered=False) + toleransi kode 11000 + retry", "Backfill 7 hari tuntas 50x lebih cepat"),
+            ("10", "MySQL Connection refused pada cold start docker compose down -v", "mysqladmin ping -h localhost pakai Unix socket saat temporary init server", "Ubah healthcheck ke --protocol=TCP -h 127.0.0.1 + retry PyMySQL", "Cold start down -v lulus 0 error"),
+            ("11", "dockerd restart & DAGFileProcessor terbunuh pada VM 2,8 GiB", "Build paralel 9 target & startup bersamaan Spark/Airflow/backfill lewati 2,8 GiB", "Build berurutan 3 image, startup bertahap, & PARSING_PROCESSES=1", "RAM steady ~1,57 GiB, Airflow healthy"),
+            ("12", "MongoServerSelectionError 2000ms & CLI Airflow berat di skrip uji", "countDocuments() scan penuh; default timeout mongosh 2s; CLI Airflow 180 MB", "Pakai estimatedDocumentCount(), timeout 30s, & cek Airflow via /health + SQL", "Skrip 6 tahap lulus [SELESAI - 0 ERROR]"),
         ],
-        col_widths=[0.8, 3.8, 4.0, 4.3, 3.5],
-        font_size=8.6,
+        col_widths=[0.7, 3.8, 4.0, 4.4, 3.5],
+        font_size=8.4,
     )
 
     # =========================================================================
-    # BAB 11 — KESIMPULAN, KEPATUHAN RUBRIK, DAN PERNYATAAN PENGGUNAAN AI
+    # BAB 11 — KESIMPULAN, PEMBAGIAN TIKET GITHUB, KEPATUHAN RUBRIK, & PERNYATAAN AI
     # =========================================================================
-    add_h1(doc, "11. KESIMPULAN, KEPATUHAN RUBRIK PENILAIAN, DAN PERNYATAAN AI")
+    add_h1(doc, "11. KESIMPULAN, KOLABORASI TIM (9 TIKET GITHUB), RUBRIK, DAN PERNYATAAN AI")
     add_h2(doc, "11.1 Kesimpulan")
     add_para(
         doc,
         "Pipeline siber-fisik end-to-end untuk Topik 4 Varian B (Fleet Telematics: Truk Logistik) telah berhasil "
-        "dibangun, diintegrasikan, dan diverifikasi tanpa error pada seluruh 12 layanan Docker Compose lokal. "
-        "Sistem memenuhi skala minimum (20 truk bergerak di 4 koridor jalan nyata Jawa Timur dengan laju 1 Hz, "
-        "backfill 7 hari penuh menghasilkan 148.128 dokumen mentah dan 142.499 fakta valid), mencapai akurasi "
-        "rekonsiliasi Data Quality 100,00% (0 FP, 0 FN) pada empat jenis gangguan, menjawab seluruh tantangan "
-        "signature secara streaming maupun batch (peringkat 20 pengemudi dari skor 100,00 hingga 53,12; efisiensi "
-        "armada 3,40 km/L; serta isolasi 21 episode penurunan BBM > 10% saat berhenti), dan lulus 10/10 pengujian "
-        "otomatis TDD serta 15/15 endpoint HTTP (200 OK).",
+        "dibangun, dioptimalkan untuk mesin lokal berkapasitas RAM 2,8 GiB, dan diverifikasi tanpa error pada "
+        "seluruh 14 layanan Docker Compose lokal (12 persisten + 2 one-shot). Sistem memenuhi seluruh ketentuan "
+        "skala minimum (20 truk bergerak di 4 koridor jalan nyata Jawa Timur dengan laju 1 Hz, backfill 7 hari "
+        "menghasilkan 148.128 dokumen mentah dan 142.499 fakta valid), mencapai akurasi rekonsiliasi Data Quality "
+        "100,00% (0 FP, 0 FN) pada empat jenis gangguan, menjawab seluruh tantangan signature secara streaming "
+        "maupun batch (peringkat 20 pengemudi dari skor 100,00 hingga 53,12; efisiensi armada 3,40 km/L; serta "
+        "isolasi 21 episode penurunan BBM > 10% saat berhenti), dan lulus 22/22 pengujian otomatis serta seluruh "
+        "13 endpoint API/health + halaman utama Dashboard.",
     )
 
-    add_h2(doc, "11.2 Matriks Kepatuhan terhadap Rubrik Penilaian (RUBRIK.md)")
+    add_h2(doc, "11.2 Pembagian Peran Tim & 9 Tiket Finalisasi GitHub Issues (F01–F09 · 30 Poin/Anggota)")
+    add_para(
+        doc,
+        "Untuk memastikan pembagian beban kerja seimbang (masing-masing 33,33% / 30 poin) dan jejak kontribusi "
+        "individu yang transparan pada repositori GitHub https://github.com/bimskuy1205/Tugas_Akhir_PID/issues, "
+        "pekerjaan finalisasi Minggu ke-6 dipetakan ke dalam sembilan GitHub Issues aktif (#1 hingga #9) yang "
+        "ditugaskan langsung kepada akun masing-masing anggota tim.",
+    )
+    add_table(
+        doc,
+        ["Issue", "Tiket", "Pemilik & Akun GitHub", "Bobot", "Ruang Lingkup & Bukti Verifikasi (DoD)"],
+        [
+            ("#1", "F01", "Bimo Satrio (@bimskuy1205)", "10 pt", "Verifikasi Docker Compose 14 layanan (12 persisten + 2 one-shot) & log docs/evidence/"),
+            ("#2", "F02", "Bimo Satrio (@bimskuy1205)", "10 pt", "Finalisasi Laporan Akhir akademis (Google Docs/Word) + refleksi individu"),
+            ("#3", "F03", "Bimo Satrio (@bimskuy1205)", "10 pt", "Rekaman Video Demo <= 5 menit (VS Code + Browser) & tautan video-demo.link"),
+            ("#4", "F04", "Shelly Pasaribu (@shellyayanoya)", "10 pt", "Validasi Master Data MySQL (5 tabel) & integritas Star Schema PostgreSQL 7 hari"),
+            ("#5", "F05", "Shelly Pasaribu (@shellyayanoya)", "10 pt", "Validasi Spark Structured Streaming (window 1m/15m, signature, & 21 alert BBM)"),
+            ("#6", "F06", "Shelly Pasaribu (@shellyayanoya)", "10 pt", "Finalisasi PPT Presentasi 11 slide Canva (slides.pdf) & refleksi individu"),
+            ("#7", "F07", "Vico Andhika Pratama (@vychoophy)", "10 pt", "Uji independen ETL Pandas & 4 aturan Data Quality (Precision 100%, Recall 100%)"),
+            ("#8", "F08", "Vico Andhika Pratama (@vychoophy)", "10 pt", "Validasi Apache Airflow DAG fleet_daily (scheduler healthy, catchup, idempotensi)"),
+            ("#9", "F09", "Vico Andhika Pratama (@vychoophy)", "10 pt", "Smoke test 13 API Dashboard lokal, 22/22 pengujian otomatis, & refleksi individu"),
+        ],
+        col_widths=[1.1, 1.1, 4.2, 1.3, 8.7],
+        font_size=8.6,
+    )
+
+    add_h2(doc, "11.3 Matriks Kepatuhan terhadap Rubrik Penilaian (RUBRIK.md)")
     add_table(
         doc,
         ["Komponen Penilaian", "Bobot", "Bukti Pemenuhan pada Proyek Ini"],
         [
             ("1. Progres Milestone (W1, W3, W5)", "25 poin", "Artefak lengkap per milestone (Word .docx & Google Docs) berikut bukti eksekusi nyata"),
-            ("2. Sistem Final — Core Stack & Skala", "25 poin", "12 layanan via docker compose up, 20 truk 1 Hz, backfill 7 hari, 4 aturan DQ 100%"),
+            ("2. Sistem Final — Core Stack & Skala", "25 poin", "14 layanan (12 persisten + 2 one-shot), 20 truk 1 Hz, backfill 7 hari, 4 aturan DQ 100%"),
             ("2. Sistem Final — Tantangan Signature", "10 poin", "Harsh braking/accel/overspeed, skor 0–100, & 21 alert penurunan BBM berhenti aktif"),
-            ("2. Sistem Final — Reprodusibilitas", "5 poin", "100% lokal tanpa cloud/API peta berbayar; protokol uji PowerShell/VS Code/Docker 0 error"),
-            ("3. Laporan + Presentasi & Video Demo", "20 poin", "Laporan lengkap (12 bab + kode + 4 gambar + 3 temuan + pernyataan AI), slides.pdf, video-demo.link"),
-            ("4. Kontribusi Individu", "15 poin", "Pembagian tiket 30 poin/anggota, kolaborasi GitHub, berkas refleksi/, & panduan tanya jawab"),
-            ("Bonus Opsional", "+5 poin", "10/10 unit & acceptance test otomatis (TDD), skrip uji 1-klik, & live preview publik Vercel"),
+            ("2. Sistem Final — Reprodusibilitas", "5 poin", "100% lokal (RAM 2,8 GiB), MySQL TCP healthcheck, staged boot, & skrip uji VS Code 0 error"),
+            ("3. Laporan + Presentasi & Video Demo", "20 poin", "Laporan 12 bab (14 cuplikan kode + 5 gambar), PPT Canva 11 slide, naskah & video demo 5 mnt"),
+            ("4. Kontribusi Individu", "15 poin", "9 GitHub Issues aktif (#1–#9, 30 pt/anggota), refleksi/, & panduan tanya jawab dosen"),
+            ("Bonus Opsional", "+5 poin", "22/22 unit & contract tests (0 skip), skrip verifikasi 6 tahap, & live preview Vercel"),
         ],
         col_widths=[4.6, 1.8, 10.0],
         font_size=9.0,
     )
 
-    add_h2(doc, "11.3 Pernyataan Penggunaan AI Generatif")
+    add_h2(doc, "11.4 Pernyataan Penggunaan AI Generatif")
     add_para(
         doc,
         "Sesuai kebijakan akademik mata kuliah Pengolahan dan Integrasi Data, kelompok menyatakan secara terbuka "
         "bahwa perangkat bantu AI generatif digunakan selama pengerjaan proyek untuk membantu penyusunan dokumen "
-        "spesifikasi teknis (spec.md) dan pemecahan tiket kerja (T01–T12), penyusunan serta optimasi kerangka kode "
-        "layanan Python/SQL/Docker, diagnosis kendala integrasi runtime (seperti variable shadowing cursor, "
-        "watermark PySpark, dan deduplikasi metrik DQ), serta perapian tata letak dokumentasi. Seluruh baris kode "
-        "telah dijalankan, diuji secara langsung pada stack Docker Compose lokal, diverifikasi angkanya terhadap "
+        "spesifikasi teknis (spec.md) dan pemecahan tiket kerja (T01–T12 serta F01–F09), penyusunan serta optimasi "
+        "kerangka kode layanan Python/SQL/Docker, diagnosis kendala integrasi runtime (seperti variable shadowing "
+        "cursor, watermark PySpark, optimasi insert_many MongoDB, healthcheck TCP MySQL 8, dan deduplikasi metrik "
+        "DQ), serta perapian tata letak dokumentasi. Seluruh baris kode telah dijalankan, diuji secara langsung pada "
+        "stack Docker Compose lokal di Terminal VS Code hingga berstatus 0 error, diverifikasi angkanya terhadap "
         "kueri database aktual, serta dikuasai sepenuhnya oleh masing-masing anggota tim untuk sesi tanya jawab dosen.",
     )
 
@@ -1174,13 +1241,15 @@ docker compose stop""",
         [
             ("Mata Kuliah / Kelas", "Pengolahan dan Integrasi Data (PID) — Kelas PID-C"),
             ("Topik & Varian", "Topik 4 Varian B — Fleet Telematics (Armada Truk Logistik Antarkota)"),
-            ("Repositori GitHub", "https://github.com/bimskuy1205/Tugas_Akhir_PID"),
+            ("Repositori GitHub (Commit 30730e4)", "https://github.com/bimskuy1205/Tugas_Akhir_PID"),
+            ("Daftar 9 Tiket Finalisasi (F01–F09)", "https://github.com/bimskuy1205/Tugas_Akhir_PID/issues"),
+            ("Presentasi Canva (11 Slide Editable)", "https://canva.link/wk9frjholfaf3w2"),
             ("Live Preview Dashboard (Vercel)", "https://tugas-akhir-pid.vercel.app (snapshot terverifikasi warehouse 7 hari)"),
-            ("Paket Arsip Pengumpulan", "Proyek_Akhir_PID_4B_FINAL.zip (kode lengkap, Docker, docs, slides.pdf, deliverables)"),
-            ("Skrip Pengujian Otomatis", "demo_individu.ps1 & tests/test_domain.py (10 unit & acceptance tests)"),
+            ("Paket Arsip Pengumpulan", "Proyek_Akhir_PID_4B_FINAL.zip (kode lengkap, Docker, docs, naskah video, deliverables)"),
+            ("Skrip & Log Bukti Verifikasi VS Code", "scripts/run_demo_vscode.sh · docs/evidence/run_20261204T192423Z_0aba403.log (22/22 OK)"),
         ],
-        col_widths=[5.2, 11.2],
-        font_size=9.2,
+        col_widths=[5.4, 11.0],
+        font_size=9.1,
     )
     add_numbered_item(doc, "1.", "Dokumen Akademik PID: ", "Ketentuan Proyek Akhir PID, Rubrik Penilaian (RUBRIK.md), dan Spesifikasi Topik 4 Fleet Telematics (TOPIK-4.md), Fakultas Ilmu Komputer, Universitas Brawijaya, 2026.")
     add_numbered_item(doc, "2.", "Atribusi Geometri Jalan: ", "OpenStreetMap Contributors (ODbL 1.0), diarahkan melalui Open Source Routing Machine (OSRM) dan disederhanakan dengan algoritma Douglas-Peucker (toleransi 25 meter).")

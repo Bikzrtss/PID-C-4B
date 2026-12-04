@@ -66,16 +66,19 @@ Agar struktur proyek mudah dipahami seluruh anggota tim maupun dosen penguji, be
 
 ```text
 Tugas_Akhir_PID/
-├── docker-compose.yml            # Cetak biru utama yang menyalakan seluruh 12 layanan lokal sekaligus
+├── docker-compose.yml            # Cetak biru utama yang menyalakan seluruh 14 layanan (12 persisten + 2 one-shot)
 ├── .env.example                  # Contoh konfigurasi kredensial lokal (disalin menjadi .env sebelum run)
 ├── requirements.txt              # Daftar pustaka Python untuk layanan inti (Flask, Pandas, Kafka, MQTT, dll.)
-├── demo_individu.ps1             # Skrip PowerShell 1-klik untuk menguji seluruh tahapan demo & membuka web
+├── scripts/run_demo_vscode.sh    # Skrip verifikasi 6 tahap 1-klik untuk Terminal VS Code (Bash/WSL/DevContainer)
+├── demo_individu.ps1             # Skrip PowerShell alternatif untuk verifikasi di Windows host
 ├── vercel.json                   # Konfigurasi hosting preview publik Dashboard di Vercel
 ├── README.md                     # Panduan utama (berkas yang sedang Anda baca)
 ├── laporan.md                    # Laporan akhir lengkap 15 bab (sumber utama laporan proyek)
+├── NASKAH_VIDEO_DEMO_5MENIT_PID_4B.md  # Naskah lengkap detik-per-detik video demo 5 menit di VS Code
+├── ISIAN_LENGKAP_PPT_CANVA_PID_4B.md   # Teks lengkap 11 slide PPT siap copas & tersinkron ke Canva
 ├── spec.md                       # Spesifikasi kontrak teknis proyek (hasil tahap /to-specs)
 ├── RUBRIK.md & TOPIK-4.md        # Dokumen acuan rubrik penilaian & ketentuan Topik 4 dari dosen
-├── slides.pdf                    # Materi presentasi final (10 slide 16:9)
+├── slides.pdf                    # Materi presentasi final (Canva editable: https://canva.link/wk9frjholfaf3w2)
 ├── video-demo.link               # Tautan rekaman video demo Unlisted (maksimal 5 menit)
 ├── AGENT.md & AGENTS.md          # Aturan kerja & catatan alur rekayasa proyek
 │
@@ -87,7 +90,7 @@ Tugas_Akhir_PID/
 │   ├── mqtt_to_kafka.py          # Jembatan (bridge) yang meneruskan pesan MQTT ke Kafka dengan manual ACK
 │   ├── kafka_to_mongo.py         # Pengarsip pesan mentah dari Kafka ke MongoDB (raw_events & raw_invalid)
 │   ├── spark_stream.py           # Spark Structured Streaming: window 1m/15m, watermark 120s, & alert real-time
-│   └── dashboard.py              # Server Web Flask & 14 REST API (peta SVG lokal, KPI live, & analitik 7 hari)
+│   └── dashboard.py              # Server Web Flask & 13 API/health endpoints + '/' HTML (peta SVG lokal, KPI live, & analitik 7 hari)
 │
 ├── dags/
 │   └── fleet_daily.py            # Airflow DAG terjadwal (01:00 WIB) + ETL Pandas per-chunk + 4 aturan Data Quality
@@ -108,7 +111,8 @@ Tugas_Akhir_PID/
 │   └── mosquitto.conf            # Konfigurasi broker MQTT Mosquitto (port 1883, persistensi data)
 │
 ├── tests/
-│   └── test_domain.py            # 10 pengujian otomatis (TDD) untuk memvalidasi rumus domain & batas aturan
+│   ├── test_domain.py            # 10 unit & acceptance tests (TDD) rumus domain & batas aturan
+│   └── test_etl_and_api.py       # 12 test kontrak ETL, Data Quality, Docker 14 layanan, 13 API, & snapshot JSON (total 22/22 OK)
 │
 ├── public/                       # Paket tampilan statis + snapshot JSON terverifikasi untuk preview Vercel
 ├── scripts/
@@ -169,21 +173,21 @@ bash buat_tiket_pid_4b.sh
 ### Langkah 4 — Perintah Uji Per Peran (Untuk Presentasi Kelompok 3 Orang)
 
 * **Anggota A (Bimo — Infrastruktur, Simulator, MQTT, Kafka, MongoDB):**
-  ```powershell
-  docker compose ps
+  ```bash
+  docker compose ps -a
   docker compose logs --tail=6 simulator mqtt-bridge raw-writer
-  docker compose exec -T mongo mongosh -u fleet_app -p change-me-mongo-locally --authenticationDatabase admin fleet --quiet --eval "printjson({raw_events_count: db.raw_events.countDocuments(), raw_invalid_count: db.raw_invalid.countDocuments()})"
+  docker compose exec -T mongo mongosh "mongodb://fleet_app:change-me-mongo-locally@127.0.0.1:27017/fleet?authSource=admin&serverSelectionTimeoutMS=30000" --quiet --eval "printjson({raw_events: db.raw_events.estimatedDocumentCount(), raw_invalid: db.raw_invalid.estimatedDocumentCount()})"
   ```
 * **Anggota B (Shelly — MySQL Master, Spark Streaming, Star Schema, Analisis 7 Hari):**
-  ```powershell
-  docker compose exec -T mysql mysql -ufleet_app -pchange-me-locally fleet -e "SELECT * FROM thresholds;"
+  ```bash
+  docker compose exec -T -e MYSQL_PWD=change-me-locally mysql mysql -ufleet_app fleet -e "SELECT * FROM thresholds;"
   docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT window_minutes, COUNT(*) AS rows, ROUND(AVG(avg_speed_kmh)::numeric,2) AS avg_kmh FROM realtime_windows GROUP BY window_minutes ORDER BY window_minutes;"
   docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT signature_type, COUNT(*) AS total FROM realtime_signatures GROUP BY signature_type ORDER BY total DESC;"
   ```
-* **Anggota C (Rekan 2 — Airflow DAG, Data Quality 4 Aturan, Dashboard, Unit Test):**
-  ```powershell
+* **Anggota C (Vico — Airflow DAG, Data Quality 4 Aturan, Dashboard, 22 Pengujian Otomatis):**
+  ```bash
   docker compose exec -T dashboard python -m unittest discover -s tests -v
-  docker compose exec -T airflow-webserver airflow dags list-runs -d fleet_daily
+  curl -fsS http://localhost:8080/health
   docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "WITH latest_runs AS (SELECT DISTINCT ON (interval_start) run_id FROM dq_runs ORDER BY interval_start, completed_at DESC) SELECT m.rule_name, SUM(m.injected_count) AS injected, SUM(m.detected_count) AS detected, SUM(m.true_positive_count) AS tp, SUM(m.false_positive_count) AS fp, SUM(m.false_negative_count) AS fn FROM dq_rule_metrics m JOIN latest_runs lr USING (run_id) GROUP BY m.rule_name ORDER BY m.rule_name;"
   ```
 
@@ -207,9 +211,9 @@ docker compose down -v
 | Komponen Rubrik | Bobot | Pemenuhan & Bukti pada Repositori Ini |
 | :--- | :---: | :--- |
 | **1. Progres (W1, W3, W5)** | **25** | Tersedia dokumen lengkap per milestone (Word `.docx` di `deliverables/` & Google Docs): `Milestone_W1_Proposal`, `Milestone_W3_Checkpoint1`, `Milestone_W5_Checkpoint2`, dan `Milestone_W6_Final`. |
-| **2. Sistem Final — Core Stack & Skala** | **25** | 12 layanan berjalan via `docker compose up`, 20 truk @ 1 Hz, backfill 7 hari (`148.128` raw $\rightarrow$ `142.499` valid), dan 4 aturan Data Quality terdeteksi dengan **Precision 100% & Recall 100%**. |
+| **2. Sistem Final — Core Stack & Skala** | **25** | 14 layanan (12 persisten + 2 *one-shot*) berjalan via `docker compose up`, 20 truk @ 1 Hz, backfill 7 hari (`148.128` raw $\rightarrow$ `142.499` valid), dan 4 aturan Data Quality terdeteksi dengan **Precision 100% & Recall 100%**. |
 | **2. Sistem Final — Tantangan Signature** | **10** | Deteksi *harsh braking* (`< -3.5`), *harsh acceleration* (`> 3.0`), *overspeed* (`> 90.0`), skor harian & 7 hari (`DRV-007` 100,00 s/d `DRV-020` 53,12), serta 21 episode alert penurunan BBM `> 10%` saat berhenti `<= 5 menit`. |
-| **2. Sistem Final — Reprodusibilitas** | **5** | Tidak bergantung API peta berbayar atau cloud; skema SQL & backfill 7 hari berjalan otomatis saat boot pertama. |
-| **3. Laporan + Presentasi & Video Demo** | **20** | `laporan.md` + `deliverables/Laporan_PID_4B.docx` (15 bab + 3 temuan berbasis data + pernyataan AI), `slides.pdf` (10 halaman), `video-demo.link`, dan skrip demo 1-klik `demo_individu.ps1`. |
-| **4. Kontribusi Individu** | **15** | Pembagian tiket berimbang (30 poin/orang), berkas refleksi individu di `refleksi/`, serta panduan modifikasi kecil saat tanya jawab dosen. |
-| **Bonus Opsional** | **+5** | Pengujian otomatis 10 unit & acceptance test TDD (`tests/test_domain.py`), verifikasi 15 endpoint HTTP, serta *live showcase* publik di Vercel (`https://tugas-akhir-pid.vercel.app`). |
+| **2. Sistem Final — Reprodusibilitas** | **5** | Tidak bergantung API peta berbayar atau cloud; MySQL TCP healthcheck, startup bertahap hemat RAM (2,8 GiB), backfill `insert_many`, serta skrip verifikasi 6 tahap `bash scripts/run_demo_vscode.sh` (0 error). |
+| **3. Laporan + Presentasi & Video Demo** | **20** | `laporan.md` + Google Docs/Word `Laporan_PID_4B` (12 bab + cuplikan kode + 5 gambar + 3 temuan + pernyataan AI), Presentasi Canva 11 slide (`https://canva.link/wk9frjholfaf3w2`), `NASKAH_VIDEO_DEMO_5MENIT_PID_4B.md`, & `video-demo.link`. |
+| **4. Kontribusi Individu** | **15** | 9 GitHub Issues aktif (`#1`–`#9`, `F01–F09`, 30 poin/anggota untuk `@bimskuy1205`, `@shellyayanoya`, `@vychoophy`), berkas refleksi individu di `refleksi/`, serta cheat-sheet tanya jawab dosen. |
+| **Bonus Opsional** | **+5** | **22/22 pengujian otomatis lulus** (`tests/test_domain.py` + `tests/test_etl_and_api.py`, 0 skip), 13 endpoint API + `/` HTML terverifikasi, serta *live showcase* publik di Vercel (`https://tugas-akhir-pid.vercel.app`). |

@@ -87,8 +87,9 @@ for i in $(seq 1 45); do
 done
 
 docker compose logs --tail=10 simulator mqtt-bridge raw-writer spark
-docker compose exec -T mongo mongosh -u "$MONGO_USER" -p "$MONGO_PASS" \
-  --authenticationDatabase admin fleet --quiet --eval \
+docker compose exec -T mongo mongosh \
+  "mongodb://${MONGO_USER}:${MONGO_PASS}@127.0.0.1:27017/fleet?authSource=admin&serverSelectionTimeoutMS=30000&connectTimeoutMS=30000" \
+  --quiet --eval \
   "printjson({raw_events: db.raw_events.estimatedDocumentCount(), raw_invalid: db.raw_invalid.estimatedDocumentCount(), sample: db.raw_events.findOne({}, {_id:0, 'payload.event_id':1, 'payload.vehicle_id':1, 'payload.timestamp':1, 'payload.data.speed_kmh':1, 'payload.data.fuel_l':1})})"
 
 echo ""
