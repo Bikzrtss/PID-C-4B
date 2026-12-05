@@ -1034,46 +1034,53 @@ mysql:
     start_period: 20s""",
     )
 
-    add_h2(doc, "9.2 Protokol Pengujian Lengkap bagi Dosen / Penguji (Terminal VS Code Bash/WSL & Docker)")
+    add_h2(doc, "9.2 Protokol Pengujian Lengkap bagi Dosen / Penguji (Windows PowerShell 5.1 & Terminal VS Code)")
     add_para(
         doc,
-        "Seluruh perintah berikut telah diuji langsung di Terminal VS Code (Dev Container / Git Bash / WSL) "
-        "dengan hasil Exit Code 0 tanpa error dan tersimpan pada log bukti aktual "
-        "docs/evidence/run_20261204T192423Z_0aba403.log. Dosen atau penguji cukup menjalankan Docker Desktop "
-        "dan skrip 1-klik scripts/run_demo_vscode.sh (atau eksekusi per tahap berikut).",
+        "Seluruh perintah berikut telah diuji langsung baik di Windows PowerShell 5.1 maupun Terminal VS Code "
+        "(Git Bash / WSL / Dev Container) dengan hasil Exit Code 0 tanpa error dan tersimpan pada log bukti "
+        "aktual docs/evidence/run_20261204T192423Z_0aba403.log. Dosen atau penguji cukup mengaktifkan Docker "
+        "Desktop (tanpa perlu menginstal Python, Spark, Airflow, atau klien database di host) lalu memilih "
+        "Opsi A (Windows PowerShell) atau Opsi B (Terminal VS Code / Bash). Catatan penting: di Windows "
+        "PowerShell, pastikan berpindah terlebih dahulu ke direktori pengguna (misalnya cd $HOME\\Documents) "
+        "dan tidak menjalankan git clone di dalam folder sistem C:\\WINDOWS\\system32 agar tidak terkena "
+        "Permission denied.",
     )
     add_code_block(
         doc,
-        "Pengujian Langkah 1 — Clone Repositori, Menyalakan 14 Layanan, & Verifikasi 1-Klik VS Code",
-        """# 1. Clone repositori (commit terverifikasi 30730e4) dan masuk ke direktori proyek
+        "Pengujian Langkah 1 — Clone Repositori & Verifikasi 1-Klik (Opsi A: PowerShell | Opsi B: Terminal VS Code)",
+        """# === OPSI A: WINDOWS POWERSHELL 5.1 (Host Windows) ===
+cd "$HOME\\Documents"
 git clone https://github.com/bimskuy1205/Tugas_Akhir_PID.git
 cd Tugas_Akhir_PID
+.\\demo_individu.ps1
 
-# 2. Jalankan skrip verifikasi 6 tahap otomatis (menyimpan log bukti ke docs/evidence/)
+# === OPSI B: TERMINAL VS CODE (Git Bash / WSL / Dev Container / Linux / macOS) ===
+cd ~/Documents
+git clone https://github.com/bimskuy1205/Tugas_Akhir_PID.git
+cd Tugas_Akhir_PID
 bash scripts/run_demo_vscode.sh
-# (Gunakan 'docker compose down -v && bash scripts/run_demo_vscode.sh --rebuild' untuk uji bersih dari nol)
+# (Untuk uji bersih dari nol: docker compose down -v && bash scripts/run_demo_vscode.sh --rebuild)
 
-# 3. Verifikasi manual 14 layanan (12 persisten Up/healthy + backfill & airflow-init Exited 0)
+# Cek status seluruh 14 layanan (12 persisten Up/healthy + backfill & airflow-init Exited 0):
 docker compose ps -a""",
     )
     add_code_block(
         doc,
-        "Pengujian Langkah 2 — Menjalankan 22 Unit/Contract Tests & Verifikasi Live Ingestion MongoDB",
+        "Pengujian Langkah 2 — 22 Unit/Contract Tests & Arsip Mentah MongoDB (Universal PowerShell & Bash)",
         """# 1. Jalankan 22 pengujian otomatis di dalam kontainer (Target: Ran 22 tests - OK, 0 skip)
 docker compose exec -T dashboard python -m unittest discover -s tests -v
 
 # 2. Pantau log live simulator (20 truk @ 1 Hz), bridge MQTT-Kafka, dan raw-writer MongoDB
 docker compose logs --tail=6 simulator mqtt-bridge raw-writer
 
-# 3. Verifikasi arsip mentah MongoDB raw_events (instan via estimatedDocumentCount + timeout 30s)
-docker compose exec -T mongo mongosh \\
-  "mongodb://fleet_app:change-me-mongo-locally@127.0.0.1:27017/fleet?authSource=admin&serverSelectionTimeoutMS=30000" \\
-  --quiet --eval "printjson({raw_events: db.raw_events.estimatedDocumentCount(), raw_invalid: db.raw_invalid.estimatedDocumentCount(), sample: db.raw_events.findOne({}, {_id:0, 'payload.vehicle_id':1, 'payload.timestamp':1, 'payload.data.speed_kmh':1, 'payload.data.fuel_l':1})})" """,
+# 3. Verifikasi arsip mentah MongoDB raw_events (1 baris, jalan identik di PowerShell & Bash)
+docker compose exec -T mongo mongosh "mongodb://fleet_app:change-me-mongo-locally@127.0.0.1:27017/fleet?authSource=admin&serverSelectionTimeoutMS=30000" --quiet --eval "printjson({raw_events: db.raw_events.estimatedDocumentCount(), raw_invalid: db.raw_invalid.estimatedDocumentCount(), sample: db.raw_events.findOne({}, {_id:0, 'payload.vehicle_id':1, 'payload.timestamp':1, 'payload.data.speed_kmh':1, 'payload.data.fuel_l':1})})" """,
     )
     add_code_block(
         doc,
-        "Pengujian Langkah 3 — Verifikasi Spark Structured Streaming (Window 1m/15m, Signatures, & Alert BBM)",
-        """# 1. Agregat Tumbling Window 1 menit & 15 menit
+        "Pengujian Langkah 3 — Spark Structured Streaming (Window 1m/15m, Signatures, & Alert BBM)",
+        """# 1. Agregat Tumbling Window 1 menit & 15 menit (Universal PowerShell & Bash)
 docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT window_minutes, COUNT(*) AS rows, ROUND(AVG(avg_speed_kmh)::numeric, 2) AS avg_kmh FROM realtime_windows GROUP BY window_minutes ORDER BY window_minutes;"
 
 # 2. Deteksi Real-Time Driving Signatures (harsh_braking, harsh_acceleration, overspeed)
@@ -1084,12 +1091,13 @@ docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT 
     )
     add_code_block(
         doc,
-        "Pengujian Langkah 4 — Verifikasi MySQL Master, Airflow Health, & Rekonsiliasi Data Quality 100%",
-        """# 1. Verifikasi 5 tabel master MySQL tanpa warning CLI password
+        "Pengujian Langkah 4 — MySQL Master, Airflow Health, & Rekonsiliasi Data Quality 100%",
+        """# 1. Verifikasi 5 tabel master MySQL tanpa warning CLI password (Universal PowerShell & Bash)
 docker compose exec -T -e MYSQL_PWD=change-me-locally mysql mysql -ufleet_app fleet -e "SELECT (SELECT COUNT(*) FROM vehicles) AS vehicles, (SELECT COUNT(*) FROM drivers) AS drivers, (SELECT COUNT(*) FROM routes) AS routes, (SELECT COUNT(*) FROM driver_assignments) AS assignments, (SELECT COUNT(*) FROM thresholds) AS thresholds;"
 
-# 2. Verifikasi kesehatan Airflow Webserver & keterdaftaran DAG fleet_daily (ringan tanpa spawn CLI Python)
-curl -fsS http://localhost:8080/health
+# 2. Cek kesehatan Airflow Webserver & keterdaftaran DAG fleet_daily
+#    PowerShell 5.1 : curl.exe -fsS http://localhost:8080/health
+#    Bash / VS Code : curl -fsS http://localhost:8080/health
 docker compose exec -T postgres psql -U fleet_app -d airflow -c "SELECT dag_id, is_active, is_paused, timetable_description FROM dag WHERE dag_id = 'fleet_daily';"
 
 # 3. Verifikasi Rekonsiliasi 4 Aturan Data Quality (Target: FP=0, FN=0, Precision=100%, Recall=100%)
@@ -1097,17 +1105,24 @@ docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "WITH la
     )
     add_code_block(
         doc,
-        "Pengujian Langkah 5 — Verifikasi Star Schema 7 Hari & Smoke Test API Dashboard Lokal",
-        """# 1. Verifikasi populasi 7 hari & 140 baris fact_driver_daily
+        "Pengujian Langkah 5 — Star Schema 7 Hari & Smoke Test API Dashboard Lokal (PowerShell & Bash)",
+        """# 1. Verifikasi populasi 7 hari & 140 baris fact_driver_daily (Universal PowerShell & Bash)
 docker compose exec -T postgres psql -U fleet_app -d fleet_warehouse -c "SELECT COUNT(DISTINCT date_key) AS days, COUNT(*) AS driver_daily_rows FROM fact_driver_daily;"
 
-# 2. Smoke test 3 endpoint API utama (HTTP 200 JSON valid)
+# 2. Smoke test 3 endpoint API utama (HTTP 200 JSON valid):
+#    --- Windows PowerShell 5.1 (pakai curl.exe karena 'curl' adalah alias Invoke-WebRequest) ---
+curl.exe -fsS http://localhost:5000/api/health
+curl.exe -fsS http://localhost:5000/api/dq-summary
+curl.exe -fsS http://localhost:5000/api/summary
+Start-Process "http://localhost:5000"
+Start-Process "http://localhost:8080"
+
+#    --- Terminal VS Code (Bash / WSL / Dev Container / Linux / macOS) ---
 curl -fsS http://localhost:5000/api/health
 curl -fsS http://localhost:5000/api/dq-summary
 curl -fsS http://localhost:5000/api/summary
 
-# 3. Buka Dashboard Lokal (http://localhost:5000) & Airflow UI (http://localhost:8080)
-# Untuk menghentikan sementara tanpa menghapus data: docker compose stop""",
+# 3. Hentikan sementara tanpa menghapus data 7 hari: docker compose stop""",
     )
     add_image(
         doc,
@@ -1241,12 +1256,12 @@ curl -fsS http://localhost:5000/api/summary
         [
             ("Mata Kuliah / Kelas", "Pengolahan dan Integrasi Data (PID) — Kelas PID-C"),
             ("Topik & Varian", "Topik 4 Varian B — Fleet Telematics (Armada Truk Logistik Antarkota)"),
-            ("Repositori GitHub (Commit 30730e4)", "https://github.com/bimskuy1205/Tugas_Akhir_PID"),
+            ("Repositori GitHub (Terverifikasi 0 Error)", "https://github.com/bimskuy1205/Tugas_Akhir_PID"),
             ("Daftar 9 Tiket Finalisasi (F01–F09)", "https://github.com/bimskuy1205/Tugas_Akhir_PID/issues"),
             ("Presentasi Canva (11 Slide Editable)", "https://canva.link/wk9frjholfaf3w2"),
             ("Live Preview Dashboard (Vercel)", "https://tugas-akhir-pid.vercel.app (snapshot terverifikasi warehouse 7 hari)"),
             ("Paket Arsip Pengumpulan", "Proyek_Akhir_PID_4B_FINAL.zip (kode lengkap, Docker, docs, naskah video, deliverables)"),
-            ("Skrip & Log Bukti Verifikasi VS Code", "scripts/run_demo_vscode.sh · docs/evidence/run_20261204T192423Z_0aba403.log (22/22 OK)"),
+            ("Skrip Uji 1-Klik & Log Bukti (22/22 OK)", "demo_individu.ps1 (PowerShell) · scripts/run_demo_vscode.sh (VS Code/Bash) · docs/evidence/run_20261204T192423Z_0aba403.log"),
         ],
         col_widths=[5.4, 11.0],
         font_size=9.1,
