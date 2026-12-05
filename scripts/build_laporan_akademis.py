@@ -1037,23 +1037,24 @@ mysql:
     add_h2(doc, "9.2 Protokol Pengujian Lengkap bagi Dosen / Penguji (Windows PowerShell 5.1 & Terminal VS Code)")
     add_para(
         doc,
-        "Seluruh perintah berikut telah diuji langsung baik di Windows PowerShell 5.1 maupun Terminal VS Code "
-        "(Git Bash / WSL / Dev Container) dengan hasil Exit Code 0 tanpa error dan tersimpan pada log bukti "
-        "aktual docs/evidence/run_20261204T192423Z_0aba403.log. Dosen atau penguji cukup mengaktifkan Docker "
-        "Desktop (tanpa perlu menginstal Python, Spark, Airflow, atau klien database di host) lalu memilih "
-        "Opsi A (Windows PowerShell) atau Opsi B (Terminal VS Code / Bash). Catatan penting: di Windows "
-        "PowerShell, pastikan berpindah terlebih dahulu ke direktori pengguna (misalnya cd $HOME\\Documents) "
-        "dan tidak menjalankan git clone di dalam folder sistem C:\\WINDOWS\\system32 agar tidak terkena "
-        "Permission denied.",
+        "Seluruh perintah berikut telah diuji langsung baik di Windows PowerShell 5.1 (dengan kebijakan bawaan "
+        "Windows ExecutionPolicy Undefined/Restricted) maupun Terminal VS Code (Git Bash / WSL / Dev Container) "
+        "dengan hasil Exit Code 0 tanpa error. Dosen atau penguji cukup mengaktifkan Docker Desktop (tanpa perlu "
+        "menginstal Python, Spark, Airflow, atau klien database di host) lalu memilih Opsi A (Windows PowerShell "
+        "memakai .\\demo_individu.cmd agar 100% bebas blokir ExecutionPolicy tanpa hak Administrator) atau Opsi B "
+        "(Terminal VS Code / Bash memakai bash scripts/run_demo_vscode.sh). Catatan penting: di Windows PowerShell, "
+        "pastikan berpindah terlebih dahulu ke direktori pengguna (cd \"$HOME\\Documents\") dan tidak menjalankan "
+        "git clone di dalam folder sistem C:\\WINDOWS\\system32 agar tidak terkena Permission denied.",
     )
     add_code_block(
         doc,
         "Pengujian Langkah 1 — Clone Repositori & Verifikasi 1-Klik (Opsi A: PowerShell | Opsi B: Terminal VS Code)",
-        """# === OPSI A: WINDOWS POWERSHELL 5.1 (Host Windows) ===
+        """# === OPSI A: WINDOWS POWERSHELL 5.1 / CMD (Bebas ExecutionPolicy & Tanpa Admin) ===
 cd "$HOME\\Documents"
 git clone https://github.com/bimskuy1205/Tugas_Akhir_PID.git
 cd Tugas_Akhir_PID
-.\\demo_individu.ps1
+.\\demo_individu.cmd
+# (Tambahkan --rebuild jika ingin membangun ulang 3 image Docker dari kode terbaru)
 
 # === OPSI B: TERMINAL VS CODE (Git Bash / WSL / Dev Container / Linux / macOS) ===
 cd ~/Documents
@@ -1261,7 +1262,7 @@ curl -fsS http://localhost:5000/api/summary
             ("Presentasi Canva (11 Slide Editable)", "https://canva.link/wk9frjholfaf3w2"),
             ("Live Preview Dashboard (Vercel)", "https://tugas-akhir-pid.vercel.app (snapshot terverifikasi warehouse 7 hari)"),
             ("Paket Arsip Pengumpulan", "Proyek_Akhir_PID_4B_FINAL.zip (kode lengkap, Docker, docs, naskah video, deliverables)"),
-            ("Skrip Uji 1-Klik & Log Bukti (22/22 OK)", "demo_individu.ps1 (PowerShell) · scripts/run_demo_vscode.sh (VS Code/Bash) · docs/evidence/run_20261204T192423Z_0aba403.log"),
+            ("Skrip Uji 1-Klik & Log Bukti (22/22 OK)", "demo_individu.cmd (Windows PowerShell/CMD bebas ExecutionPolicy) · scripts/run_demo_vscode.sh (VS Code/Bash) · docs/evidence/run_20261204T192423Z_0aba403.log"),
         ],
         col_widths=[5.4, 11.0],
         font_size=9.1,

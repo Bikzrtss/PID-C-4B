@@ -70,7 +70,8 @@ Tugas_Akhir_PID/
 ├── .env.example                  # Contoh konfigurasi kredensial lokal (disalin menjadi .env sebelum run)
 ├── requirements.txt              # Daftar pustaka Python untuk layanan inti (Flask, Pandas, Kafka, MQTT, dll.)
 ├── scripts/run_demo_vscode.sh    # Skrip verifikasi 6 tahap 1-klik untuk Terminal VS Code (Bash/WSL/DevContainer)
-├── demo_individu.ps1             # Skrip PowerShell alternatif untuk verifikasi di Windows host
+├── demo_individu.cmd             # Skrip 1-klik Windows PowerShell 5.1 & CMD (bebas blokir ExecutionPolicy!)
+├── demo_individu.ps1             # Skrip PowerShell alternatif jika ExecutionPolicy RemoteSigned aktif
 ├── vercel.json                   # Konfigurasi hosting preview publik Dashboard di Vercel
 ├── README.md                     # Panduan utama (berkas yang sedang Anda baca)
 ├── laporan.md                    # Laporan akhir lengkap 15 bab (sumber utama laporan proyek)
