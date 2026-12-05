@@ -4,7 +4,12 @@ from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import random
+import sys
 import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
+if (ROOT / "src").is_dir() and str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
 
 from app.domain import (
     DRIVER_RISK_TIER,
@@ -16,8 +21,6 @@ from app.domain import (
     signature_types,
 )
 from app.routes_data import CITY_LANDMARKS, DRIVER_NAMES, LICENSE_PLATES, ROUTES
-
-ROOT = Path(__file__).resolve().parent.parent
 
 
 class DataQualityAndPipelineContractTests(unittest.TestCase):
@@ -150,7 +153,10 @@ class DataQualityAndPipelineContractTests(unittest.TestCase):
             self.assertIn(f"  {svc}", compose_text)
 
     def test_flask_dashboard_exposes_13_api_and_health_endpoints_plus_index(self) -> None:
-        dash_text = (ROOT / "app" / "dashboard.py").read_text(encoding="utf-8")
+        dash_path = ROOT / "app" / "dashboard.py"
+        if not dash_path.exists():
+            dash_path = ROOT / "src" / "app" / "dashboard.py"
+        dash_text = dash_path.read_text(encoding="utf-8")
         expected_routes = [
             '@app.get("/")',
             '@app.get("/healthz")',

@@ -27,8 +27,8 @@ RUN useradd --create-home --home-dir /opt/airflow --uid 50000 --gid 0 airflow \
     && mkdir -p /opt/airflow/dags /opt/airflow/app /opt/airflow/logs /data \
     && chown -R 50000:0 /opt/airflow /data
 
-COPY --chown=50000:0 app /opt/airflow/app
-COPY --chown=50000:0 dags /opt/airflow/dags
+COPY --chown=50000:0 src/app /opt/airflow/app
+COPY --chown=50000:0 src/dags /opt/airflow/dags
 
 RUN printf '#!/usr/bin/env bash\nset -e\nif [ "${1}" = "version" ] && [ "${_AIRFLOW_DB_MIGRATE}" = "true" ]; then\n  airflow db migrate\n  if [ "${_AIRFLOW_WWW_USER_CREATE}" = "true" ]; then\n    airflow users create --username "${_AIRFLOW_WWW_USER_USERNAME:-admin}" --password "${_AIRFLOW_WWW_USER_PASSWORD:-admin}" --firstname "${_AIRFLOW_WWW_USER_FIRSTNAME:-PID}" --lastname "${_AIRFLOW_WWW_USER_LASTNAME:-Admin}" --role Admin --email "${_AIRFLOW_WWW_USER_EMAIL:-admin@example.local}" || true\n  fi\nfi\nexec airflow "$@"\n' > /entrypoint.sh \
     && chmod +x /entrypoint.sh

@@ -1,12 +1,26 @@
+# ==============================================================================
+# Proyek Akhir Pengolahan dan Integrasi Data (PID) — Topik 4 Varian B
+# Fleet Telematics: Truk Logistik (Pipeline Siber-Fisik End-to-End · 14 Layanan)
+#
+# Dapat langsung dijalankan dari nol setelah `git clone` cukup dengan:
+#   docker compose up -d
+# (Otomatis membaca default lokal aman dari .env.example; buat berkas .env
+#  jika ingin menimpa kredensial lokal — jangan pernah meng-commit .env.)
+# ==============================================================================
 name: pid4b-fleet
+
+x-env-files: &default-env-files
+  - path: .env.example
+    required: true
+  - path: .env
+    required: false
 
 x-app: &app
   image: pid4b-app:latest
   build:
     context: .
-    dockerfile: docker/app.Dockerfile
-  env_file:
-    - .env
+    dockerfile: src/docker/app.Dockerfile
+  env_file: *default-env-files
   networks:
     - fleet
 
@@ -14,9 +28,8 @@ x-airflow: &airflow
   image: pid4b-airflow:latest
   build:
     context: .
-    dockerfile: docker/airflow.Dockerfile
-  env_file:
-    - .env
+    dockerfile: src/docker/airflow.Dockerfile
+  env_file: *default-env-files
   environment: &airflow-environment
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__CORE__LOAD_EXAMPLES: "false"
@@ -27,18 +40,18 @@ x-airflow: &airflow
     AIRFLOW__SCHEDULER__PARSING_PROCESSES: "1"
     AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "120"
     AIRFLOW__SCHEDULER__MIN_FILE_PROCESS_INTERVAL: "60"
-    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/airflow
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-fleet_app}:${POSTGRES_PASSWORD:-change-me-locally}@postgres:5432/airflow
     AIRFLOW__WEBSERVER__SECRET_KEY: local-only-change-this-key
     AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "false"
     AIRFLOW__WEBSERVER__WORKERS: "1"
     _AIRFLOW_DB_MIGRATE: "true"
     _AIRFLOW_WWW_USER_CREATE: "true"
-    _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USERNAME}
-    _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
-    _AIRFLOW_WWW_USER_EMAIL: ${AIRFLOW_ADMIN_EMAIL}
+    _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USERNAME:-admin}
+    _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-change-me-airflow-locally}
+    _AIRFLOW_WWW_USER_EMAIL: ${AIRFLOW_ADMIN_EMAIL:-admin@example.local}
     _AIRFLOW_WWW_USER_FIRSTNAME: PID
     _AIRFLOW_WWW_USER_LASTNAME: Admin
-    MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongo:27017/?authSource=admin
+    MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-fleet_app}:${MONGO_INITDB_ROOT_PASSWORD:-change-me-mongo-locally}@mongo:27017/?authSource=admin
     MONGO_DATABASE: fleet
     MYSQL_HOST: mysql
     MYSQL_PORT: 3306
@@ -52,12 +65,15 @@ x-airflow: &airflow
     - fleet
 
 services:
+  # ----------------------------------------------------------------------------
+  # [1] MESSAGE BROKERS (IoT MQTT + Apache Kafka KRaft)
+  # ----------------------------------------------------------------------------
   mqtt:
     image: eclipse-mosquitto:2.0.20
     ports:
       - "1883:1883"
     volumes:
-      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./src/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - mosquitto-data:/mosquitto/data
     healthcheck:
       test: ["CMD", "mosquitto_sub", "-h", "localhost", "-t", "$$SYS/broker/uptime", "-C", "1", "-W", "3"]
@@ -98,12 +114,16 @@ services:
     networks:
       - fleet
 
+  # ----------------------------------------------------------------------------
+  # [2] STORAGE LAYER (MongoDB Raw, MySQL Master, PostgreSQL Star Schema)
+  # ----------------------------------------------------------------------------
   mongo:
     image: mongo:7.0
     command: ["mongod", "--wiredTigerCacheSizeGB", "0.25", "--bind_ip_all"]
+    env_file: *default-env-files
     environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-fleet_app}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-change-me-mongo-locally}
     ports:
       - "27018:27017"
     volumes:
@@ -120,16 +140,17 @@ services:
   mysql:
     image: mysql:8.0
     command: ["--default-authentication-plugin=mysql_native_password", "--innodb-buffer-pool-size=64M", "--performance-schema=OFF"]
+    env_file: *default-env-files
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-fleet}
+      MYSQL_USER: ${MYSQL_USER:-fleet_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me-locally}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-root-locally}
     ports:
       - "3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
-      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+      - ./src/sql/mysql/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --protocol=TCP -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
       interval: 10s
@@ -142,15 +163,16 @@ services:
 
   postgres:
     image: postgres:16-bookworm
+    env_file: *default-env-files
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-fleet_warehouse}
+      POSTGRES_USER: ${POSTGRES_USER:-fleet_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-locally}
     ports:
       - "5433:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
-      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./src/sql/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
@@ -160,6 +182,9 @@ services:
     networks:
       - fleet
 
+  # ----------------------------------------------------------------------------
+  # [3] INGESTION, HISTORIS BACKFILL 7 HARI (ONE-SHOT), & SIMULATOR 20 TRUK
+  # ----------------------------------------------------------------------------
   mqtt-bridge:
     <<: *app
     command: ["python", "-m", "app.mqtt_to_kafka"]
@@ -185,7 +210,7 @@ services:
     command: ["python", "-m", "app.kafka_to_mongo"]
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongo:27017/?authSource=admin
+      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-fleet_app}:${MONGO_INITDB_ROOT_PASSWORD:-change-me-mongo-locally}@mongo:27017/?authSource=admin
       MONGO_DATABASE: fleet
     depends_on:
       kafka:
@@ -198,7 +223,7 @@ services:
     <<: *app
     command: ["python", "-m", "app.backfill", "--days", "7"]
     environment:
-      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongo:27017/?authSource=admin
+      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-fleet_app}:${MONGO_INITDB_ROOT_PASSWORD:-change-me-mongo-locally}@mongo:27017/?authSource=admin
       MONGO_DATABASE: fleet
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
@@ -222,13 +247,13 @@ services:
     environment:
       MQTT_HOST: mqtt
       MQTT_PORT: 1883
-      SIMULATOR_SEED: ${SIMULATOR_SEED}
-      SIMULATOR_TICK_DELAY: ${SIMULATOR_TICK_DELAY}
+      SIMULATOR_SEED: ${SIMULATOR_SEED:-42}
+      SIMULATOR_TICK_DELAY: ${SIMULATOR_TICK_DELAY:-1}
       SIMULATOR_SCENARIO: ${SIMULATOR_SCENARIO:-demo}
-      SIMULATOR_MISSING_RATE: ${SIMULATOR_MISSING_RATE}
-      SIMULATOR_DUPLICATE_RATE: ${SIMULATOR_DUPLICATE_RATE}
-      SIMULATOR_GPS_JUMP_RATE: ${SIMULATOR_GPS_JUMP_RATE}
-      SIMULATOR_OUT_OF_ORDER_RATE: ${SIMULATOR_OUT_OF_ORDER_RATE}
+      SIMULATOR_MISSING_RATE: ${SIMULATOR_MISSING_RATE:-0.01}
+      SIMULATOR_DUPLICATE_RATE: ${SIMULATOR_DUPLICATE_RATE:-0.01}
+      SIMULATOR_GPS_JUMP_RATE: ${SIMULATOR_GPS_JUMP_RATE:-0.01}
+      SIMULATOR_OUT_OF_ORDER_RATE: ${SIMULATOR_OUT_OF_ORDER_RATE:-0.02}
       INJECTION_LEDGER: /data/injection-ledger.jsonl
     volumes:
       - simulator-data:/data
@@ -239,18 +264,22 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
 
+  # ----------------------------------------------------------------------------
+  # [4] STREAM PROCESSING (Apache Spark 3.5.3 Structured Streaming)
+  # ----------------------------------------------------------------------------
   spark:
     image: pid4b-spark:latest
     build:
       context: .
-      dockerfile: docker/spark.Dockerfile
+      dockerfile: src/docker/spark.Dockerfile
+    env_file: *default-env-files
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-fleet_warehouse}
+      POSTGRES_USER: ${POSTGRES_USER:-fleet_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-locally}
     volumes:
       - spark-checkpoints:/checkpoints
     command: ["python3", "-m", "app.spark_stream"]
@@ -271,6 +300,9 @@ services:
     networks:
       - fleet
 
+  # ----------------------------------------------------------------------------
+  # [5] BATCH ETL ORCHESTRATION (Apache Airflow 2.10.5 — DAG fleet_daily)
+  # ----------------------------------------------------------------------------
   airflow-init:
     <<: *airflow
     command: ["version"]
@@ -317,15 +349,18 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # ----------------------------------------------------------------------------
+  # [6] SERVING & VISUALIZATION (Flask Command Center — http://localhost:5000)
+  # ----------------------------------------------------------------------------
   dashboard:
     <<: *app
     command: ["python", "-m", "app.dashboard"]
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-fleet_warehouse}
+      POSTGRES_USER: ${POSTGRES_USER:-fleet_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-locally}
     ports:
       - "5000:5000"
     healthcheck:

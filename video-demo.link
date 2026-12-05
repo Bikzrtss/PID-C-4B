@@ -1,7 +1,23 @@
-https://youtu.be/GANTI_DENGAN_ID_VIDEO_DEMO_UNLISTED_KELOMPOK_4B
-# STATUS: PLACEHOLDER — WAJIB DIGANTI DENGAN URL VIDEO ASLI SEBELUM PENGUMPULAN FINAL (Tiket F03)
-# Langkah Finalisasi Video Demo (Maksimal 5 Menit):
-# 1. Jalankan demo asli di Terminal VS Code (Git Bash / WSL) mengikuti rundown pada AUDIT_FINAL_PID_4B.md dan scripts/run_demo_vscode.sh
-# 2. Rekam alur end-to-end (<= 5 menit) tanpa menampilkan password, token, atau isi berkas .env
-# 3. Unggah ke YouTube (Unlisted) atau Google Drive (Anyone with the link can view), uji akses tanpa login
-# 4. Ganti baris pertama berkas ini dengan URL video asli yang dapat diputar dosen lalu commit & push.
+https://youtu.be/MENYUSUL_GANTI_DENGAN_LINK_VIDEO_DEMO_KELOMPOK_4B
+# ==============================================================================
+# CADANGAN VIDEO DEMO (MAKSIMAL 5 MENIT) — PROYEK AKHIR PID TOPIK 4B
+# Status: MENYUSUL (akan diisi tautan asli YouTube Unlisted / Google Drive
+#         segera setelah proses rekaman layar selesai).
+#
+# Fungsi berkas ini sesuai ketentuan LMS PID:
+# - Menjadi cadangan resmi apabila demonstrasi langsung di depan dosen gagal
+#   karena kendala jaringan, perangkat, atau waktu.
+# - Format yang diperbolehkan: file video lokal `video-demo.mp4` (<= 5 menit)
+#   ATAU berkas teks `video-demo.link` berisi URL video yang bisa langsung
+#   diputar dosen tanpa login (sangat disarankan memakai `video-demo.link` agar
+#   ukuran repositori GitHub tetap ringan dan cepat di-clone).
+#
+# Cara mengganti nanti (cukup 30 detik):
+# 1. Unggah rekaman video demo (<= 5 menit) ke YouTube (visibilitas: Unlisted)
+#    atau Google Drive (akses: Anyone with the link -> Viewer).
+# 2. Ganti baris ke-1 di atas dengan URL video asli Anda.
+# 3. Simpan, lalu jalankan:
+#      git add video-demo.link
+#      git commit -m "Add final demo video link"
+#      git push origin main
+# ==============================================================================

@@ -15,7 +15,10 @@ exec > >(tee -a "$LOG_FILE") 2>&1
 echo "=== [0] METADATA EKSEKUSI & PRA-CEK ==="
 echo "Timestamp UTC : $STAMP"
 echo "Git Commit    : $COMMIT_SHA"
-test -f .env || cp .env.example .env
+ENV_SRC=".env.example"
+if [ -f .env ]; then
+  ENV_SRC=".env"
+fi
 
 # Hindari error credential helper VS Code Dev Container jika berjalan tanpa IPC socket
 if [ -z "${REMOTE_CONTAINERS_IPC:-}" ] && grep -q "dev-containers-" "${HOME}/.docker/config.json" 2>/dev/null; then
@@ -24,10 +27,10 @@ if [ -z "${REMOTE_CONTAINERS_IPC:-}" ] && grep -q "dev-containers-" "${HOME}/.do
   printf '{}\n' > "$DOCKER_CONFIG/config.json"
 fi
 
-# Muat variabel dari .env dengan aman (tahan CRLF)
+# Muat variabel dari .env (jika ada) atau .env.example dengan aman (tahan CRLF)
 set -a
 # shellcheck disable=SC1091
-source <(tr -d '\r' < .env)
+source <(tr -d '\r' < "$ENV_SRC")
 set +a
 
 MONGO_USER="${MONGO_INITDB_ROOT_USERNAME:-fleet_app}"

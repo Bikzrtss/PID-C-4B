@@ -27,7 +27,7 @@ RUN JARS_DIR="/usr/local/lib/python3.11/site-packages/pyspark/jars" \
        "https://repo1.maven.org/maven2/org/apache/commons/commons-pool2/2.11.1/commons-pool2-2.11.1.jar"
 
 WORKDIR /opt/fleet
-COPY app /opt/fleet/app
+COPY src/app /opt/fleet/app
 RUN useradd --create-home --uid 185 sparkuser \
     && mkdir -p /checkpoints \
     && chown -R 185:0 /checkpoints /opt/fleet

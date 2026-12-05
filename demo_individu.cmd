@@ -16,9 +16,12 @@ if errorlevel 1 (
   exit /b 1
 )
 
-if not exist ".env" (
-  copy /Y ".env.example" ".env" >nul
-  echo [INFO] File .env otomatis dibuat dari .env.example
+set "ENV_SRC=.env.example"
+if exist ".env" (
+  set "ENV_SRC=.env"
+  echo [INFO] Menggunakan konfigurasi kredensial lokal dari .env
+) else (
+  echo [INFO] Menggunakan konfigurasi default lokal aman dari .env.example ^(tanpa perlu membuat .env^)
 )
 
 set "MONGO_USER=fleet_app"
@@ -29,7 +32,7 @@ set "MYSQL_DB=fleet"
 set "PG_USER=fleet_app"
 set "PG_DB=fleet_warehouse"
 
-for /f "usebackq tokens=1,* delims==" %%A in (".env") do (
+for /f "usebackq tokens=1,* delims==" %%A in ("!ENV_SRC!") do (
   if "%%A"=="MONGO_INITDB_ROOT_USERNAME" set "MONGO_USER=%%B"
   if "%%A"=="MONGO_INITDB_ROOT_PASSWORD" set "MONGO_PASS=%%B"
   if "%%A"=="MYSQL_USER" set "MYSQL_USR=%%B"

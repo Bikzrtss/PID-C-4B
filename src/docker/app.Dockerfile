@@ -13,8 +13,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 RUN pip install --no-cache-dir cryptography==43.0.3
 
-COPY app ./app
-COPY dags ./dags
+COPY src/app ./app
+COPY src/dags ./dags
 COPY tests ./tests
 COPY .env.example ./
 COPY docker-compose.yml ./
