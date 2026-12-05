@@ -154,7 +154,7 @@ bash scripts/run_demo_vscode.sh
 ### Antarmuka Web Lokal
 - **Dashboard Fleet Command Center:** http://localhost:5000
 - **API Health & Ringkasan JSON:** http://localhost:5000/api/health · http://localhost:5000/api/dq-summary · http://localhost:5000/api/summary
-- **Apache Airflow UI:** http://localhost:8080 *(Username: `admin`, Password default `.env.example`: `change-me-airflow-locally`)*
+- **Apache Airflow UI:** http://localhost:8080 *(Username: `admin`, Password: `admin`)*
 - **Live Showcase Publik (Vercel):** https://tugas-akhir-pid.vercel.app
 
 ### Perintah Uji Cepat (Berjalan Identik di PowerShell & Bash)

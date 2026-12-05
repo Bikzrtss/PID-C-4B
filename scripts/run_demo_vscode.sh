@@ -145,4 +145,4 @@ echo ""
 curl -fsS http://localhost:5000/api/summary
 echo ""
 echo "[SELESAI - 0 ERROR] Log bukti tersimpan di: $LOG_FILE"
-echo "Buka Dashboard Lokal: http://localhost:5000 | Airflow UI: http://localhost:8080"
+echo "Buka Dashboard Lokal: http://localhost:5000 | Airflow UI: http://localhost:8080 (login: admin / admin)"

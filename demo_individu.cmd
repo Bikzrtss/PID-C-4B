@@ -170,5 +170,5 @@ if "!OPEN_BROWSER!"=="1" (
 
 echo.
 echo [SELESAI - 0 ERROR] Seluruh 14 layanan, 22/22 test, MongoDB, Spark, MySQL, Airflow, Star Schema, ^& API lulus.
-echo Dashboard Lokal: http://localhost:5000  ^|  Airflow UI: http://localhost:8080
+echo Dashboard Lokal: http://localhost:5000  ^|  Airflow UI: http://localhost:8080 ^(login: admin / admin^)
 exit /b 0

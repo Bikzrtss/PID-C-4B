@@ -99,7 +99,7 @@ Agar sistem dapat dijalankan ulang secara stabil di komputer dosen maupun laptop
 | `spark` | `pid4b-spark:latest` (3.5.3) | Internal | Spark Structured Streaming (`JAVA_TOOL_OPTIONS=-Xmx384m`, Kafka JAR lokal) |
 | `airflow-init` | `pid4b-airflow:latest` (2.10.5) | One-shot Init | Migrasi database metadata Airflow & pembuatan akun admin lokal (`Exited 0`) |
 | `airflow-scheduler` | `pid4b-airflow:latest` (2.10.5) | Internal | Scheduler DAG `fleet_daily` (`LocalExecutor`, `PARSING_PROCESSES=1`) |
-| `airflow-webserver` | `pid4b-airflow:latest` (2.10.5) | `8080 → 8080` | Web UI Apache Airflow (`http://localhost:8080`, healthcheck `/health`) |
+| `airflow-webserver` | `pid4b-airflow:latest` (2.10.5) | `8080 → 8080` | Web UI Apache Airflow (`http://localhost:8080`, login lokal: `admin` / `admin`, healthcheck `/health`) |
 | `dashboard` | `pid4b-app:latest` (Flask 3.1) | `5000 → 5000` | Web Command Center & 13 endpoint API/health + `/` HTML (`http://localhost:5000`) |
 
 ### 2.3 Cuplikan Kode Orkestrasi Docker Compose dan Dockerfile Aplikasi
@@ -596,6 +596,10 @@ def _insert_batch_idempotent(collection, docs):
 ```
 
 ### 9.2 Protokol Pengujian Lengkap bagi Dosen / Penguji (Standar LMS, PowerShell 5.1, & VS Code)
+
+Antarmuka web lokal setelah sistem aktif:
+- **Dashboard Fleet Command Center:** `http://localhost:5000` (tanpa login)
+- **Apache Airflow Web UI:** `http://localhost:8080` (**Username:** `admin` · **Password:** `admin`)
 
 ```bash
 # === OPSI STANDAR LMS (Jalan Langsung Tanpa Salin .env Manual) ===
