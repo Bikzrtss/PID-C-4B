@@ -9,7 +9,7 @@ Pipeline data siber-fisik *end-to-end* lokal berbasis **Docker Compose** yang me
 - **Repositori GitHub:** https://github.com/Bikzrts/PID-C-4B
 - **Laporan Akhir:** [`laporan.md`](laporan.md) *(sinkron 100% dengan [Google Docs `Laporan_PID_4B`](https://docs.google.com/document/d/1mz7Iasov4eKXpqwRDXq1nRCM-D9zu1yVoeIdOegcLec/edit?usp=drivesdk))*
 - **Slide Presentasi:** [`slides.pdf`](slides.pdf) *(11 slide, diekspor langsung dari [Canva Editable](https://canva.link/wk9frjholfaf3w2))*
-- **Cadangan Video Demo ($\le 5$ menit):** [`video-demo.link`](video-demo.link) *(status: menyusul setelah rekaman final)*
+- **Cadangan Video Demo ($\le 5$ menit):** [`video-demo.link`](video-demo.link) → [Tonton Video Demonstrasi (Google Drive Publik)](https://drive.google.com/file/d/1uF2jUKDETWyOP1cbROQBGJbZTCF2GT4w/view?usp=sharing)
 - **Live Preview Dashboard (Vercel):** https://tugas-akhir-pid.vercel.app *(snapshot terverifikasi warehouse 7 hari; sistem utama tetap berjalan 100% lokal via Docker Compose)*
 
 ---
@@ -60,7 +60,7 @@ PID-C-4B/
 ├── README.md                           # Panduan lengkap menjalankan sistem dari nol (berkas ini)
 ├── laporan.md                          # Laporan akhir 12 bab (arsitektur, skema pesan, star schema, DQ, signature, 3 temuan, AI)
 ├── slides.pdf                          # Materi presentasi 11 slide (ekspor PDF dari Canva)
-├── video-demo.link                     # Tautan cadangan video demo <= 5 menit (menyusul diisi)
+├── video-demo.link                     # Tautan video demo <= 5 menit (Google Drive publik — siap diputar dosen)
 ├── demo_individu.cmd                   # Skrip verifikasi 6 tahap 1-klik untuk Windows PowerShell 5.1 / CMD (bebas ExecutionPolicy)
 ├── vercel.json                         # Konfigurasi preview live statis di Vercel (outputDirectory: public)
 ├── refleksi/                           # Refleksi individu 1 berkas per anggota (NIM_Nama.md)

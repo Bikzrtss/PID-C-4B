@@ -1,23 +1,6 @@
-https://youtu.be/MENYUSUL_GANTI_DENGAN_LINK_VIDEO_DEMO_KELOMPOK_4B
+https://drive.google.com/file/d/1uF2jUKDETWyOP1cbROQBGJbZTCF2GT4w/view?usp=sharing
 # ==============================================================================
-# CADANGAN VIDEO DEMO (MAKSIMAL 5 MENIT) — PROYEK AKHIR PID TOPIK 4B
-# Status: MENYUSUL (akan diisi tautan asli YouTube Unlisted / Google Drive
-#         segera setelah proses rekaman layar selesai).
-#
-# Fungsi berkas ini sesuai ketentuan LMS PID:
-# - Menjadi cadangan resmi apabila demonstrasi langsung di depan dosen gagal
-#   karena kendala jaringan, perangkat, atau waktu.
-# - Format yang diperbolehkan: file video lokal `video-demo.mp4` (<= 5 menit)
-#   ATAU berkas teks `video-demo.link` berisi URL video yang bisa langsung
-#   diputar dosen tanpa login (sangat disarankan memakai `video-demo.link` agar
-#   ukuran repositori GitHub tetap ringan dan cepat di-clone).
-#
-# Cara mengganti nanti (cukup 30 detik):
-# 1. Unggah rekaman video demo (<= 5 menit) ke YouTube (visibilitas: Unlisted)
-#    atau Google Drive (akses: Anyone with the link -> Viewer).
-# 2. Ganti baris ke-1 di atas dengan URL video asli Anda.
-# 3. Simpan, lalu jalankan:
-#      git add video-demo.link
-#      git commit -m "Add final demo video link"
-#      git push origin main
+# VIDEO DEMO END-TO-END (<= 5 MENIT) — PROYEK AKHIR PID TOPIK 4 VARIAN B
+# Nama Berkas : Video Demonstrasi.mp4 (44,2 MB)
+# Akses       : Publik (Anyone with the link — dapat langsung diputar dosen)
 # ==============================================================================

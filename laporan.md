@@ -7,6 +7,7 @@
 - **Repositori GitHub:** https://github.com/Bikzrts/PID-C-4B
 - **Versi Google Docs (Identik):** https://docs.google.com/document/d/1mz7Iasov4eKXpqwRDXq1nRCM-D9zu1yVoeIdOegcLec/edit?usp=drivesdk
 - **Presentasi Final (Canva / `slides.pdf`):** https://canva.link/wk9frjholfaf3w2
+- **Video Demonstrasi ($\le 5$ menit · Publik):** https://drive.google.com/file/d/1uF2jUKDETWyOP1cbROQBGJbZTCF2GT4w/view?usp=sharing
 - **Live Preview Dashboard (Vercel):** https://tugas-akhir-pid.vercel.app
 
 ### Disusun Oleh
