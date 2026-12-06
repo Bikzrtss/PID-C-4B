@@ -6,7 +6,7 @@ Pipeline data siber-fisik *end-to-end* lokal berbasis **Docker Compose** yang me
 - **Mata Kuliah / Kelas:** Pengolahan dan Integrasi Data (PID) — Kelas `PID-C`
 - **Dosen Pengampu:** Achmad Basuki, S.T., M.MG., Ph.D. (FILKOM Universitas Brawijaya)
 - **Topik & Varian:** Topik 4 Varian B (*Fleet Telematics — Truk Logistik*)
-- **Repositori GitHub:** https://github.com/Bikzrts/PID-C-4B
+- **Repositori GitHub:** https://github.com/Bikzrtss/PID-C-4B
 - **Laporan Akhir:** [`laporan.md`](laporan.md) *(sinkron 100% dengan [Google Docs `Laporan_PID_4B`](https://docs.google.com/document/d/1mz7Iasov4eKXpqwRDXq1nRCM-D9zu1yVoeIdOegcLec/edit?usp=drivesdk))*
 - **Slide Presentasi:** [`slides.pdf`](slides.pdf) *(11 slide, diekspor langsung dari [Canva Editable](https://canva.link/wk9frjholfaf3w2))*
 - **Cadangan Video Demo ($\le 5$ menit):** [`video-demo.link`](video-demo.link) → [Tonton Video Demonstrasi (Google Drive Publik)](https://drive.google.com/file/d/1uF2jUKDETWyOP1cbROQBGJbZTCF2GT4w/view?usp=sharing)
@@ -16,11 +16,11 @@ Pipeline data siber-fisik *end-to-end* lokal berbasis **Docker Compose** yang me
 
 ## 1. Identitas Tim & Pembagian Peran (9 Tiket GitHub Issues `#1–#9`)
 
-Pembagian tugas dan pelacakan kontribusi aktif dapat dilihat langsung pada [GitHub Issues `F01–F09`](https://github.com/Bikzrts/PID-C-4B/issues) (masing-masing **30 poin / 33,33%**):
+Pembagian tugas dan pelacakan kontribusi aktif dapat dilihat langsung pada [GitHub Issues `F01–F09`](https://github.com/Bikzrtss/PID-C-4B/issues) (masing-masing **30 poin / 33,33%**):
 
 | No | Anggota & NIM | Akun GitHub | Peran Utama & Komponen Kode (`src/`) | Tiket GitHub | Refleksi Individu |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Bimo Satrio**<br>`245150307111060` | `@Bikzrts` | Infrastruktur Docker Compose (14 layanan), Simulator 20 truk, MQTT–Kafka–MongoDB (`src/app/simulator.py`, `domain.py`, `routes_data.py`, `backfill.py`, `mqtt_to_kafka.py`, `kafka_to_mongo.py`), Dashboard Flask & 22 Tests (`src/app/dashboard.py`, `tests/`), serta `laporan.md` | `#1 (F01)`<br>`#2 (F02)`<br>`#9 (F09)` | [`245150307111060_BimoSatrio.md`](refleksi/245150307111060_BimoSatrio.md) |
+| 1 | **Bimo Satrio**<br>`245150307111060` | `@Bikzrtss` | Infrastruktur Docker Compose (14 layanan), Simulator 20 truk, MQTT–Kafka–MongoDB (`src/app/simulator.py`, `domain.py`, `routes_data.py`, `backfill.py`, `mqtt_to_kafka.py`, `kafka_to_mongo.py`), Dashboard Flask & 22 Tests (`src/app/dashboard.py`, `tests/`), serta `laporan.md` | `#1 (F01)`<br>`#2 (F02)`<br>`#9 (F09)` | [`245150307111060_BimoSatrio.md`](refleksi/245150307111060_BimoSatrio.md) |
 | 2 | **Shelly Pasaribu**<br>`245150300111044` | `@shellyayanoya` | Master Data MySQL 8 (`src/sql/mysql/`), Star Schema PostgreSQL 16 (`src/sql/postgres/`), Spark Structured Streaming (`src/app/spark_stream.py`), & `slides.pdf` | `#4 (F04)`<br>`#5 (F05)`<br>`#6 (F06)` | [`245150300111044_ShellyPasaribu.md`](refleksi/245150300111044_ShellyPasaribu.md) |
 | 3 | **Vico Andhika Pratama**<br>`245150307111034` | `@vychoophy` | Batch ETL Pandas & 4 Aturan Data Quality (100%), Airflow DAG `fleet_daily` (`src/dags/fleet_daily.py`), serta Rekaman Video Demo & `video-demo.link` | `#3 (F03)`<br>`#7 (F07)`<br>`#8 (F08)` | [`245150307111034_VicoAndhikaPratama.md`](refleksi/245150307111034_VicoAndhikaPratama.md) |
 
@@ -118,7 +118,7 @@ PID-C-4B/
 `docker-compose.yml` otomatis membaca nilai default lokal aman dari `.env.example` sehingga berjalan langsung tanpa perlu menyalin `.env` secara manual (opsional: salin `.env.example` ke `.env` jika ingin mengganti kata sandi lokal):
 
 ```bash
-git clone https://github.com/Bikzrts/PID-C-4B.git
+git clone https://github.com/Bikzrtss/PID-C-4B.git
 cd PID-C-4B
 docker compose up -d --build
 docker compose ps -a
@@ -131,7 +131,7 @@ Bebas blokir *ExecutionPolicy* Windows dan tanpa hak Administrator (pastikan tid
 
 ```powershell
 cd "$HOME\Documents"
-git clone https://github.com/Bikzrts/PID-C-4B.git
+git clone https://github.com/Bikzrtss/PID-C-4B.git
 cd PID-C-4B
 .\demo_individu.cmd
 ```
@@ -142,7 +142,7 @@ cd PID-C-4B
 
 ```bash
 cd ~/Documents
-git clone https://github.com/Bikzrts/PID-C-4B.git
+git clone https://github.com/Bikzrtss/PID-C-4B.git
 cd PID-C-4B
 bash scripts/run_demo_vscode.sh
 ```

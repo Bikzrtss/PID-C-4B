@@ -4,7 +4,7 @@
 - **Mata Kuliah / Kelas:** Pengolahan dan Integrasi Data (PID) — Kelas `PID-C`
 - **Dosen Pengampu:** Achmad Basuki, S.T., M.MG., Ph.D.
 - **Institusi:** Program Studi Teknik Komputer, Fakultas Ilmu Komputer, Universitas Brawijaya (Tahun 2026)
-- **Repositori GitHub:** https://github.com/Bikzrts/PID-C-4B
+- **Repositori GitHub:** https://github.com/Bikzrtss/PID-C-4B
 - **Versi Google Docs (Identik):** https://docs.google.com/document/d/1mz7Iasov4eKXpqwRDXq1nRCM-D9zu1yVoeIdOegcLec/edit?usp=drivesdk
 - **Presentasi Final (Canva / `slides.pdf`):** https://canva.link/wk9frjholfaf3w2
 - **Video Demonstrasi ($\le 5$ menit · Publik):** https://drive.google.com/file/d/1uF2jUKDETWyOP1cbROQBGJbZTCF2GT4w/view?usp=sharing
@@ -14,7 +14,7 @@
 
 | No | Nama Lengkap | NIM | Akun GitHub | Tiket & Fokus Kontribusi |
 | :-: | :--- | :--- | :--- | :--- |
-| 1 | **Bimo Satrio** | `245150307111060` | `@Bikzrts` | `F01, F02, F09` — Infrastruktur Docker Compose (14 layanan), Simulator 20 truk, MQTT–Kafka–MongoDB, Laporan Akhir, Dashboard Flask (13 API), & 22 Pengujian Otomatis |
+| 1 | **Bimo Satrio** | `245150307111060` | `@Bikzrtss` | `F01, F02, F09` — Infrastruktur Docker Compose (14 layanan), Simulator 20 truk, MQTT–Kafka–MongoDB, Laporan Akhir, Dashboard Flask (13 API), & 22 Pengujian Otomatis |
 | 2 | **Shelly Pasaribu** | `245150300111044` | `@shellyayanoya` | `F04, F05, F06` — Master Data MySQL, Star Schema PostgreSQL, Spark Streaming (Window 1m/15m, Signatures, 21 Alert BBM), & Slide Presentasi |
 | 3 | **Vico Andhika Pratama** | `245150307111034` | `@vychoophy` | `F03, F07, F08` — Batch ETL Pandas & 4 Aturan Data Quality (100%), Airflow DAG `fleet_daily`, serta Rekaman Video Demo & `video-demo.link` |
 
@@ -604,7 +604,7 @@ Antarmuka web lokal setelah sistem aktif:
 
 ```bash
 # === OPSI STANDAR LMS (Jalan Langsung Tanpa Salin .env Manual) ===
-git clone https://github.com/Bikzrts/PID-C-4B.git
+git clone https://github.com/Bikzrtss/PID-C-4B.git
 cd PID-C-4B
 docker compose up -d
 docker compose ps -a
@@ -613,7 +613,7 @@ docker compose ps -a
 ```powershell
 # === OPSI A: WINDOWS POWERSHELL 5.1 / CMD (Verifikasi 6 Tahap 1-Klik, Bebas ExecutionPolicy) ===
 cd "$HOME\Documents"
-git clone https://github.com/Bikzrts/PID-C-4B.git
+git clone https://github.com/Bikzrtss/PID-C-4B.git
 cd PID-C-4B
 .\demo_individu.cmd
 ```
@@ -621,7 +621,7 @@ cd PID-C-4B
 ```bash
 # === OPSI B: TERMINAL VS CODE (Git Bash / WSL / Dev Container / Linux / macOS) ===
 cd ~/Documents
-git clone https://github.com/Bikzrts/PID-C-4B.git
+git clone https://github.com/Bikzrtss/PID-C-4B.git
 cd PID-C-4B
 bash scripts/run_demo_vscode.sh
 
@@ -669,19 +669,19 @@ Pada lingkungan uji Windows 11 (Docker Desktop VM RAM 2,81 GiB), seluruh 14 laya
 Pipeline siber-fisik *end-to-end* untuk Topik 4 Varian B (*Fleet Telematics: Truk Logistik*) telah dibangun, dioptimalkan untuk mesin lokal berkapasitas RAM 2,8 GiB, dan diverifikasi **0 error** pada seluruh 14 layanan Docker Compose lokal (12 persisten + 2 one-shot). Sistem memenuhi skala minimum (20 truk 1 Hz di 4 koridor OSRM Jawa Timur, backfill 7 hari 148.128 raw → 142.499 fakta valid), mencapai akurasi rekonsiliasi Data Quality **100,00% (0 FP, 0 FN)**, menjawab tantangan signature secara streaming dan batch (skor `100,00` hingga `53,12`, efisiensi `3,40 km/L`, 21 alert BBM berhenti), serta lulus **22/22 pengujian otomatis**.
 
 ### 11.2 Pembagian Peran Tim & 9 Tiket Finalisasi GitHub Issues (`F01–F09` · 30 Poin/Anggota)
-Lihat tracker aktif di https://github.com/Bikzrts/PID-C-4B/issues:
+Lihat tracker aktif di https://github.com/Bikzrtss/PID-C-4B/issues:
 
 | Issue | Tiket | Pemilik, NIM, & Akun GitHub | Bobot | Ruang Lingkup & Bukti Verifikasi (DoD) |
 | :-: | :-: | :--- | :-: | :--- |
-| `#1` | `F01` | Bimo Satrio · `245150307111060` (`@Bikzrts`) | 10 pt | Verifikasi Docker Compose 14 layanan & log `docs/evidence/` |
-| `#2` | `F02` | Bimo Satrio · `245150307111060` (`@Bikzrts`) | 10 pt | Finalisasi Laporan Akhir (`laporan.md` & Google Docs) + `refleksi/245150307111060_BimoSatrio.md` |
+| `#1` | `F01` | Bimo Satrio · `245150307111060` (`@Bikzrtss`) | 10 pt | Verifikasi Docker Compose 14 layanan & log `docs/evidence/` |
+| `#2` | `F02` | Bimo Satrio · `245150307111060` (`@Bikzrtss`) | 10 pt | Finalisasi Laporan Akhir (`laporan.md` & Google Docs) + `refleksi/245150307111060_BimoSatrio.md` |
 | `#3` | `F03` | Vico Andhika Pratama · `245150307111034` (`@vychoophy`) | 10 pt | Rekaman Video Demo `<= 5 menit`, tautan `video-demo.link`, + `refleksi/245150307111034_VicoAndhikaPratama.md` |
 | `#4` | `F04` | Shelly Pasaribu · `245150300111044` (`@shellyayanoya`) | 10 pt | Validasi Master Data MySQL (5 tabel) & Star Schema PostgreSQL 7 hari |
 | `#5` | `F05` | Shelly Pasaribu · `245150300111044` (`@shellyayanoya`) | 10 pt | Validasi Spark Structured Streaming (window 1m/15m, signature, & 21 alert BBM) |
 | `#6` | `F06` | Shelly Pasaribu · `245150300111044` (`@shellyayanoya`) | 10 pt | Finalisasi PPT Presentasi 11 slide Canva (`slides.pdf`) + `refleksi/245150300111044_ShellyPasaribu.md` |
 | `#7` | `F07` | Vico Andhika Pratama · `245150307111034` (`@vychoophy`) | 10 pt | Uji independen ETL Pandas & 4 aturan Data Quality (Precision 100%, Recall 100%) |
 | `#8` | `F08` | Vico Andhika Pratama · `245150307111034` (`@vychoophy`) | 10 pt | Validasi Apache Airflow DAG `fleet_daily` (scheduler healthy, catchup, idempotensi) |
-| `#9` | `F09` | Bimo Satrio · `245150307111060` (`@Bikzrts`) | 10 pt | Smoke test Dashboard Flask (13 API lokal), 22/22 test otomatis, & live snapshot |
+| `#9` | `F09` | Bimo Satrio · `245150307111060` (`@Bikzrtss`) | 10 pt | Smoke test Dashboard Flask (13 API lokal), 22/22 test otomatis, & live snapshot |
 
 ### 11.3 Matriks Kepatuhan terhadap Rubrik Penilaian (100 Poin + Bonus Maks. +5)
 
