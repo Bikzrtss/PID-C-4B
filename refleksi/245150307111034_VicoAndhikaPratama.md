@@ -4,7 +4,7 @@
 - **NIM:** `245150307111034`
 - **Akun GitHub:** `@vychoophy`
 - **Mata Kuliah / Kelas:** Pengolahan dan Integrasi Data (PID) — Kelas `PID-C` (Topik 4 Varian B: *Fleet Telematics — Truk Logistik*)
-- **Peran & Tiket GitHub Issues:** Anggota 3 — Batch ETL Pandas & 4 Aturan Data Quality, Orkestrasi Apache Airflow (`fleet_daily`), Dashboard Flask (13 API), & 22 Pengujian Otomatis (`#7 / F07`, `#8 / F08`, `#9 / F09` · 30 poin)
+- **Peran & Tiket GitHub Issues:** Anggota 3 — Batch ETL Pandas & 4 Aturan Data Quality, Orkestrasi Apache Airflow (`fleet_daily`), serta Rekaman Video Demo & `video-demo.link` (`#3 / F03`, `#7 / F07`, `#8 / F08` · 30 poin)
 
 ---
 
@@ -14,11 +14,10 @@
    - Membangun detektor objektif (tanpa mengintip *injection ledger*) untuk 4 jenis gangguan: `missing` (sensor wajib kosong → *flagged*), `duplicate` (`event_id` ganda → deduplikasi di DW), `gps_jump` (kecepatan implisit Haversine `> 160 km/jam` → karantina), dan `out_of_order` (timestamp mundur terhadap event sebelumnya → karantina), lalu merekonsiliasi TP, FP, FN, Precision, dan Recall terhadap `/data/injection-ledger.jsonl` dengan hasil **100,00% Precision & 100,00% Recall (7.055/7.055 tertangkap, 0 FP, 0 FN)**.
 2. **Orkestrasi Apache Airflow (`src/dags/fleet_daily.py`, `src/docker/airflow.Dockerfile`):**
    - Mengonfigurasi DAG `fleet_daily` pada Apache Airflow 2.10.5 (`LocalExecutor`, `schedule="0 1 * * *"` zona `Asia/Jakarta`, `catchup=True`, `max_active_runs=1`, `retries=2`) beserta penyetelan ringan `PARSING_PROCESSES=1` dan `DAGBAG_IMPORT_TIMEOUT=120` agar *scheduler* dan *webserver* stabil pada mesin 2,8 GiB RAM.
-3. **Dashboard Fleet Telematics Command Center & Live Snapshot (`src/app/dashboard.py`, `public/`, `vercel.json`, `scripts/export_vercel_snapshot.py`):**
-   - Mengembangkan aplikasi Web Flask lokal (`http://localhost:5000`) dengan **13 endpoint API & healthcheck** plus halaman utama `/` yang merender peta vektor 4 koridor Jawa Timur memakai **SVG lokal 100% offline** (bebas API key peta eksternal).
-   - Menambahkan penguncian jendela 7 hari secara dinamis pada `MAX(local_date)` di `dim_date` serta mekanisme ekspor *snapshot* terverifikasi untuk preview publik di Vercel (`https://tugas-akhir-pid.vercel.app`).
-4. **Pengujian Otomatis End-to-End (`tests/test_domain.py`, `tests/test_etl_and_api.py`):**
-   - Menyusun dan memvalidasi **22 kasus uji otomatis** (10 unit test rumus domain/batas ketat + 12 contract test ETL, 4 aturan DQ, struktur 14 layanan Docker Compose, 13 endpoint Flask, dan konsistensi snapshot JSON) dengan hasil **Ran 22 tests — OK (0 gagal, 0 skip)** baik di dalam kontainer maupun di host.
+3. **Demonstrasi End-to-End & Cadangan Video Demo (`video-demo.link`):**
+   - Menyiapkan dan merekam alur demonstrasi *end-to-end* berdurasi maksimal 5 menit (dari terminal VS Code / PowerShell `docker compose ps -a`, kueri MongoDB/MySQL/Spark/PostgreSQL, Airflow UI `fleet_daily`, hingga tampilan *real-time* & historis Dashboard Flask di `http://localhost:5000`) serta menyematkan tautan cadangan pada `video-demo.link`.
+4. **Dukungan Konsistensi Analitik Dashboard & Kontrak Uji (`src/app/dashboard.py`, `tests/test_etl_and_api.py`):**
+   - Memastikan kueri `/api/dq-summary` menyaring eksekusi terbaru per hari operasional (`DISTINCT ON (interval_start)`) dan jendela analitik 7 hari terkunci pada `MAX(local_date)` di `dim_date` sehingga angka DQ 100% dan skor 7 hari selalu sinkron antara ETL, Star Schema, dan Dashboard.
 
 ---
 

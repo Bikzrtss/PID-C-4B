@@ -20,9 +20,9 @@ Pembagian tugas dan pelacakan kontribusi aktif dapat dilihat langsung pada [GitH
 
 | No | Anggota & NIM | Akun GitHub | Peran Utama & Komponen Kode (`src/`) | Tiket GitHub | Refleksi Individu |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Bimo Satrio**<br>`245150307111060` | `@Bikzrts` | Infrastruktur Docker Compose (14 layanan), Simulator 20 truk, MQTT–Kafka–MongoDB (`src/app/simulator.py`, `domain.py`, `routes_data.py`, `backfill.py`, `mqtt_to_kafka.py`, `kafka_to_mongo.py`), `laporan.md`, & `video-demo.link` | `#1 (F01)`<br>`#2 (F02)`<br>`#3 (F03)` | [`245150307111060_BimoSatrio.md`](refleksi/245150307111060_BimoSatrio.md) |
+| 1 | **Bimo Satrio**<br>`245150307111060` | `@Bikzrts` | Infrastruktur Docker Compose (14 layanan), Simulator 20 truk, MQTT–Kafka–MongoDB (`src/app/simulator.py`, `domain.py`, `routes_data.py`, `backfill.py`, `mqtt_to_kafka.py`, `kafka_to_mongo.py`), Dashboard Flask & 22 Tests (`src/app/dashboard.py`, `tests/`), serta `laporan.md` | `#1 (F01)`<br>`#2 (F02)`<br>`#9 (F09)` | [`245150307111060_BimoSatrio.md`](refleksi/245150307111060_BimoSatrio.md) |
 | 2 | **Shelly Pasaribu**<br>`245150300111044` | `@shellyayanoya` | Master Data MySQL 8 (`src/sql/mysql/`), Star Schema PostgreSQL 16 (`src/sql/postgres/`), Spark Structured Streaming (`src/app/spark_stream.py`), & `slides.pdf` | `#4 (F04)`<br>`#5 (F05)`<br>`#6 (F06)` | [`245150300111044_ShellyPasaribu.md`](refleksi/245150300111044_ShellyPasaribu.md) |
-| 3 | **Vico Andhika Pratama**<br>`245150307111034` | `@vychoophy` | Batch ETL Pandas & 4 Aturan Data Quality (100%), Airflow DAG `fleet_daily` (`src/dags/fleet_daily.py`), Dashboard Flask (`src/app/dashboard.py`), & 22 Pengujian Otomatis (`tests/`) | `#7 (F07)`<br>`#8 (F08)`<br>`#9 (F09)` | [`245150307111034_VicoAndhikaPratama.md`](refleksi/245150307111034_VicoAndhikaPratama.md) |
+| 3 | **Vico Andhika Pratama**<br>`245150307111034` | `@vychoophy` | Batch ETL Pandas & 4 Aturan Data Quality (100%), Airflow DAG `fleet_daily` (`src/dags/fleet_daily.py`), serta Rekaman Video Demo & `video-demo.link` | `#3 (F03)`<br>`#7 (F07)`<br>`#8 (F08)` | [`245150307111034_VicoAndhikaPratama.md`](refleksi/245150307111034_VicoAndhikaPratama.md) |
 
 ---
 

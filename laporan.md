@@ -13,9 +13,9 @@
 
 | No | Nama Lengkap | NIM | Akun GitHub | Tiket & Fokus Kontribusi |
 | :-: | :--- | :--- | :--- | :--- |
-| 1 | **Bimo Satrio** | `245150307111060` | `@Bikzrts` | `F01, F02, F03` — Infrastruktur Docker Compose (14 layanan), Simulator 20 truk, MQTT–Kafka–MongoDB, Laporan Akhir, & Video Demo |
+| 1 | **Bimo Satrio** | `245150307111060` | `@Bikzrts` | `F01, F02, F09` — Infrastruktur Docker Compose (14 layanan), Simulator 20 truk, MQTT–Kafka–MongoDB, Laporan Akhir, Dashboard Flask (13 API), & 22 Pengujian Otomatis |
 | 2 | **Shelly Pasaribu** | `245150300111044` | `@shellyayanoya` | `F04, F05, F06` — Master Data MySQL, Star Schema PostgreSQL, Spark Streaming (Window 1m/15m, Signatures, 21 Alert BBM), & Slide Presentasi |
-| 3 | **Vico Andhika Pratama** | `245150307111034` | `@vychoophy` | `F07, F08, F09` — Batch ETL Pandas & 4 Aturan Data Quality (100%), Airflow DAG `fleet_daily`, Dashboard Flask (13 API), & 22 Pengujian Otomatis |
+| 3 | **Vico Andhika Pratama** | `245150307111034` | `@vychoophy` | `F03, F07, F08` — Batch ETL Pandas & 4 Aturan Data Quality (100%), Airflow DAG `fleet_daily`, serta Rekaman Video Demo & `video-demo.link` |
 
 ---
 
@@ -674,13 +674,13 @@ Lihat tracker aktif di https://github.com/Bikzrts/PID-C-4B/issues:
 | :-: | :-: | :--- | :-: | :--- |
 | `#1` | `F01` | Bimo Satrio · `245150307111060` (`@Bikzrts`) | 10 pt | Verifikasi Docker Compose 14 layanan & log `docs/evidence/` |
 | `#2` | `F02` | Bimo Satrio · `245150307111060` (`@Bikzrts`) | 10 pt | Finalisasi Laporan Akhir (`laporan.md` & Google Docs) + `refleksi/245150307111060_BimoSatrio.md` |
-| `#3` | `F03` | Bimo Satrio · `245150307111060` (`@Bikzrts`) | 10 pt | Rekaman Video Demo `<= 5 menit` & tautan `video-demo.link` |
+| `#3` | `F03` | Vico Andhika Pratama · `245150307111034` (`@vychoophy`) | 10 pt | Rekaman Video Demo `<= 5 menit`, tautan `video-demo.link`, + `refleksi/245150307111034_VicoAndhikaPratama.md` |
 | `#4` | `F04` | Shelly Pasaribu · `245150300111044` (`@shellyayanoya`) | 10 pt | Validasi Master Data MySQL (5 tabel) & Star Schema PostgreSQL 7 hari |
 | `#5` | `F05` | Shelly Pasaribu · `245150300111044` (`@shellyayanoya`) | 10 pt | Validasi Spark Structured Streaming (window 1m/15m, signature, & 21 alert BBM) |
 | `#6` | `F06` | Shelly Pasaribu · `245150300111044` (`@shellyayanoya`) | 10 pt | Finalisasi PPT Presentasi 11 slide Canva (`slides.pdf`) + `refleksi/245150300111044_ShellyPasaribu.md` |
 | `#7` | `F07` | Vico Andhika Pratama · `245150307111034` (`@vychoophy`) | 10 pt | Uji independen ETL Pandas & 4 aturan Data Quality (Precision 100%, Recall 100%) |
 | `#8` | `F08` | Vico Andhika Pratama · `245150307111034` (`@vychoophy`) | 10 pt | Validasi Apache Airflow DAG `fleet_daily` (scheduler healthy, catchup, idempotensi) |
-| `#9` | `F09` | Vico Andhika Pratama · `245150307111034` (`@vychoophy`) | 10 pt | Smoke test 13 API Dashboard lokal, 22/22 test, + `refleksi/245150307111034_VicoAndhikaPratama.md` |
+| `#9` | `F09` | Bimo Satrio · `245150307111060` (`@Bikzrts`) | 10 pt | Smoke test Dashboard Flask (13 API lokal), 22/22 test otomatis, & live snapshot |
 
 ### 11.3 Matriks Kepatuhan terhadap Rubrik Penilaian (100 Poin + Bonus Maks. +5)
 
